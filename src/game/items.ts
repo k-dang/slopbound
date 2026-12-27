@@ -22,11 +22,15 @@ export function slotsUsed(pack: readonly Item[]) {
   return pack.reduce((sum, id) => sum + items[id].slots, 0)
 }
 
+export function isPack(pack: unknown): pack is Item[] {
+  return Array.isArray(pack) && pack.length <= CAPACITY &&
+    pack.every(id => typeof id === 'string' && Object.hasOwn(items, id)) && slotsUsed(pack) <= CAPACITY
+}
+
 export function readPack(value: string | null): Item[] {
   try {
     const pack: unknown = JSON.parse(value ?? 'null')
-    if (Array.isArray(pack) && pack.length <= CAPACITY &&
-      pack.every(id => typeof id === 'string' && Object.hasOwn(items, id)) && slotsUsed(pack) <= CAPACITY) return pack
+    if (isPack(pack)) return pack
   } catch { /* Ignore a damaged local save. */ }
   return [...starter]
 }

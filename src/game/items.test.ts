@@ -1,4 +1,4 @@
-import { expect, it } from 'bun:test'
+import { expect, it } from 'vitest'
 import { HZ, Match } from './match'
 import { readPack, starter, type Item } from './items'
 import { pilot, rival } from './riders'

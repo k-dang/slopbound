@@ -37,13 +37,13 @@ function belt(pack: PackedItem[], mode: 'edit' | 'match' | 'quick') {
   return cells.join('')
 }
 
-export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Packs) => void) {
+export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Packs) => void, online = false) {
   const draft: Packs = [packs[0].slice(), packs[1].slice()]
   let side = game?.side ?? 0
   const practice = game?.mode === 'practice'
   content('item-menu', `${close}
     <header><h2 id="panel-title">Battle items</h2>
-      ${game ? '<b>' + (practice ? 'Practice · Unlimited' : 'Player ' + (side + 1)) + '</b>'
+      ${online ? '<b>Your loadout</b>' : game ? '<b>' + (practice ? 'Practice · Unlimited' : 'Player ' + (side + 1)) + '</b>'
         : '<div class="pack-tabs"><button>Solo / P1</button><button>Player 2</button></div>'}
     </header>
     <div class="pack-line">
@@ -132,16 +132,16 @@ export class ItemBar {
   private pack?: PackedItem[]
   private armed?: Item
 
-  draw(game: Match) {
+  draw(game: Match, enabled: boolean, side: number) {
     const locked = game.weather.kind === 'eclipse'
-    this.bag.toggleAttribute('disabled', !game.ready || locked)
+    this.bag.toggleAttribute('disabled', !enabled || locked)
     byId('item-bar').classList.toggle('locked', locked)
     const armed = game.volley?.ambush && game.phase === 'impact' ? undefined : game.item
     if (armed !== this.armed) {
       this.armed = armed
       byId('armed-item').innerHTML = armed ? itemIcon(armed) : ''
     }
-    const pack = game.active.items
+    const pack = game.units[side].items
     if (this.pack !== pack) {
       this.pack = pack
       this.row.innerHTML = belt(pack, 'quick')
@@ -150,11 +150,11 @@ export class ItemBar {
     for (let i = 0; i < pack.length; i++) {
       const button = buttons[i]
       const p = pack[i]
-      button.toggleAttribute('disabled', p.used || locked || !game.ready)
+      button.toggleAttribute('disabled', p.used || locked || !enabled)
       button.classList.toggle('spent', p.used && game.armed !== p)
       const pressed = String(game.armed === p)
       if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed)
-      button.classList.toggle('blocked', game.ready && !!game.itemIssue(p.id))
+      button.classList.toggle('blocked', enabled && !!game.itemIssue(p.id))
     }
   }
 }

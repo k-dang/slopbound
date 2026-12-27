@@ -299,6 +299,9 @@
 .score h3::after { background: linear-gradient(90deg,#4b89d7 43%,#ff9a44 53%); mask-image: repeating-linear-gradient(115deg,black 0 .5em,transparent .5em .67em); right: 15% }
 .team { container-type: inline-size; isolation: isolate; display: grid; grid-template-rows: 38% 1fr; align-items: center; min-width: 0; text-align: center }
 .team span { font-size: .97em; color: var(--side) }
+.team span, .marker em, #feedback-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.marker em { max-width: 10em }
+#battle.online #change-rider .lucide { visibility: hidden }
 .team div {
   display: flex; align-items: center; justify-content: center; gap: .1em;
   height: 100%; font-size: min(1em, 18cqw); background: linear-gradient(130deg,#182331,#282829 78%);

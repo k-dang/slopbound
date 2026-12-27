@@ -161,6 +161,23 @@ export class Surface {
     this.heights = base.surface.slice()
   }
 
+  // Only changed columns need to cross the wire. Adjacent cuts share a start index.
+  cuts() {
+    const runs: number[][] = []
+    for (let i = 0; i < this.heights.length;) {
+      if (this.heights[i] === this.base.surface[i]) { i++; continue }
+      const run = [i]
+      while (i < this.heights.length && this.heights[i] !== this.base.surface[i]) run.push(this.heights[i++])
+      runs.push(run)
+    }
+    return runs
+  }
+
+  applyCuts(runs: number[][]) {
+    this.heights.set(this.base.surface)
+    for (const [start, ...heights] of runs) this.heights.set(heights, start)
+  }
+
   // A removed column stops at its underside. Keep a finite height for the camera and slopes.
   hasGround(x: number) {
     const i = clamp(Math.round(x / 2), 0, WIDTH / 2)

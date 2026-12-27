@@ -1,6 +1,7 @@
 import { type Match } from './game/match'
 import type { Camera } from './view/camera'
 import type { Sound } from './sound'
+import type { Duel } from './online/duel'
 
 type Hold = 'left' | 'right' | 'down' | 'up' | 'fire'
 const keys: Record<string, Hold> = {
@@ -9,6 +10,7 @@ const keys: Record<string, Hold> = {
 }
 
 export class Controls {
+  duel?: Duel
   private readonly held = new Map<string, Hold>()
   private repeat = 0
   private drag?: number
@@ -41,7 +43,10 @@ export class Controls {
       this.mark(key, false)
       if (key === 'fire' && game) {
         if (cancel) game.cancelCharge()
-        else sound.play(game.releaseFire(), game)
+        else {
+          this.duel?.fire()
+          sound.play(game.releaseFire(), game)
+        }
       }
     }
     window.addEventListener('keydown', e => {
@@ -125,7 +130,8 @@ export class Controls {
   tick(game: Match) {
     const move = Number(this.holding('right')) - Number(this.holding('left'))
     const aim = Number(this.holding('up')) - Number(this.holding('down'))
-    if (aim && ++this.repeat >= 21 && this.repeat % 3 === 0) game.aim(game.active.angle + aim)
-    return game.tick(move)
+    if (aim && (!this.duel || this.duel.canAct) && ++this.repeat >= 21 && this.repeat % 3 === 0)
+      game.aim(game.active.angle + aim)
+    return this.duel ? this.duel.tick(move) : game.tick(move)
   }
 }

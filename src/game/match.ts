@@ -9,6 +9,9 @@ import { moonRecovery, weatherSequence, type Cell, type Weather } from './weathe
 export { HZ, RAD, STEP, type Point, type Shot } from './flight'
 export type { Weapon } from './riders'
 export const ELEVATION = { min: 8, max: 83 }
+const chargeRate = .55
+export const FULL_CHARGE = Math.ceil(HZ / chargeRate)
+const impactTicks = Math.ceil(1.18 * HZ)
 export type Mode = 'solo' | 'practice' | 'local'
 type Phase = 'aim' | 'charge' | 'flight' | 'impact' | 'finished'
 export type Cue = 'swap' | 'launch' | 'skip' | 'dig' | 'stick' | 'bank' | 'split' | 'blast' | 'hit' | 'miss' | 'win' | 'lose' | 'click'
@@ -45,6 +48,7 @@ export class Match {
   readonly mode: Mode
   readonly terrain: Terrain
   private seed: number
+  private readonly initialSeed: number
   private readonly skies: Generator<Cell, never>
   readonly forecast: Cell[]
   healed = 0
@@ -70,9 +74,10 @@ export class Match {
   offset = 0
 
   constructor(mode: Mode, seed: number, first = pilot, second?: Outfit,
-    packs: readonly [readonly Item[], readonly Item[]] = [starter, starter], map: ArenaId = 'bay') {
+    packs: readonly [readonly Item[], readonly Item[]] = [starter, starter], map: ArenaId = 'bay', firstSide = 0) {
     this.mode = mode
-    this.seed = seed
+    this.initialSeed = this.seed = seed
+    this.current = firstSide
     const opponents = mobiles.filter(m => m !== first.mobile)
     const cpuMobile = opponents[(seed >>> 8) % opponents.length]
     const other = second ?? (mode === 'solo' ? { ...rival, mobile: cpuMobile } : rival)
@@ -86,6 +91,37 @@ export class Match {
     this.fuel = this.maxFuel
     if (mode === 'practice') this.refillPractice()
     this.baseWind = this.random() % 17 - 8
+  }
+
+  // Online checkpoints are always between actions. Animations and private aim drafts stay local.
+  checkpoint() {
+    return {
+      map: this.terrain.id, initialSeed: this.initialSeed, seed: this.seed, wind: this.baseWind,
+      turn: this.turn, side: this.side, fuel: this.fuel, healed: this.healed,
+      units: structuredClone(this.units), mines: structuredClone(this.mines),
+      cuts: this.terrain.cuts(), arch: this.terrain.arch?.cuts(),
+    }
+  }
+
+  static restore(state: ReturnType<Match['checkpoint']>) {
+    const [left, right] = state.units
+    const game = new Match('local', state.initialSeed, left.loadout, right.loadout, [[], []], state.map, state.side)
+    game.seed = state.seed
+    game.baseWind = state.wind
+    game.turn = state.turn
+    game.fuel = state.fuel
+    game.healed = state.healed
+    game.units.forEach((unit, i) => Object.assign(unit, structuredClone(state.units[i])))
+    game.mines = structuredClone(state.mines)
+    game.terrain.applyCuts(state.cuts)
+    if (state.arch) game.terrain.arch?.applyCuts(state.arch)
+    for (let i = 2; i <= state.turn; i += 2) game.advanceForecast()
+    return game
+  }
+
+  private advanceForecast() {
+    this.forecast.shift()
+    this.forecast.push(this.skies.next().value)
   }
 
   private refillPractice() {
@@ -364,6 +400,29 @@ export class Match {
     return Math.min(kits[unit.loadout.mobile].shield ?? 0, unit.shield + 5)
   }
 
+  skipTurn() {
+    // A timeout yields the turn even when the opponent has accumulated a long delay.
+    this.volley = undefined
+    this.armed = undefined
+    this.active.weapon = 'bolt'
+    this.active.readyAt = Math.max(this.active.readyAt, this.target.readyAt - this.delay)
+    this.nextTurn()
+  }
+
+  resolveAction() {
+    let ticks = 0
+    while (this.phase === 'flight' || (this.phase === 'aim' && this.fall[this.side])) {
+      this.tick()
+      ticks++
+    }
+    if (this.phase === 'impact') {
+      ticks += impactTicks
+      this.nextTurn()
+    }
+    this.fall.fill(0)
+    return Math.ceil(ticks * 1000 / HZ)
+  }
+
   private nextTurn(): Cue | undefined {
     if (this.mode !== 'practice' && this.units.some(unit => !unit.hp)) {
       this.phase = 'finished'
@@ -402,10 +461,7 @@ export class Match {
     this.turn++
     this.healed = 0
     if (this.mode !== 'practice') {
-      if (this.turn % 2 === 0) {
-        this.forecast.shift()
-        this.forecast.push(this.skies.next().value)
-      }
+      if (this.turn % 2 === 0) this.advanceForecast()
       this.healed = this.startHP(this.active, this.weather) - this.active.hp
       this.active.hp += this.healed
       this.active.shield = this.recharge(this.active)
@@ -469,7 +525,7 @@ export class Match {
         break
       case 'charge': {
         if (this.item === 'swap') return
-        this.power = Math.min(this.ticks * STEP * (this.cpu ? 1.37 : .55), 1)
+        this.power = Math.min(this.ticks * STEP * (this.cpu ? 1.37 : chargeRate), 1)
         if (this.cpu && this.power >= this.plan.power) {
           this.power = this.plan.power
           return this.fire()
@@ -479,7 +535,7 @@ export class Match {
       case 'flight': return this.fly()
       case 'impact':
         if (this.planning?.next().done) this.planning = undefined
-        if (!this.planning && this.ticks >= 1.18 * HZ) return this.nextTurn()
+        if (!this.planning && this.ticks >= impactTicks) return this.nextTurn()
     }
   }
 }
