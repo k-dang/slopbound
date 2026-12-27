@@ -101,6 +101,10 @@ export class Multiplayer {
 
   get visible() { return !screen.hidden }
   get inLobby() { return this.visible && !lobby.hidden }
+  get arena() {
+    const map = this.room?.map
+    return !map || map === 'random' ? 'bay' : map
+  }
   get editable() { return this.inLobby && this.client.connected && !(this.you === 1 && this.room?.ready) }
 
   openInvite(invite: string) {
@@ -165,6 +169,9 @@ export class Multiplayer {
   private renderDirectory() {
     const list = byId('listings')
     const entries = this.directory?.filter(r => showAll.checked || r.status === 'open') ?? []
+    const canJoin = entries.some(r => r.status === 'open')
+    byId('quick-join').classList.toggle('primary', canJoin)
+    byId('create-room').classList.toggle('primary', !canJoin)
     const focus = list.querySelector<HTMLButtonElement>(':focus')?.dataset.code
     list.replaceChildren()
     for (const room of entries) {
@@ -176,7 +183,7 @@ export class Multiplayer {
       const preview = this.thumbnails.get(room.map)
       if (preview) canvas.getContext('2d')!.drawImage(preview, 0, 0)
       else {
-        paintArena(canvas, this.world.art, room.map === 'random' ? 'bay' : room.map)
+        paintArena(canvas, this.world.art, room.map)
         this.thumbnails.set(room.map, canvas)
       }
       row.querySelector('strong')!.textContent = room.name
@@ -221,11 +228,11 @@ export class Multiplayer {
     content('create-room', `${close}<h2 id="panel-title">Create room</h2>
       <form>
         <label>Room name<input name="room" required maxlength="32" autocomplete="off"></label>
-        <label>Map<select name="map">${[...arenaIds, 'random' as const].map(id =>
-          `<option value="${id}">${mapName(id)}</option>`).join('')}</select></label>
+        <label class="room-map">Map<select name="map">${[...arenaIds, 'random' as const].map(id =>
+          `<option value="${id}">${mapName(id)}</option>`).join('')}</select><i data-lucide="chevron-down"></i></label>
         <label class="privacy"><input type="checkbox" name="private">Private room</label>
         <small>Private rooms are only accessible by code or invite.</small>
-        <button type="submit" class="button gold">Create room</button>
+        <button type="submit" class="button primary">Create room</button>
       </form>`)
     const form = panel.querySelector('form')!
     const title = form.querySelector('input')!
@@ -301,10 +308,9 @@ export class Multiplayer {
     })
     const map = room.map
     mapButton.disabled = you !== 0
-    mapButton.classList.toggle('random', map === 'random')
     mapButton.setAttribute('aria-label', (you === 0 ? 'Choose map · ' : '') + mapName(map))
     text(mapButton.querySelector('strong')!, mapName(map))
-    paintArena(mapButton.querySelector('canvas')!, this.world.art, map === 'random' ? 'bay' : map)
+    paintArena(mapButton.querySelector('canvas')!, this.world.art, map)
     text(ready, you === 0 ? 'Start match' : room.ready ? 'Unready' : 'Ready')
     ready.disabled = !!away || (you === 0 && !room.ready)
     byId('online-items').innerHTML = room.players[you].pack.map(itemIcon).join('')
@@ -316,7 +322,6 @@ export class Multiplayer {
   }
 
   draw(time: number) {
-    const map = this.room?.map
-    this.world.room(!map || map === 'random' ? 'bay' : map, this.outfits, time)
+    this.world.showcase(this.arena, this.outfits, time)
   }
 }
