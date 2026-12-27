@@ -1,10 +1,10 @@
-import { Match, HZ, type Point, type Shot } from './game/match'
-import { arenas } from './game/terrain'
-import { kits, mobiles, mobileStats, pilot, type Mobile, type Weapon } from './game/riders'
-import { fleet, frameCuts, payloadFrame } from './view/fleet'
-import vanguardURL from './assets/Vanguard.png'
-import ordnanceURL from './assets/Ordnance.png'
-import arcanaURL from './assets/Arcana.png'
+import { Match, HZ, type Point, type Shot } from '../src/game/match'
+import { arenas } from '../src/game/terrain'
+import { kits, mobiles, mobileStats, pilot, type Mobile, type Weapon } from '../src/game/riders'
+import { fleet, frameCuts, payloadFrame } from '../src/view/fleet'
+import vanguardURL from '../src/assets/Vanguard.png'
+import ordnanceURL from '../src/assets/Ordnance.png'
+import arcanaURL from '../src/assets/Arcana.png'
 
 type Aim = [angle: number, power: number]
 type Study = [role: string, hue: string, power: number, terrain: number, basic: Aim, signature: Aim, superShot: Aim]
@@ -138,7 +138,7 @@ function launch() {
   const wind = game.wind ? 'Wind 3 left' : 'Calm'
   el('conditions').textContent = angle + '°  ·  ' + power + '%  ·  ' + wind
   const practice = el('practice') as HTMLAnchorElement
-  practice.href = './index.html#' + new URLSearchParams({
+  practice.href = '../dist/index.html#' + new URLSearchParams({
     practice: mobile, weapon, angle: String(angle), wind: String(game.wind),
   })
 }

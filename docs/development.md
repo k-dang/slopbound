@@ -7,9 +7,10 @@
 | `bun run check` | Check TypeScript types |
 | `bun test` | Run simulation tests |
 | `bun run test:browser` | Rebuild and test the offline game in Chromium |
-| `bun run build` | Type-check and generate the offline game and mobile guide |
+| `bun run build` | Type-check and build the game in `dist/` |
+| `bun run guides` | Rebuild the game and prepare the local guides |
 
-The build writes the game and both guides to `dist/`. Open `index.html` to play or copy the folder to share all three pages.
+Deploy only `dist/`. For local reference, open `guides/MobileGuide.html` or `guides/ShotLibrary.html` after running `bun run guides`. Both link to Practice in `dist/index.html`.
 
 ## Artwork
 

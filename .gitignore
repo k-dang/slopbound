@@ -1,5 +1,6 @@
 /node_modules/
 /dist/
+/guides/MobileGuide.html
 /test-results/
 /playwright-report/
 *.log

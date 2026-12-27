@@ -116,7 +116,7 @@ test('opens the selected guide attack in practice without overwriting the saved 
   await page.getByRole('button', { name: 'Monarch' }).click()
   await page.getByRole('button', { name: 'Equip look' }).click()
   const saved = await page.evaluate(() => localStorage.getItem('driftshot.rider'))
-  await page.goto(pathToFileURL(resolve('dist/MobileGuide.html')).href)
+  await page.goto(pathToFileURL(resolve('guides/MobileGuide.html')).href)
   await page.getByRole('button', { name: 'Rill', exact: true }).click()
   await page.getByRole('button', { name: /Super/ }).click()
   const opened = page.context().waitForEvent('page')
@@ -136,7 +136,7 @@ test('opens the selected guide attack in practice without overwriting the saved 
 })
 
 test('opens the research card in Practice and changes mobiles without leaving the match', async ({ page }) => {
-  await page.goto(pathToFileURL(resolve('dist/ShotLibrary.html')).href + '#turtle')
+  await page.goto(pathToFileURL(resolve('guides/ShotLibrary.html')).href + '#turtle')
   const links = page.locator('.cards .try')
   await expect(links).toHaveCount(3)
   const opened = page.context().waitForEvent('page')

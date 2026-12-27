@@ -9,7 +9,8 @@
     "check": "tsc --noEmit",
     "test": "bun test",
     "build": "bun run check && vite build && bun scripts/standalone.mjs",
-    "test:browser": "bun run build && playwright test",
+    "guides": "bun run build && tsc -p guides && bun scripts/guides.mjs",
+    "test:browser": "bun run guides && playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
