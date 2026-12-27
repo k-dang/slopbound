@@ -23,4 +23,10 @@ Run `pnpm dev:online` and open the local URL in two browser tabs. Choose **Multi
 
 The local server uses Cloudflare’s emulator. Its invite links work on the same machine. Playing across the internet requires a hosted Worker.
 
+## How multiplayer works
+
+![The Worker connects both players to one Durable Object over WebSockets. The room runs the match, saves checkpoints in SQLite and lists itself in the directory only if public.](docs/room-map.png)
+
+[Follow a shot from aim to impact](docs/development.md#how-a-shot-works) · [Room map source (Excalidraw)](docs/room-map.excalidraw)
+
 [Development](docs/development.md) · [Game reference](docs/playing.md)
