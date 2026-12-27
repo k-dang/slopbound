@@ -10,7 +10,7 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    "types": ["vite/client", "bun"]
+    "types": ["bun"]
   },
   "include": ["src", "e2e", "*.config.ts"]
 }

@@ -1,3 +1,4 @@
+import '@fontsource/lilita-one/latin-400.css'
 import { Match, HZ, type Point, type Shot } from '../src/game/match'
 import { arenas } from '../src/game/terrain'
 import { kits, mobiles, mobileStats, pilot, type Mobile, type Weapon } from '../src/game/riders'

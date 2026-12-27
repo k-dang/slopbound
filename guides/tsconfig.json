@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["guide.ts"]
+  "include": ["guide.ts", "../src/assets.d.ts"]
 }

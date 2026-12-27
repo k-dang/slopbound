@@ -5,13 +5,13 @@
   "packageManager": "bun@1.4.4",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "bun ./index.html",
     "check": "tsc --noEmit",
     "test": "bun test",
-    "build": "bun run check && vite build && bun scripts/standalone.mjs",
-    "guides": "bun run build && tsc -p guides && bun scripts/guides.mjs",
+    "build": "bun run check && bun scripts/build.mjs",
+    "guides": "bun run build && tsc -p guides && bun scripts/build.mjs --guide",
     "test:browser": "bun run guides && playwright test",
-    "preview": "vite preview"
+    "preview": "bun scripts/preview.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "6.0.0",
@@ -22,9 +22,6 @@
   "devDependencies": {
     "@playwright/test": "1.61.1",
     "@types/bun": "1.5.0",
-    "@types/node": "24.19.5",
-    "typescript": "7.1.2",
-    "vite": "8.4.6",
-    "vite-plugin-singlefile": "2.3.4"
+    "typescript": "7.1.2"
   }
 }

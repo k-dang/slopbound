@@ -1,3 +1,4 @@
+import itemAtlas from './assets/Items.png'
 import './ui/base.css'
 import './ui/battle.css'
 import './ui/panels.css'
@@ -37,6 +38,7 @@ async function start() {
   const looks = [pilot, rival].map((fallback, i) => decodeRider(Number(read(riderKeys[i]) ?? -1), fallback))
   const packKeys = ['slopbound.items', 'slopbound.items.second']
   let packs: Packs = [readPack(read(packKeys[0])), readPack(read(packKeys[1]))]
+  byId('item-atlas').setAttribute('href', itemAtlas)
   showHomeItems(packs[0])
   let arena: ArenaId = 'bay'
   let game: Match | undefined
@@ -188,7 +190,8 @@ async function start() {
         itemMenu(packs, game, next => {
           packs = next
           packs.forEach((pack, i) => save(packKeys[i], JSON.stringify(pack)))
-          showHomeItems(packs[0])
+          byId('item-atlas').setAttribute('href', itemAtlas)
+  showHomeItems(packs[0])
         })
         break
       case 'shop': case 'roster': {
