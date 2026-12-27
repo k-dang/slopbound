@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'bun:test'
 import { HZ, Match } from './match'
 import { readPack, starter, type Item } from './items'
 import { pilot, rival } from './riders'
@@ -24,9 +24,9 @@ function resolve(game: Match) {
 
 it('fits duplicate items into six slots, keeps their keys stable and spends only the chosen copy', () => {
   const pack = ['double', 'wind', 'wind', 'repair'] as const
-  expect(readPack(JSON.stringify(pack))).toEqual(pack)
-  expect(readPack(JSON.stringify([...pack, 'wind']))).toEqual(starter)
-  expect(readPack('["unknown"]')).toEqual(starter)
+  expect(readPack(JSON.stringify(pack))).toEqual([...pack])
+  expect(readPack(JSON.stringify([...pack, 'wind']))).toEqual([...starter])
+  expect(readPack('["unknown"]')).toEqual([...starter])
   const m = duel(...pack)
   const rider = m.active
   expect(rider.items.map(p => p.slot)).toEqual([0, 2, 3, 4])

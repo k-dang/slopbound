@@ -2,13 +2,14 @@
   "name": "slopbound",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "bun@1.4.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "check": "tsc --noEmit",
-    "test": "vitest run",
-    "build": "npm run check && vite build && node scripts/standalone.mjs",
-    "test:browser": "npm run build && playwright test",
+    "test": "bun test",
+    "build": "bun run check && vite build && bun scripts/standalone.mjs",
+    "test:browser": "bun run build && playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -19,10 +20,10 @@
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
+    "@types/bun": "1.5.0",
     "@types/node": "24.19.5",
     "typescript": "7.1.2",
     "vite": "8.4.6",
-    "vite-plugin-singlefile": "2.3.4",
-    "vitest": "5.1.2"
+    "vite-plugin-singlefile": "2.3.4"
   }
 }

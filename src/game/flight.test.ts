@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'bun:test'
 import { HZ, Volley } from './flight'
 import { resolveBeam } from './support'
 import { Match } from './match'

@@ -1,13 +1,13 @@
 # Development
 
-Use Node.js 24 and npm. From the project root, run `npm ci` once, then `npm run dev` and open the local URL Vite prints. Edit the source files below. The generated HTML files are overwritten on each build.
+Use Bun 1.4.4 for dependencies and tests, with Node.js 24 available for Vite and Playwright. From the project root, run `bun install --frozen-lockfile` once, then `bun run dev` and open the local URL Vite prints. Edit the source files below. The generated HTML files are overwritten on each build.
 
 | Command | Result |
 | --- | --- |
-| `npm run check` | Check game, test and tool configuration types. |
-| `npm test` | Run the simulation tests without a browser. |
-| `npm run build` | Type check, build the game in `dist/index.html` and `Slopbound.html`, then regenerate `art/MobileGuide.html` from `art/guide.html.in` and the current kits. |
-| `npm run test:browser` | Rebuild and play the actual offline file with Chromium. Run `npx playwright install chromium` once if needed. |
+| `bun run check` | Check game, test and tool configuration types. |
+| `bun test` | Run the simulation tests without a browser. |
+| `bun run build` | Type check, build the game in `dist/index.html` and `Slopbound.html`, then regenerate `art/MobileGuide.html` from `art/guide.html.in` and the current kits. |
+| `bun run test:browser` | Rebuild and play the actual offline file with Chromium. Run `bunx playwright install chromium` once if needed. |
 
 ## Where to change things
 
