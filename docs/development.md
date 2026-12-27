@@ -22,7 +22,15 @@ The Cloudflare Vite plugin reads `cloudflare.config.ts` and builds the Worker an
 
 The room owns both seats, the turn clock and the match. The client sends fixed steps for movement and a single command on release for a shot. The room validates and relays movement immediately. The first unsaved move starts a one-second timer that keeps the room awake and saves the latest state. Shots, disconnects and other room changes save immediately and cancel the timer. An abrupt runtime restart can roll back up to a second of movement.
 
-The room resolves shots with the shared simulation and sends the accepted action and result. Browsers animate the action before installing the authoritative result. WebSocket attachments and room storage let the object hibernate between inputs. The next alarm handles the earliest turn deadline, disconnect expiry or listing refresh.
+WebSocket attachments and room storage let the object hibernate between inputs. The next alarm handles the earliest turn deadline, disconnect expiry or listing refresh.
+
+### How a shot works
+
+![Sun aims privately and fires. Sun’s browser starts animating while the room validates the turn, simulates the shot and saves the result. Moon replays the shot, then both browsers apply the saved board.](shot-flow.png)
+
+The [client](../src/online/duel.ts) sends the angle, weapon, optional item slot and charge duration on release. The [room](../src/online/room.ts) runs the [shared simulation](../src/game/match.ts) to calculate damage and terrain changes. It sends both players the accepted action, replay duration and resulting board so they can animate the shot locally.
+
+[Shot sequence source (Excalidraw)](shot-flow.excalidraw)
 
 ## Artwork
 
