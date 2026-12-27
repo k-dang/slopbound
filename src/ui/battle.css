@@ -75,7 +75,7 @@
 }
 @keyframes bob { to { transform: translateY(-.28em) } }
 .marker i {
-  width: 5.55em; height: max(5px,.45em); background: #151524; margin-top: .25em;
+  position: relative; width: 5.55em; height: max(5px,.45em); background: #151524; margin-top: .25em;
   border: max(1px,.08em) solid #fffcf3; box-shadow: 0 0 0 1px #111627, 0 .13em .05em #131625a3;
 }
 .marker u {
@@ -83,6 +83,10 @@
   transition: width .28s ease-out;
 }
 .marker u.low { background: linear-gradient(#ffca55, #ff6542 45%, #cc211d) }
+.marker s {
+  position: absolute; top: 0; height: 100%; background: linear-gradient(#a5f3ff, #35b5ff 47%, #1668d8);
+  transition: left .28s ease-out, width .28s ease-out;
+}
 .marker output {
   position: absolute; bottom: 105%; left: 50%; color: #fff152; font: 400 2.16em/1 var(--display);
   text-shadow: 0 .09em #8b1305; -webkit-text-stroke: .15em #611c0a; animation: float-up .86s ease-out both;
