@@ -26,7 +26,7 @@ export function content(name: string, html: string) {
   panel.scrollTop = 0
 }
 
-export function chooseMap(art: Art, current: ArenaId, select: (id: ArenaId) => void) {
+export function chooseMap(art: Art, current: ArenaId | 'random', select: (id: ArenaId) => void, random?: () => void) {
   content('map-picker', `${close}<h2 id="panel-title">Choose a map</h2>
     <div class="map-list">${arenaIds.map(id => `
       <button aria-label="${arenas[id].name}" aria-pressed="${current === id}" aria-describedby="tip-${id}">
@@ -35,7 +35,8 @@ export function chooseMap(art: Art, current: ArenaId, select: (id: ArenaId) => v
         <span id="tip-${id}">${arenas[id].tip}</span>
         ${current === id ? '<i data-lucide="check"></i>' : ''}
       </button>`).join('')}
-    </div>`)
+    </div>${random ? '<button id="random-map" class="button gold">Random map</button>' : ''}`)
+  if (random) byId('random-map').onclick = () => { panel.close(); random() }
   panel.querySelectorAll<HTMLButtonElement>('.map-list button').forEach((button, i) => {
     const id = arenaIds[i]
     paintArena(button.querySelector('canvas')!, art, id)
@@ -218,9 +219,10 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
 
 export function help(art: Art) {
   content('help', `${close}<h2 id="panel-title">How to play</h2>
-    <p>Reduce your opponent to zero HP or knock them off the map. On Moonwake, a broken arch drops riders onto the deck. Break the hull for a ring out. Check the wind before each shot. From round six, damage doubles. The red clock counts seconds spent aiming. There’s no time limit.</p>
+    <p>Reduce your opponent to zero HP or knock them off the map. On Moonwake, a broken arch drops riders onto the deck. Break the hull for a ring out. Check the wind before each shot. From round six, damage doubles.</p>
+    <p><b>Online duels</b> · Pick your gear in the room. The guest readies up and the host starts the match. You have 20 seconds per turn. Three missed turns in a row forfeit the match. Offline modes have unlimited aim time.</p>
     <dl>
-      <dt>Map</dt><dd>Choose the map on the home screen. The two flags mark the starting positions. Rematches use the same map.</dd>
+      <dt>Map</dt><dd>Choose the map on the home screen or in your room. The flags mark the starting positions.</dd>
       <dt>G</dt><dd>Open the weather forecast beside the wind dial. Weather lasts two turns. In Practice, pick an effect to repeat it until you choose another.</dd>
       <dt>F</dt><dd>Turn around without moving or spending fuel. You can also tap Turn while aiming.</dd>
       <dt>A / D</dt><dd>Move in either direction. Each map unit you travel costs one fuel. Your tank refills every turn. Practice has unlimited fuel.</dd>
@@ -230,9 +232,9 @@ export function help(art: Art) {
       <dt>I</dt><dd>Open Items with the backpack. Pack six slots per rider from home. Two-slot items accept either numbered key. Practice lets you try items without spending them.</dd>
       <dt>4 – 9</dt><dd>Arm one item while aiming. Press the same key to disarm. Release Fire to commit. Items add delay. Swap Gate replaces your shot.</dd>
       <dt>Wheel / 0</dt><dd>Zoom or fit the whole map.</dd>
-      <dt>V</dt><dd>Check each mobile’s HP and fuel. You can switch while aiming. Switching in a duel never restores HP, shields or fuel.</dd>
-      <dt>C / P</dt><dd>Avatar Shop or pause menu. You can also tap your portrait in the Shift List.</dd>
-      <dt>R / M</dt><dd>Restart the match or mute sound.</dd>
+      <dt>V</dt><dd>Check each mobile’s HP and fuel. Offline, you can switch while aiming. Switching in a duel never restores HP, shields or fuel.</dd>
+      <dt>C / P</dt><dd>Avatar Shop or match menu. Online, the clock keeps running while the menu is open.</dd>
+      <dt>R / M</dt><dd>Restart an offline match or mute sound.</dd>
     </dl>
     <p><b>Delay</b> · The player with less accumulated delay goes next. A quick shot can earn another turn. Ties pass to the other rider.</p>
     <p><b>Health</b> · The score shows current and maximum HP. Repairs stop at your mobile’s maximum. The green bar turns red at a quarter health.</p>
@@ -244,13 +246,15 @@ export function help(art: Art) {
   paintRoster(art)
 }
 
-export function pause() {
-  content('pause', `${close}<h2 id="panel-title">Paused</h2>
+export function pause(online = false) {
+  content('pause', `${close}<h2 id="panel-title">${online ? 'Online duel' : 'Paused'}</h2>
+    ${online ? '<p>The turn clock keeps running.</p>' : ''}
     <div class="pause-actions">
       <button class="button gold" data-action="close">Resume</button>
+      ${online ? '<button class="button play" data-action="surrender">Surrender</button>' : `
       <button class="button blue" data-action="restart">Restart match</button>
       <button class="button blue" data-action="help">How to play</button>
-      ${home}
+      ${home}`}
     </div>
     <div class="settings"><button class="disc" data-action="sound"></button><button class="disc" data-action="fullscreen"></button></div>`)
 }

@@ -1,4 +1,5 @@
 import type { Match, Weapon } from '../game/match'
+import type { Duel } from '../online/duel'
 import { kits, type Mobile, type Outfit } from '../game/riders'
 import { clamp } from '../game/terrain'
 import { paintPortrait, paintTile, type Art } from '../view/atlas'
@@ -37,6 +38,7 @@ function marker(side: string) {
 }
 
 export class BattleUI {
+  private duel?: Duel
   private readonly items = new ItemBar()
   private readonly markers = [marker('pilot'), marker('rival')]
   private readonly buttons = document.querySelectorAll<HTMLButtonElement>('[data-weapon]')
@@ -69,6 +71,7 @@ export class BattleUI {
   }
 
   private status(game: Match) {
+    if (this.duel?.connection) return this.duel.connection
     if (game.dropTime.some(Boolean)) return game.dropTime.every(Boolean) ? 'Double ring out!' : 'Ring out!'
     if (game.ready && this.duration > 0) return this.notice
     if (game.phase === 'aim' && game.healed && this.aimTime < 1.8) return 'Moon · +' + game.healed + ' HP'
@@ -113,6 +116,7 @@ export class BattleUI {
         : Math.abs(game.offset) + (game.offset < 0 ? ' short' : ' long')
       return 'Last shot  ·  ' + game.active.last.angle + '°  ·  ' + percent(game.active.last.power) + '  ·  ' + result
     }
+    if (this.duel) return this.duel.mine ? 'Your turn' : this.duel.names[game.side] + ' is aiming…'
     if (game.mode === 'local') return game.side ? 'Player 2’s turn' : 'Player 1’s turn'
     return ''
   }
@@ -135,7 +139,7 @@ export class BattleUI {
       text(name, unit.loadout.mobile)
       text(hp, String(unit.hp))
       text(status, (unit.shield ? ' +' + unit.shield : '') + (unit.frost ? ' ❄' + unit.frost : ''))
-      const label = riderLabel(game, i)
+      const label = this.duel?.names[i] ?? riderLabel(game, i)
       text(tag, label)
       text(player, label)
       text(score, String(unit.hp))
@@ -158,7 +162,7 @@ export class BattleUI {
     byId('cheer').toggleAttribute('hidden', !praise)
     const label = byId('degrees')
     const dial = camera.dial(game)
-    label.toggleAttribute('hidden', game.item === 'swap' || !(game.phase === 'aim' || game.phase === 'charge') || gap < 192 || dial.radius < 40)
+    label.toggleAttribute('hidden', this.duel?.mine === false || game.item === 'swap' || !(game.phase === 'aim' || game.phase === 'charge') || gap < 192 || dial.radius < 40)
     if (!label.hidden) {
       label.style.left = (dial.x + dial.facing * dial.radius * .7) / VIEW_WIDTH * 100 + '%'
       label.style.top = dial.y / camera.height * 100 + '%'
@@ -168,15 +172,18 @@ export class BattleUI {
 
   private shiftList(game: Match) {
     const practice = game.mode === 'practice'
-    const extra = game.side === game.nextSide
+    const waiting = this.duel?.mine === false && game.phase === 'aim'
+    const extra = !waiting && game.side === game.nextSide
     const initiative = byId('initiative')
     initiative.classList.toggle('extra', !practice && extra)
     if (practice) {
       text(initiative, 'Shots ' + game.turn)
     } else if (game.phase === 'finished') {
       text(initiative, 'Match over')
+    } else if (waiting) {
+      text(initiative, 'Opponent’s turn')
     } else {
-      const next = riderLabel(game, game.nextSide)
+      const next = this.duel ? (game.nextSide === this.duel.you ? 'You' : 'Rival') : riderLabel(game, game.nextSide)
       text(initiative, 'Delay ' + game.delay + ' · ' + next + (extra ? ' again' : ' next'))
     }
     text(this.shiftHeading, practice ? 'Rider' : 'Delay')
@@ -189,11 +196,13 @@ export class BattleUI {
       row.classList.toggle('rival', unit === game.units[1])
       paintPortrait(canvas, look, this.art, true)
       text(name, look.mobile)
-      row.title = look.mobile + (index || game.cpu ? '' : ' · Avatar Shop (C)')
+      row.title = look.mobile + (index || game.cpu || this.duel ? '' : ' · Avatar Shop (C)')
     })
   }
 
-  draw(game: Match, camera: Camera, delta: number) {
+  draw(game: Match, camera: Camera, delta: number, duel?: Duel) {
+    this.duel = duel
+    const enabled = game.ready && (!duel || duel.canAct)
     if (game.turn !== this.turn || byId('forecast').dataset.sky !== game.weather.kind) {
       paintForecast(game)
       if (game.turn !== this.turn) this.aimTime = 0
@@ -201,8 +210,8 @@ export class BattleUI {
     }
     this.duration -= delta
     this.health(game, camera)
-    this.items.draw(game)
-    const p = game.active
+    this.items.draw(game, enabled, duel?.you ?? game.side)
+    const p = duel ? game.units[duel.you] : game.active
     const charging = game.phase === 'charge'
     const mobile = p.loadout.mobile
     const message = this.status(game)
@@ -210,7 +219,7 @@ export class BattleUI {
     byId('feedback').toggleAttribute('hidden', !message)
     text(byId('round'), game.mode === 'practice' ? 'Practice' : game.sudden ? 'Sudden ×2' : 'Round ' + game.round)
     if (game.phase === 'aim' || charging) this.aimTime += delta
-    text(byId('time'), String(Math.floor(this.aimTime)).padStart(2, '0'))
+    text(byId('time'), String(duel ? duel.seconds : Math.floor(this.aimTime)).padStart(2, '0'))
     this.shiftList(game)
     const weather = byId('weather')
     const wind = game.wind
@@ -228,12 +237,14 @@ export class BattleUI {
       turn.title = 'Turn ' + direction + ' (F)'
       turn.setAttribute('aria-label', 'Turn ' + direction)
     }
-    this.steering.forEach(button => button.toggleAttribute('disabled', !game.ready))
+    this.steering.forEach(button => button.toggleAttribute('disabled', button.id === 'forecast'
+      ? !game.ready : !enabled || (!!duel && button.id === 'change-rider')))
+    const superReady = duel ? p.energy === 2 : game.superReady
     this.buttons.forEach(button => {
       const weapon = button.dataset.weapon as Weapon
-      const locked = weapon === 'super' && !game.superReady
-      button.toggleAttribute('disabled', !game.ready || locked)
-      const selected = String(game.item !== 'swap' && game.weapon === weapon)
+      const locked = weapon === 'super' && !superReady
+      button.toggleAttribute('disabled', !enabled || locked)
+      const selected = String(duel && !duel.mine ? p.weapon === weapon : game.item !== 'swap' && game.weapon === weapon)
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected)
       const attack = kits[mobile][weapon]
       const tip = locked ? attack.name + ' · Fire ' + (2 - p.energy) + ' more to charge'
@@ -254,13 +265,14 @@ export class BattleUI {
       text(byId('signature'), kits[mobile].signature.name)
       text(byId('super-name'), kits[mobile].super.name)
     }
-    text(byId('energy'), game.superReady ? '' : p.energy + '/2')
+    text(byId('energy'), superReady ? '' : p.energy + '/2')
     const practice = game.mode === 'practice'
     text(byId('fuel-label'), practice ? 'Move' : 'Fuel')
     text(byId('fuel-value'), practice ? 'Unlimited' : Math.ceil(game.fuel - 1e-6) + ' / ' + game.maxFuel)
     text(byId('angle'), Math.round(p.angle) + '°')
-    text(byId('power-label'), game.item === 'swap' ? 'Swap' : 'Power')
-    text(byId('power-value'), percent(game.power))
+    const power = duel && !duel.mine ? 0 : game.power
+    text(byId('power-label'), game.item === 'swap' && p === game.active ? 'Swap' : 'Power')
+    text(byId('power-value'), percent(power))
     const previous = p.last && (charging || game.ready) ? p.last : undefined
     text(byId('previous'), previous ? previous.angle + '°' : '—')
     const last = byId('last-mark')
@@ -269,11 +281,16 @@ export class BattleUI {
       last.style.setProperty('--last', previous.power * 100 + '%')
       text(last, percent(previous.power))
     }
-    byId('power').style.width = game.power * 100 + '%'
+    byId('power').style.width = power * 100 + '%'
     byId('fuel').style.width = game.fuel / game.maxFuel * 100 + '%'
     byId('fuel').classList.toggle('low', game.fuel < game.maxFuel * .2)
     const fire = byId('fire') as HTMLButtonElement
-    fire.toggleAttribute('disabled', game.cpu || (!charging && !game.ready))
+    fire.toggleAttribute('disabled', game.cpu || (!charging && !enabled))
+    if (duel && !enabled && game.phase === 'aim') {
+      text(byId('fire-label'), 'Wait')
+      text(byId('fire-hint'), duel.mine ? 'Syncing' : 'Opponent')
+      return
+    }
     const total = game.damage[0] + game.damage[1]
     if (game.dropTime.some(Boolean)) {
       text(byId('fire-label'), 'KO')

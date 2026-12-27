@@ -1,4 +1,4 @@
-import { Application, Container, RendererType, Sprite } from 'pixi.js'
+import { Application, Container, Graphics, RendererType, Sprite } from 'pixi.js'
 import type { Match } from '../game/match'
 import type { Outfit } from '../game/riders'
 import { clamp, MAP_SCALE, Terrain, WIDTH, type ArenaId } from '../game/terrain'
@@ -20,6 +20,8 @@ export class World {
   private readonly shots: Shots
   private readonly atmosphere: Atmosphere
   private readonly ground = new Container()
+  private readonly platforms = new Graphics()
+  private seats: { x: number; y: number; size: number }[] = []
   private home = new Terrain()
   private hero = { x: 1120, y: 666, size: 450 }
 
@@ -42,11 +44,11 @@ export class World {
     this.riders = [new Rider(art), new Rider(art)]
     this.shots = new Shots(art)
     this.atmosphere = new Atmosphere(art.shots.glow)
-    this.ground.addChild(this.atmosphere.root, this.island.root, ...this.riders.map(r => r.root))
+    this.ground.addChild(this.atmosphere.root, this.island.root, this.platforms, ...this.riders.map(r => r.root))
     app.stage.addChild(this.sky, this.ground, this.shots.root)
   }
 
-  resize(heroSlot: HTMLElement, controls: HTMLElement, id: ArenaId) {
+  resize(heroSlot: HTMLElement, controls: HTMLElement, id: ArenaId, seats: HTMLElement[]) {
     const bounds = this.canvas.getBoundingClientRect()
     if (!bounds.width || !bounds.height) return
     const scale = VIEW_WIDTH / bounds.width
@@ -54,6 +56,20 @@ export class World {
     this.camera.height = height
     this.camera.bottom = (controls.getBoundingClientRect().top - bounds.top) * scale - 15
     this.app.renderer.resize(VIEW_WIDTH, height, clamp(devicePixelRatio / scale, .65, 1.8))
+    this.platforms.clear()
+    this.seats = seats.map((seat, i) => {
+      const box = seat.getBoundingClientRect()
+      const x = (box.left + box.width / 2 - bounds.left) * scale
+      const size = Math.min(box.width, box.height) * scale
+      const y = (box.bottom - bounds.top) * scale - size * .15
+      const rx = size * .48, ry = size * .09
+      this.platforms.ellipse(x, y + ry * .65, rx, ry).fill(0x241a2f)
+        .ellipse(x, y + ry * .46, rx, ry).fill(0xbd5c1a)
+        .ellipse(x, y, rx, ry).fill(0xffdf78).stroke({ color: 0x321a20, width: size * .012 })
+        .ellipse(x, y, rx * .94, ry * .79).fill(i ? 0xc34928 : 0x166cb0)
+        .ellipse(x, y, rx * .83, ry * .6).fill(i ? 0xff9260 : 0x5ccfff)
+      return { x, y, size }
+    })
     const slot = heroSlot.getBoundingClientRect()
     if (slot.width > 0) {
       if (id !== this.home.id) this.home = new Terrain(id)
@@ -94,6 +110,8 @@ export class World {
     this.ground.position.set(0, 0)
     this.ground.scale.set(FULL_MAP)
     this.shots.root.visible = false
+    this.island.root.visible = this.riders[0].root.visible = true
+    this.platforms.visible = false
     this.atmosphere.root.visible = false
     this.island.draw(this.home, time, [x], true)
     this.riders[1].root.visible = false
@@ -101,8 +119,25 @@ export class World {
     this.app.render()
   }
 
-  battle(match: Match, time: number, dragging: boolean) {
+  room(id: ArenaId, players: Outfit[], time: number) {
+    this.backdrop(id, 0, 0)
+    this.ground.position.set(0, 0)
+    this.ground.scale.set(1)
+    this.shots.root.visible = this.atmosphere.root.visible = this.island.root.visible = false
+    this.platforms.visible = !!players.length
+    this.riders.forEach((rider, i) => {
+      rider.root.visible = !!players[i]
+      if (!players[i]) return
+      const { x, y, size } = this.seats[i]
+      rider.draw(players[i], x, y, size * .91, time + 1.7 * i, i, undefined, i ? -1 : 1)
+    })
+    this.app.render()
+  }
+
+  battle(match: Match, time: number, dragging: boolean, showAim = true) {
     const camera = this.camera
+    this.platforms.visible = false
+    this.island.root.visible = this.riders[0].root.visible = true
     this.backdrop(match.terrain.id, (WIDTH / 2 - camera.center) * FULL_MAP * .18, camera.lift * .24)
     this.ground.position.set(camera.x(0), camera.y(0))
     this.ground.scale.set(camera.zoom)
@@ -114,7 +149,7 @@ export class World {
       this.riders[side].draw(unit.loadout, unit.x, feet, RIDER_SIZE, time + 1.7 * side, side, match)
     })
     this.shots.root.visible = true
-    this.shots.draw(match, camera, dragging)
+    this.shots.draw(match, camera, dragging, showAim)
     this.app.render()
   }
 }

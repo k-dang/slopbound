@@ -1,6 +1,6 @@
 # Game reference
 
-[Controls](#controls) · [Maps](#maps) · [Mobiles](#mobiles) · [Weather](#weather) · [Items](#items)
+[Online duels](#online-duels) · [Controls](#controls) · [Maps](#maps) · [Mobiles](#mobiles) · [Weather](#weather) · [Items](#items)
 
 ## Match rules
 
@@ -8,6 +8,17 @@
 - **Turn order** depends on accumulated delay. The lower total goes next. Ties pass to the other rider.
 - **Fuel** refills each turn. Moving costs one fuel per horizontal unit. Turning in place is free.
 - **Practice** gives unlimited fuel, items and shots. Health resets after each shot. A ring out repairs the map.
+
+## Online duels
+
+Choose **Multiplayer** and enter a display name. Pick a public room, use **Quick join**, or enter a room code. **Show full rooms** also lists ongoing battles. Private rooms are unlisted. Anyone with the invite link or code can claim the open seat.
+
+The Room Master picks a map or selects **Random map**. Choose your mobile, cosmetics and items in the lobby. The guest clicks **Ready** to lock their choices and **Unready** to change them. Changing the map resets readiness. The host starts the duel. The first player is random and alternates on rematches. Both players return to the room after a match. If the host leaves, the guest takes over.
+
+- **Aiming** is private until release. Your opponent sees movement and facing changes.
+- **Turns** last 20 seconds. Shot animations take place between turns. A timeout passes control to the opponent. Missing three of your own turns in a row forfeits the match.
+- **P or Esc** opens the online menu. The clock keeps running. You can surrender and return to the lobby.
+- **Disconnects** pause the clock for up to 60 seconds. Reconnect or reload in the same tab to reclaim your seat. After that window the disconnected rider forfeits.
 
 ## Controls
 

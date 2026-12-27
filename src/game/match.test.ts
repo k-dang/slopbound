@@ -1,4 +1,4 @@
-import { expect, it, spyOn } from 'bun:test'
+import { expect, it, vi } from 'vitest'
 import { HZ, Match } from './match'
 import { decodeRider, mobiles, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
@@ -31,7 +31,7 @@ it('spreads the CPU reply over impact ticks without changing the live shot or de
   shoot(game, 132)
   const heights = game.terrain.heights.slice()
   // Each successful Undercut trial cuts a single crater on the scratch terrain.
-  const craters = spyOn(Terrain.prototype, 'crater')
+  const craters = vi.spyOn(Terrain.prototype, 'crater')
   try {
     let busiestTick = 0
     for (let i = 0; i < 142; i++) {

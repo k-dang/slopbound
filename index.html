@@ -47,7 +47,10 @@
           </svg>
         </h1>
         <div class="mode-list">
-          <button class="button play" data-mode="solo"><i data-lucide="play"></i>Play solo</button>
+          <div class="play-pair">
+            <button class="button play" data-mode="solo"><i data-lucide="play"></i>Play solo</button>
+            <button class="button play" id="multiplayer" hidden><i data-lucide="globe"></i>Multiplayer</button>
+          </div>
           <div class="two">
             <button class="button blue" data-mode="practice"><i data-lucide="crosshair"></i>Practice</button>
             <button class="button blue" data-mode="local"><i data-lucide="users"></i>Local duel</button>
@@ -84,6 +87,69 @@
         <button class="disc" data-action="sound" aria-label="Mute sound"></button>
         <button class="disc" data-action="fullscreen" aria-label="Enter fullscreen"></button>
       </div>
+    </section>
+    <section id="online" hidden aria-label="Multiplayer">
+      <div id="browser" hidden>
+        <header class="online-head">
+          <button class="button" id="back-home"><i data-lucide="chevron-left"></i>Back</button>
+          <h2>Multiplayer</h2>
+          <label class="name-box"><i data-lucide="user-round"></i><input id="nickname" placeholder="Your name" aria-label="Display name" maxlength="16" autocomplete="nickname" required></label>
+        </header>
+        <div class="browse-body">
+          <section class="directory frame">
+            <header>
+              <h3>Public rooms</h3>
+              <label><input type="checkbox" id="show-all"> Show full rooms</label>
+              <button class="disc" id="refresh" aria-label="Refresh rooms"><i data-lucide="refresh-cw"></i></button>
+            </header>
+            <div id="listings"></div>
+            <div id="no-rooms"><i data-lucide="swords"></i><strong>No open rooms</strong><span>Create one and invite a friend.</span></div>
+          </section>
+          <aside class="room-actions">
+            <button class="button play" id="quick-join"><i data-lucide="zap"></i>Quick join</button>
+            <button class="button gold" id="create-room"><i data-lucide="plus"></i>Create room</button>
+            <form class="frame" id="join-room">
+              <label for="room-code">Have a room code?</label>
+              <input id="room-code" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+              <button class="button" type="submit">Join room<i data-lucide="chevron-right"></i></button>
+            </form>
+          </aside>
+        </div>
+      </div>
+      <div id="lobby" hidden>
+        <header class="online-head">
+          <button class="button" id="leave-room"><i data-lucide="chevron-left"></i>Leave</button>
+          <div class="room-heading"><h2 id="room-name"></h2><span id="visibility"></span></div>
+          <button class="button" id="invite"><i data-lucide="link"></i><span>Copy invite<b id="invite-code"></b></span></button>
+        </header>
+        <div class="duel-stage">
+          <section class="seat">
+            <div class="seat-label"><strong></strong><small></small></div>
+            <div class="platform"></div>
+            <div class="chassis"></div>
+          </section>
+          <div class="duel-settings">
+            <b>1 <span>VS</span> 1</b>
+            <button id="lobby-map" class="frame">
+              <canvas width="480" height="270" aria-hidden="true"></canvas>
+              <span><strong></strong><i data-lucide="chevron-down"></i></span>
+            </button>
+            <small>20s turns · Sudden ×2 in round 6</small>
+          </div>
+          <section class="seat guest">
+            <div class="seat-label"><strong></strong><small></small></div>
+            <div class="platform"><i data-lucide="user-round"></i></div>
+            <div class="chassis"></div>
+          </section>
+        </div>
+        <footer class="loadout frame">
+          <button class="button" data-action="roster"><i data-lucide="swords"></i>Mobiles</button>
+          <button class="button" data-action="shop"><i data-lucide="shirt"></i>Avatar Shop</button>
+          <button class="button" data-action="items"><i data-lucide="backpack"></i>Items<span id="online-items" aria-hidden="true"></span></button>
+          <button class="button play" id="ready"></button>
+        </footer>
+      </div>
+      <div id="online-status" role="status"></div>
     </section>
     <section id="battle" hidden aria-label="Match">
       <div class="location"><strong id="battle-map"></strong><span id="round"></span></div>

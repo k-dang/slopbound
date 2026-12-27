@@ -76,7 +76,7 @@ export class Rider {
     }
   }
 
-  draw(outfit: Outfit, x: number, feet: number, size: number, time: number, side: number, game?: Match) {
+  draw(outfit: Outfit, x: number, feet: number, size: number, time: number, side: number, game?: Match, facing = game?.units[side].facing ?? -1) {
     const age = game ? game.ticks * STEP : 0
     const hitAge = game?.hitAge(side) ?? Infinity
     const swapping = game?.volley?.item === 'swap'
@@ -89,7 +89,6 @@ export class Rider {
     const recoil = kick * Math.exp(-sinceLaunch * 9) * Math.sin(sinceLaunch * 20) * 1.85
     const hop = hitAge < .52 ? Math.sin(hitAge * 6) * 51 : 0
     const mobile = outfit.mobile
-    const facing = game?.units[side].facing ?? -1
     const scale = size / 512 * (game ? 1 : 1.06)
     const dt = Math.max(0, time - this.lastTime)
     const reset = game !== this.lastGame || mobile !== this.lastMobile ||

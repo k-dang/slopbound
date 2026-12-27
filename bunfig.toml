@@ -1,5 +1,0 @@
-[test]
-root = "./src"
-
-[run]
-bun = true

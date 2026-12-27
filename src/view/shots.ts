@@ -91,7 +91,7 @@ export class Shots {
       .circle(0, 0, 2.3 * k).fill(0x8b3128)
   }
 
-  draw(game: Match, camera: Camera, dragging: boolean) {
+  draw(game: Match, camera: Camera, dragging: boolean, showAim: boolean) {
     this.effects.clear()
     this.g.clear()
     while (this.count) this.sprites[--this.count].visible = false
@@ -104,6 +104,7 @@ export class Shots {
     const t = game.ticks * STEP
     this.hazards(game, t)
     if (game.healed && game.phase === 'aim' && t < .9) this.healthBurst(game, t, true)
+    if (!showAim && (game.phase === 'aim' || game.phase === 'charge')) return
     if (game.item === 'swap' && game.phase !== 'finished' && !(game.phase === 'impact' && game.volley?.ambush)) {
       this.gates(game, t)
       return
