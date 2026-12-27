@@ -4,5 +4,4 @@
 /art/MobileGuide.html
 /test-results/
 /playwright-report/
-*.blend[0-9]*
 *.log

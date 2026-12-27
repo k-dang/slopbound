@@ -15,4 +15,3 @@ The build replaces `Slopbound.html`, `dist/index.html` and `art/MobileGuide.html
 
 - **Maps** — Align the terrain with the 1,600 × 900 artwork. Use world coordinates for spawn points.
 - **Mobiles** — The game and guide share sprite frames and pivots. Keep projectile sprites in roster order.
-- **Eyewear** — Running `blender --background --factory-startup --python art/cast.py` from the project root **overwrites `art/Cast.blend` and `src/assets/Cast.png`**. Save hand edits first.

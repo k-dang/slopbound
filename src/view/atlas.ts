@@ -13,7 +13,7 @@ import roostURL from '../assets/Roost.webp'
 import wingsURL from '../assets/Wings.webp'
 import moonURL from '../assets/Moonwake.webp'
 import ferryURL from '../assets/Ferry.webp'
-import castURL from '../assets/Cast.png'
+import eyewearURL from '../assets/Eyewear.png'
 import fragmentsURL from '../assets/Fragments.png'
 import vanguardURL from '../assets/Vanguard.png'
 import ordnanceURL from '../assets/Ordnance.png'
@@ -82,7 +82,7 @@ function cast(sheet: Texture, riders: Texture, gear: Texture) {
       part(riders, 409, 807, 431, 425, 365, 330, .415),
       part(riders, 848, 807, 406, 425, 349, 330, .415),
     ],
-    glasses: [part(gear, 2240, 632, 176, 78, 86, 37, .63), part(gear, 192, 1144, 176, 78, 86, 37, .65)],
+    glasses: [part(gear, 64, 56, 176, 78, 86, 37, .63), part(gear, 320, 56, 176, 78, 86, 37, .65)],
   }
 }
 
@@ -269,7 +269,7 @@ function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture
 export async function loadArt() {
   const [sky, cliff, gear, mounts, riders, fragments, foliage, ordnance, arcana,
     sun, sea, strata, decor, roost, wings, moon, ferry] = await Promise.all(
-    [skyURL, cliffURL, castURL, vanguardURL, riderURL, fragmentsURL, plantsURL, ordnanceURL, arcanaURL,
+    [skyURL, cliffURL, eyewearURL, vanguardURL, riderURL, fragmentsURL, plantsURL, ordnanceURL, arcanaURL,
       sunURL, seaURL, strataURL, decorURL, roostURL, wingsURL, moonURL, ferryURL].map(texture))
   for (const sheet of [gear, mounts, riders, fragments, foliage, ordnance, arcana, decor]) {
     sheet.source.autoGenerateMipmaps = true
