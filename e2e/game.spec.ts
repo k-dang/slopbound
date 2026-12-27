@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const game = pathToFileURL(resolve('Slopbound.html')).href
+const game = pathToFileURL(resolve('dist/index.html')).href
 const ready = (page: Page) => page.locator('#loading[hidden]').waitFor({ state: 'attached' })
 
 // The game caps a frame at 100 ms to avoid advancing through a suspended tab.
@@ -116,7 +116,7 @@ test('opens the selected guide attack in practice without overwriting the saved 
   await page.getByRole('button', { name: 'Monarch' }).click()
   await page.getByRole('button', { name: 'Equip look' }).click()
   const saved = await page.evaluate(() => localStorage.getItem('driftshot.rider'))
-  await page.goto(pathToFileURL(resolve('art/MobileGuide.html')).href)
+  await page.goto(pathToFileURL(resolve('dist/MobileGuide.html')).href)
   await page.getByRole('button', { name: 'Rill', exact: true }).click()
   await page.getByRole('button', { name: /Super/ }).click()
   const opened = page.context().waitForEvent('page')
@@ -136,7 +136,7 @@ test('opens the selected guide attack in practice without overwriting the saved 
 })
 
 test('opens the research card in Practice and changes mobiles without leaving the match', async ({ page }) => {
-  await page.goto(pathToFileURL(resolve('art/ShotLibrary.html')).href + '#turtle')
+  await page.goto(pathToFileURL(resolve('dist/ShotLibrary.html')).href + '#turtle')
   const links = page.locator('.cards .try')
   await expect(links).toHaveCount(3)
   const opened = page.context().waitForEvent('page')

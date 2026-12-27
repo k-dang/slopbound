@@ -138,7 +138,7 @@ function launch() {
   const wind = game.wind ? 'Wind 3 left' : 'Calm'
   el('conditions').textContent = angle + '°  ·  ' + power + '%  ·  ' + wind
   const practice = el('practice') as HTMLAnchorElement
-  practice.href = '../Slopbound.html#' + new URLSearchParams({
+  practice.href = './index.html#' + new URLSearchParams({
     practice: mobile, weapon, angle: String(angle), wind: String(game.wind),
   })
 }

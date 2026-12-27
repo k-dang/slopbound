@@ -13,6 +13,6 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the URL Vite prints. For offline play, run `bun run build` and open `Slopbound.html`.
+Open the URL Vite prints. For offline play, run `bun run build` and open `dist/index.html`.
 
 [Development](docs/development.md) · [Game reference](docs/playing.md)

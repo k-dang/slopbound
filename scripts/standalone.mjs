@@ -9,8 +9,6 @@ const notices = [
 ].map(file => readFileSync(file, 'utf8')).join('\n\n')
 const html = readFileSync('dist/index.html', 'utf8') + '\n<!--\n' + notices.replaceAll('-->', '-- >') + '\n-->\n'
 writeFileSync('dist/index.html', html)
-writeFileSync('Slopbound.html', html)
-
 
 // Bundle the same simulation for the standalone encyclopedia, without Pixi or a server.
 const result = await build({
@@ -23,4 +21,4 @@ const guide = readFileSync('art/guide.html.in', 'utf8')
   .replace('GUIDE_SCRIPT', () => script.replaceAll('</script>', '<\\/script>'))
   .replace('FONTDATA', embed('node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'))
 const license = readFileSync('node_modules/@fontsource/lilita-one/LICENSE', 'utf8')
-writeFileSync('art/MobileGuide.html', guide + '\n<!--\n' + license.replaceAll('-->', '-- >') + '\n-->\n')
+writeFileSync('dist/MobileGuide.html', guide + '\n<!--\n' + license.replaceAll('-->', '-- >') + '\n-->\n')

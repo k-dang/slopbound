@@ -56,7 +56,7 @@ Supers charge after two shots. Shields absorb damage before HP and recover up to
 | Flare | 110 | — | 240 | Fire fan | Keep the arc low to concentrate four drifting feathers. |
 | Sabre | 100 | — | 200 | High guard | Clear a ridge with the high rack of blades. |
 
-The [offline build](../README.md#run-locally) includes all 48 attacks in `art/MobileGuide.html`. Keep it and the [shot library](../art/ShotLibrary.html) in `art/` so their Practice links work.
+The [offline build](../README.md#run-locally) includes all 48 attacks in `dist/MobileGuide.html`. Keep both guides beside `index.html` so their Practice links work.
 
 ## Weather
 

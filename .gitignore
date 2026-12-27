@@ -1,7 +1,5 @@
 /node_modules/
 /dist/
-/Slopbound.html
-/art/MobileGuide.html
 /test-results/
 /playwright-report/
 *.log

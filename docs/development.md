@@ -9,7 +9,7 @@
 | `bun run test:browser` | Rebuild and test the offline game in Chromium |
 | `bun run build` | Type-check and generate the offline game and mobile guide |
 
-The build replaces `Slopbound.html`, `dist/index.html` and `art/MobileGuide.html`.
+The build writes the game and both guides to `dist/`. Open `index.html` to play or copy the folder to share all three pages.
 
 ## Artwork
 
