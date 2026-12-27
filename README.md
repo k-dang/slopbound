@@ -17,6 +17,8 @@ Open the URL Vite prints. For offline play, run `pnpm build` and open `dist/inde
 
 ### Online duels
 
+[Watch a 36-second duel from both players’ perspectives](docs/slopbound-duel.mp4) (MP4, 7.8 MB).
+
 Run `pnpm dev:online` and open the local URL in two browser tabs. Choose **Multiplayer**, enter a display name and create a room. Use **Quick join** in the other tab or paste the invite link there. The guest clicks **Ready**, then the host clicks **Start match**.
 
 The local server uses Cloudflare’s emulator. Its invite links work on the same machine. Playing across the internet requires a hosted Worker.
