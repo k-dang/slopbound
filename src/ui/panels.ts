@@ -1,5 +1,5 @@
 import { CircleMinus, createElement } from 'lucide'
-import { gear, mobiles, kits, mobileStats, type Outfit } from '../game/riders'
+import { collections, gear, mobiles, kits, mobileStats, type Outfit } from '../game/riders'
 import type { Match } from '../game/match'
 import { arenas, arenaIds, type ArenaId } from '../game/terrain'
 import { paintArena } from '../view/island'
@@ -49,16 +49,19 @@ export function chooseMap(art: Art, current: ArenaId | 'random', select: (id: Ar
 
 const portrait = '<canvas class="portrait" width="512" height="512"></canvas>'
 
-const categories = { featured: 'Featured', hat: 'Hats', coat: 'Outfits', eyes: 'Glasses', wings: 'Wings', mobile: 'Mobiles' }
+const categories = {
+  collections: 'Collections', hat: 'Hats', coat: 'Outfits',
+  eyes: 'Glasses', wings: 'Back accessories', mobile: 'Mobiles',
+}
 type Category = keyof typeof categories
-type Slot = Exclude<Category, 'featured'>
+type Slot = keyof Outfit
 const cosmetics = Object.keys(gear) as (keyof typeof gear)[]
 
 export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 'roster', equip: (look: Outfit) => void) {
   const look = { ...equipped }
   const { heads, coats, glasses, wings, mounts } = art.cast
   const pieces = { hat: heads, coat: coats, eyes: [null, ...glasses], wings: [null, ...wings] }
-  let category: Category = open === 'shop' ? 'featured' : 'mobile'
+  let category: Category = open === 'shop' ? 'collections' : 'mobile'
 
   content('shop', `<div class="shop-screen">
     <header>
@@ -103,19 +106,54 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
   const preview = panel.querySelector<HTMLCanvasElement>('.portrait')!
   const selected = (slot: Slot) => slot === 'mobile' ? mobiles.indexOf(look.mobile) : look[slot]
 
+  function tile(width: number, height = width) {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    canvas.setAttribute('aria-hidden', 'true')
+    return canvas
+  }
+
+  function collectionCard({ name, color, look: outfit }: typeof collections[number]) {
+    const button = document.createElement('button')
+    button.className = 'pick'
+    button.style.setProperty('--tint', color)
+    const rider = tile(192)
+    paintPortrait(rider, { mobile: look.mobile, ...outfit }, art, 'rider')
+    const strip = document.createElement('div')
+    strip.className = 'set-pieces'
+    const names = []
+    for (const slot of cosmetics) {
+      const part = pieces[slot][outfit[slot]]
+      if (!part) continue
+      const icon = tile(64)
+      paintTile(icon, part.texture)
+      strip.append(icon)
+      names.push(gear[slot][outfit[slot]])
+    }
+    button.setAttribute('aria-description', names.join(', '))
+    const label = document.createElement('span')
+    label.textContent = name
+    button.append(rider, strip, label)
+    button.onclick = () => {
+      Object.assign(look, outfit)
+      refresh()
+    }
+    return button
+  }
+
   function item(slot: Slot, i: number, shortcut = false) {
     const name = slot === 'mobile' ? mobiles[i] : gear[slot][i]
     const part = slot === 'mobile' ? mounts[mobiles[i]] : pieces[slot][i]
     const button = document.createElement('button')
     const label = document.createElement('span')
     label.textContent = name
-    if (part) {
-      const tile = document.createElement('canvas')
-      tile.width = slot === 'mobile' ? 300 : 256
-      tile.height = slot === 'mobile' ? 188 : 256
-      tile.setAttribute('aria-hidden', 'true')
-      paintTile(tile, part.texture)
-      button.append(tile)
+    if (!shortcut && category === 'eyes') {
+      button.append(tile(256))
+    } else if (part) {
+      const icon = slot === 'mobile' ? tile(300, 188) : tile(shortcut ? 80 : 192)
+      paintTile(icon, part.texture)
+      button.append(icon)
     } else {
       const remove = createElement(CircleMinus)
       remove.classList.add('remove-gear')
@@ -129,20 +167,11 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
       button.onclick = () => browse(slot)
     } else {
       button.className = 'pick'
-      button.dataset.slot = slot
-      button.dataset.index = String(i)
       button.onclick = () => {
         if (slot === 'mobile') look.mobile = mobiles[i]
         else look[slot] = i
         refresh()
       }
-    }
-    if (!shortcut && (category === 'eyes' || category === 'hat' || category === 'coat')) {
-      const sample = document.createElement('canvas')
-      sample.className = 'sample'
-      sample.setAttribute('aria-hidden', 'true')
-      sample.width = sample.height = 384
-      button.prepend(sample)
     }
     button.append(label)
     return button
@@ -170,12 +199,13 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
       })
       describe(1)
     } else list.replaceChildren(...cosmetics.map(slot => item(slot, look[slot], true)))
-    shelf.querySelectorAll('button').forEach(b => {
-      const slot = b.dataset.slot as Slot
-      const index = Number(b.dataset.index)
-      b.setAttribute('aria-pressed', String(selected(slot) === index))
-      const sample = b.querySelector<HTMLCanvasElement>('.sample')
-      if (sample) paintPortrait(sample, { ...look, [slot]: index }, art, slot !== 'coat')
+    shelf.querySelectorAll('button').forEach((b, i) => {
+      if (category === 'collections') {
+        b.setAttribute('aria-pressed', String(cosmetics.every(slot => look[slot] === collections[i].look[slot])))
+        return
+      }
+      b.setAttribute('aria-pressed', String(selected(category) === i))
+      if (category === 'eyes') paintPortrait(b.querySelector('canvas')!, { ...look, eyes: i }, art, 'face')
     })
   }
 
@@ -192,10 +222,8 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
     })
     shelf.className = next
     shelf.replaceChildren()
-    if (next === 'featured') {
-      for (const slot of ['hat', 'coat', 'wings'] as const) {
-        gear[slot].forEach((_, i) => { if (pieces[slot][i]) shelf.append(item(slot, i)) })
-      }
+    if (next === 'collections') {
+      shelf.append(...collections.map(collectionCard))
     } else if (next === 'mobile') {
       mobiles.forEach((_, i) => shelf.append(item('mobile', i)))
     } else gear[next].forEach((_, i) => shelf.append(item(next, i)))

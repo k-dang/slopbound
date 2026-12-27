@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { HZ, Match } from './match'
-import { decodeRider, mobiles, pilot, riderId, rival } from './riders'
+import { collections, decodeRider, mobiles, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
 
 function shoot(match: Match, ticks: number) {
@@ -157,15 +157,29 @@ it('hands a local duel to the other rider after a miss and clears the miss on la
   expect(game.shot!.vx).toBeLessThan(0)
 })
 
-it('round trips every current outfit and preserves cosmetics on a replacement mobile', () => {
+it('preserves original outfit IDs and keeps cosmetics on a replacement mobile', () => {
   const first = 1296
   const end = first + mobiles.length * 108
   for (let i = first; i < end; i++) expect(riderId(decodeRider(i))).toBe(i)
   const gear = { hat: 2, coat: 2, eyes: 2, wings: 3 }
   expect(decodeRider(323)).toEqual({ mobile: pilot.mobile, ...gear })
   expect(decodeRider(first - 1, rival)).toEqual({ mobile: rival.mobile, ...gear })
+  expect(decodeRider(3023)).toEqual({ mobile: 'Sabre', ...gear })
   expect(decodeRider(end)).toEqual(pilot)
   expect(decodeRider(NaN, rival)).toEqual(rival)
+})
+
+it('round trips collections and mixed pieces without shifting mobile or slot IDs', () => {
+  for (const mobile of mobiles) {
+    for (const { look } of collections) {
+      const outfit = { mobile, ...look }
+      expect(decodeRider(riderId(outfit))).toEqual(outfit)
+    }
+  }
+  const mixed = { mobile: 'Quarry', hat: 2, coat: 10, eyes: 3, wings: 12 } as const
+  expect(riderId(mixed)).toBe(402_100_312)
+  expect(decodeRider(402_100_312)).toEqual(mixed)
+  expect(decodeRider(402_109_912, rival)).toEqual(rival)
 })
 
 it('limits flat travel by tank size even at identical movement speeds', () => {

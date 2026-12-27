@@ -194,7 +194,7 @@ export class BattleUI {
       if (this.looks[index] === look) return
       this.looks[index] = look
       row.classList.toggle('rival', unit === game.units[1])
-      paintPortrait(canvas, look, this.art, true)
+      paintPortrait(canvas, look, this.art, 'face')
       text(name, look.mobile)
       row.title = look.mobile + (index || game.cpu || this.duel ? '' : ' · Avatar Shop (C)')
     })

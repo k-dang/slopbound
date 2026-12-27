@@ -39,15 +39,36 @@ dialog.shop {
 }
 #gear-list canvas, #gear-list .remove-gear { grid-row: span 2; width: 3em; height: 3em; margin-left: .4em; background: #c7eeee; padding: .2em; border-radius: .4em }
 #gear-list small { color: #8ddfd6; font-weight: 900 }
-#gear-list span { font: 1.24em var(--display) }
-.catalog { grid-template-rows: auto minmax(0,1fr) }
+#gear-list span { font: 1.2em/1.05 var(--display) }
+.catalog { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) }
 .catalog nav { display: flex; gap: .45em }
 #shelf.mobile .pick canvas { padding: .14em }
 #shelf.mobile .pick span { font-size: 1.1em; line-height: 1.3 }
-.catalog .button { flex: auto; min-width: 0; font-size: 1.14em; padding: .32em .4em; border-radius: .48em }
+.catalog .button { flex: auto; min-width: 0; font-size: 1.08em; padding: .32em .2em; border-radius: .48em }
 #shelf { display: grid; gap: .72em; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: minmax(0,1fr) }
 #shelf.mobile { grid-template-columns: repeat(4,minmax(0,1fr)) }
-#shelf.wings { grid-template-columns: 1fr 1fr }
+#shelf.eyes { grid-template-columns: 1fr 1fr }
+#shelf.collections { grid-template-columns: repeat(5,minmax(0,1fr)) }
+#shelf:is(.hat,.coat,.wings) { grid-template-columns: repeat(12,minmax(0,1fr)) }
+#shelf:is(.hat,.coat,.wings) .pick { grid-column: span 4 }
+#shelf:is(.hat,.coat,.wings) .pick:nth-child(-n+4) { grid-column: span 3 }
+@media (aspect-ratio > 6/5) {
+  #shelf:is(.hat,.coat) { grid-template-columns: repeat(15,minmax(0,1fr)) }
+  #shelf:is(.hat,.coat) .pick { grid-column: span 3 }
+  #shelf:is(.hat,.coat) .pick:nth-child(-n+3) { grid-column: span 5 }
+  #shelf.collections .pick { grid-template-rows: minmax(0,1fr) 2.95em auto }
+}
+#shelf:is(.hat,.coat,.wings,.collections) span { font-size: 1.04em; line-height: 1.12; padding: .35em .08em }
+.collections .pick[aria-pressed=false] { background: radial-gradient(circle at 47% 45%,white,var(--tint)) }
+.collections .pick > canvas { padding: .1em }
+.set-pieces {
+  display: flex; justify-content: center; align-items: center; gap: .2em;
+  background: #20455f26; border-top: .12em solid #22475b44;
+}
+.pick .set-pieces canvas {
+  width: 2.18em; height: 2.18em; padding: .08em; border-radius: .33em;
+  border: 1px solid #073f5466; background: #fff9;
+}
 .pick {
   display: grid; position: relative; grid-template-rows: minmax(0,1fr) auto; grid-template-columns: 100%;
   align-items: stretch; overflow: hidden; border: .22em solid #88c9d4; border-radius: .72em;
@@ -55,9 +76,6 @@ dialog.shop {
   box-shadow: 0 0 0 .13em #112338,0 .26em #081a30;
 }
 .pick canvas { width: 100%; height: 100%; object-fit: contain; padding: .38em; filter: drop-shadow(0 .18em .12em #281b2b45) }
-.pick:has(.sample) { grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr) auto }
-.pick .sample { padding: .8em .3em 0; background: #16749314; border-bottom: .1em solid #14365030 }
-.pick:has(.sample) canvas:not(.sample) { padding: 1.1em }
 .pick span { background: #144960; font: 1.23em/1.6 var(--display); text-shadow: 0 .1em #061c32 }
 .pick[aria-pressed=true] { border-color: #ffdb42; background: radial-gradient(white,#ffe489 69%,#ffa623) }
 .pick[aria-pressed=true] span { background: #93431a }
@@ -98,7 +116,15 @@ dialog.shop {
   .readout button { padding: .7em .2em }
   .stage .pill { top: auto; bottom: .35em; left: 50%; transform: translateX(-50%) }
   .stage .portrait { height: 88% }
+  .catalog nav { display: grid; grid-template-columns: repeat(3,1fr) }
   .catalog .button { font-size: 1.26em; padding-inline: .24em }
+  #shelf.collections { grid-template-columns: 1fr 1fr }
+  .set-pieces { display: none }
+  #shelf.collections .pick { grid-template-columns: 38% 1fr; grid-template-rows: 100% }
+  #shelf.collections span { display: grid; align-items: center; font-size: 1.35em }
+  #shelf.collections .pick::before, #shelf.collections .pick::after { left: .1em; top: .1em }
+  #shelf.collections .pick::before { left: .61em; top: .54em }
+  #shelf:is(.hat,.coat,.wings) span { font-size: 1.22em }
   .shop h2 { font-size: 2.55em }
   .pick span { font-size: 1.38em }
   .shop footer span { max-width: 12em; font-size: 1.1em }
@@ -106,14 +132,14 @@ dialog.shop {
 @media (max-aspect-ratio: 3/5) {
   .shop-body { height: min(69em, 100dvh - 13em); grid-template-rows: 22em minmax(0,1fr) }
   .shop header .button, .shop footer .button { font-size: 1.6em; min-height: 2.65em }
-  .catalog nav { display: grid; grid-template-columns: repeat(3,1fr); gap: .65em }
-  .catalog .button { font-size: 1.5em; min-height: 2.55em }
+  .catalog nav { gap: .55em }
+  .catalog .button { font-size: 1.35em; min-height: 2.55em }
   .stage .pill { font-size: 1.4em }
   .stage .portrait { height: 87% }
   #gear-list small { font-size: 1.2em }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .catalog .button { font-size: 1.38em; padding-inline: .2em }
+  .catalog nav { gap: .32em }
   .shop .button { min-height: 2.3em }
   .shop-screen { gap: .68em }
   .pick span { font-size: 1.4em }
