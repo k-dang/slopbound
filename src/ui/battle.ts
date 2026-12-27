@@ -12,7 +12,8 @@ import { byId, text } from './dom'
 
 const percent = (amount: number) => Math.round(amount * 100) + '%'
 
-function riderLabel(game: Match, side: number) {
+function riderLabel(game: Match, side: number, duel?: Duel) {
+  if (duel) return side === duel.you ? 'You' : 'Rival'
   if (game.mode === 'local') return 'P' + (side + 1)
   if (side === 0) return 'You'
   return game.mode === 'practice' ? 'Target' : 'CPU'
@@ -40,6 +41,7 @@ function marker(side: string) {
 export class BattleUI {
   private duel?: Duel
   private readonly items = new ItemBar()
+  private readonly touch = matchMedia('(pointer: coarse)')
   private readonly markers = [marker('pilot'), marker('rival')]
   private readonly buttons = document.querySelectorAll<HTMLButtonElement>('[data-weapon]')
   private readonly steering = document.querySelectorAll('#change-rider, #turn, #forecast, [data-hold]:not(#fire)')
@@ -50,6 +52,7 @@ export class BattleUI {
 
   private readonly art: Art
   private displayed?: Mobile
+  private readonly orderTitle = byId('riders').querySelector<HTMLSpanElement>('header span')!
   private readonly shiftHeading = byId('riders').querySelector('small')!
   private readonly shifts = Array.from(document.querySelectorAll<HTMLElement>('#riders .shift'), row => ({
     row, canvas: row.querySelector('canvas')!, name: row.querySelector('span')!, wait: row.querySelector('b')!,
@@ -139,8 +142,8 @@ export class BattleUI {
       text(name, unit.loadout.mobile)
       text(hp, String(unit.hp))
       text(status, unit.frost ? ' ❄' + unit.frost : '')
-      const label = this.duel?.names[i] ?? riderLabel(game, i)
-      text(tag, label)
+      const label = riderLabel(game, i, this.duel)
+      text(tag, this.duel?.names[i] ?? label)
       text(player, label)
       text(score, String(unit.hp))
       text(marker.max, '/' + maxHp)
@@ -186,9 +189,10 @@ export class BattleUI {
     } else if (waiting) {
       text(initiative, 'Opponent’s turn')
     } else {
-      const next = this.duel ? (game.nextSide === this.duel.you ? 'You' : 'Rival') : riderLabel(game, game.nextSide)
+      const next = riderLabel(game, game.nextSide, this.duel)
       text(initiative, 'Delay ' + game.delay + ' · ' + next + (extra ? ' again' : ' next'))
     }
+    text(this.orderTitle, practice ? 'Mobiles' : 'Turn order')
     text(this.shiftHeading, practice ? 'Rider' : 'Delay')
     this.shifts.forEach(({ row, canvas, name, wait }, index) => {
       const unit = index ? game.target : game.active
@@ -222,7 +226,10 @@ export class BattleUI {
     byId('feedback').toggleAttribute('hidden', !message)
     text(byId('round'), game.mode === 'practice' ? 'Practice' : game.sudden ? 'Sudden ×2' : 'Round ' + game.round)
     if (game.phase === 'aim' || charging) this.aimTime += delta
-    text(byId('time'), String(duel ? duel.seconds : Math.floor(this.aimTime)).padStart(2, '0'))
+    const seconds = duel ? duel.seconds : Math.floor(this.aimTime)
+    const timer = byId('time')
+    text(timer, String(seconds).padStart(2, '0'))
+    timer.classList.toggle('urgent', !!duel && duel.mine && (enabled || charging) && seconds <= 5)
     this.shiftList(game)
     const weather = byId('weather')
     const wind = game.wind
@@ -290,8 +297,8 @@ export class BattleUI {
     const fire = byId('fire') as HTMLButtonElement
     fire.toggleAttribute('disabled', game.cpu || (!charging && !enabled))
     if (duel && !enabled && game.phase === 'aim') {
-      text(byId('fire-label'), 'Wait')
-      text(byId('fire-hint'), duel.mine ? 'Syncing' : 'Opponent')
+      text(byId('fire-label'), duel.mine ? 'Syncing…' : 'Waiting…')
+      text(byId('fire-hint'), '')
       return
     }
     const total = game.damage[0] + game.damage[1]
@@ -301,6 +308,11 @@ export class BattleUI {
       return
     }
     const impact = game.phase === 'impact'
+    if (this.touch.matches && !fire.disabled) {
+      text(byId('fire-label'), charging ? 'Release' : game.item === 'swap' ? 'Swap' : 'Hold to fire')
+      text(byId('fire-hint'), '')
+      return
+    }
     if (game.item === 'swap' && !(impact && game.volley?.ambush)) {
       text(byId('fire-label'), charging ? 'Release' : game.ready ? 'Swap' : 'Warp')
       text(byId('fire-hint'), game.ready ? 'Tap Space' : 'Swap Gate')

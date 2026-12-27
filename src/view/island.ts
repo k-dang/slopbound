@@ -79,25 +79,25 @@ export class Island {
   }
 
   // Each sample spans a cliff column. Keep the bottom UV fixed as craters remove the surface.
-  private rebuild(terrain: Terrain, home: boolean) {
-    const rock = home ? this.maps[terrain.id].strip : this.maps[terrain.id].cliff
+  private rebuild(terrain: Terrain) {
+    const rock = this.maps[terrain.id].cliff
     if (this.cliff instanceof Mesh) this.cliff.texture = rock
     const geometry = this.cliff instanceof Mesh ? this.cliff.geometry : undefined
     const ctx: CanvasRenderingContext2D | undefined = geometry ? undefined
       : this.cliff.texture.source.resource.getContext('2d')
-    const layers = terrain.arch && !home ? [terrain, terrain.arch] : [terrain]
+    const layers = terrain.arch ? [terrain, terrain.arch] : [terrain]
     if (ctx) {
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       this.cliff.y = Math.floor(Math.min(...layers.map(layer => Math.min(...layer.heights)))) - 5
     }
-    const world = !home && terrain.id !== 'bay'
+    const world = terrain.id !== 'bay'
     if (geometry && layers.length === 1) geometry.positions.fill(0, columns * 4)
     layers.forEach((layer, row) => {
       for (let i = 0; i < columns; i++) {
         const x = i * 2
-        const uncut = home ? layer.heights[i] : layer.base.surface[i]
-        const depth = home ? 570 * MAP_SCALE : layer.base.depth[i]
-        const solid = home || layer.hasGround(x)
+        const uncut = layer.base.surface[i]
+        const depth = layer.base.depth[i]
+        const solid = layer.hasGround(x)
         const base = uncut + depth
         const surface = solid ? layer.heights[i] : base
         const topUV = world ? surface / HEIGHT : (surface - uncut) / depth
@@ -120,34 +120,55 @@ export class Island {
       for (const layer of layers) outline(this.line, layer)
       this.line.stroke({ width: 3.75, color: 0x1a132a, alpha: .92, join: 'round' })
     }
-    for (const { id, image, x, size, sway } of this.props) {
+    for (const { id, image, x, size } of this.props) {
       image.visible = id === terrain.id
       if (!image.visible) continue
-      const px = home && sway ? (x < WIDTH / 2 ? 40 * MAP_SCALE : WIDTH - 40 * MAP_SCALE) : x
-      image.width = size * (home ? 1.45 : 1)
+      image.width = size
       image.scale.y = image.scale.x
-      image.position.set(px, terrain.floor(px))
+      image.position.set(x, terrain.floor(x))
     }
     this.lastTerrain = terrain
     this.revision = terrain.revision
   }
 
-  draw(terrain: Terrain, time: number, riders: number[], home = false) {
-    if (terrain !== this.lastTerrain || terrain.revision !== this.revision) this.rebuild(terrain, home)
+  draw(terrain: Terrain, time: number, riders: number[]) {
+    if (terrain !== this.lastTerrain || terrain.revision !== this.revision) this.rebuild(terrain)
     for (const { id, image, x, size, sway } of this.props) {
       if (id !== terrain.id) continue
-      image.visible = (home || (terrain.hasGround(x) && terrain.floor(x) < terrain.base.surface[Math.round(x / 2)] + 10))
-        && !riders.some(u => Math.abs(image.x - u) < (home ? 120 * MAP_SCALE : Math.max(60, size / 2)))
+      image.visible = terrain.hasGround(x) && terrain.floor(x) < terrain.base.surface[Math.round(x / 2)] + 10
+        && !riders.some(u => Math.abs(image.x - u) < Math.max(60, size / 2))
       if (sway) image.rotation = Math.sin(time * 1.35 + image.x) * .023
     }
   }
 }
 
 // Use real spawn points and cliff depths, including open channels and the ends of the deck.
-export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId) {
+export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId | 'random') {
+  const ctx = canvas.getContext('2d')!
+  if (id === 'random') {
+    const { width, height } = canvas
+    const slice = width / arenaIds.length
+    ctx.save()
+    arenaIds.forEach((name, i) => {
+      const { sky } = art.maps[name]
+      const crop = sky.width / arenaIds.length
+      ctx.drawImage(sky.source.resource, (sky.width - crop) / 2, 0, crop, sky.height, i * slice, 0, slice, height)
+    })
+    ctx.fillStyle = '#06174655'
+    ctx.fillRect(0, 0, width, height)
+    ctx.font = height * .77 + 'px "Lilita One", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.strokeStyle = '#061746'
+    ctx.lineWidth = height * .09
+    ctx.lineJoin = 'round'
+    ctx.strokeText('?', width / 2, height * .735)
+    ctx.fillStyle = '#d8fa39'
+    ctx.fillText('?', width / 2, height * .735)
+    ctx.restore()
+    return
+  }
   const { sky, cliff, props } = art.maps[id]
   const terrain = new Terrain(id)
-  const ctx = canvas.getContext('2d')!
   ctx.save()
   ctx.scale(canvas.width / WIDTH, canvas.height / HEIGHT)
   ctx.drawImage(sky.source.resource, 0, 0, WIDTH, HEIGHT)

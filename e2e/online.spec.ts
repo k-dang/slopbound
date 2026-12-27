@@ -28,6 +28,8 @@ test('plays a public duel, reconnects, and alternates the opener for a ring-out 
     await guest.click('#ready')
     await host.click('#ready')
     await Promise.all([host, guest].map(p => expect(p.locator('#battle-map')).toHaveText('Shell Shoals')))
+    await expect(host.locator('.team span')).toHaveText(['You', 'Rival'])
+    await expect(guest.locator('.team span')).toHaveText(['Rival', 'You'])
     const code = await host.locator('#invite-code').textContent()
     await expect.poll(async () => (await request.get('/api/rooms')).json()).toContainEqual(
       expect.objectContaining({ code, map: 'shoals', status: 'playing' }))

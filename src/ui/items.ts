@@ -11,7 +11,10 @@ const key = (slot: number) => String(4 + slot)
 const cost = (id: Item) => id === 'swap' ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay'
 
 export function showHomeItems(pack: Item[]) {
-  byId('packed').innerHTML = pack.map(itemIcon).join('') || 'Empty'
+  byId('packed').innerHTML = pack.map(id =>
+    '<span style="grid-column:span ' + items[id].slots + '">' + itemIcon(id) +
+    (items[id].slots === 2 ? '<small>2 slots</small>' : '') + '</span>'
+  ).join('') + '<span>+</span>'.repeat(CAPACITY - slotsUsed(pack))
 }
 
 function belt(pack: PackedItem[], mode: 'edit' | 'match' | 'quick') {
@@ -44,15 +47,15 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
   content('item-menu', `${close}
     <header><h2 id="panel-title">Battle items</h2>
       ${online ? '<b>Your loadout</b>' : game ? '<b>' + (practice ? 'Practice · Unlimited' : 'Player ' + (side + 1)) + '</b>'
-        : '<div class="pack-tabs"><button>Solo / P1</button><button>Player 2</button></div>'}
+        : '<div class="pack-tabs"><button class="button">Solo / P1</button><button class="button">Player 2</button></div>'}
     </header>
     <div class="pack-line">
       <div class="belt" id="pack"></div>
-      <div><b id="capacity"></b><button id="clear-pack"></button></div>
+      <div><b id="capacity"></b><button class="button" id="clear-pack"></button></div>
     </div>
     <div id="pack-tip" role="status"></div>
     <div class="item-grid"></div>
-    ${game ? '' : '<footer><button data-action="close" class="button">Cancel</button><button class="button gold" id="equip-items">Equip items</button></footer>'}`)
+    ${game ? '' : '<footer><button data-action="close" class="button">Cancel</button><button class="button primary" id="equip-items">Equip items</button></footer>'}`)
   const grid = panel.querySelector<HTMLElement>('.item-grid')!
   const tip = byId('pack-tip')
   const clear = byId('clear-pack') as HTMLButtonElement

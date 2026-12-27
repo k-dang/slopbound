@@ -1,6 +1,6 @@
 import {
-  Backpack, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CornerUpLeft, Crosshair, Fuel, Heart, Map, Maximize, Menu, Minimize,
-  Globe, Link, Plus, RefreshCw, UserRound, Zap, Play, Shield, Shirt, Swords, Users, Volume2, VolumeX, X, createIcons,
+  Backpack, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CornerUpLeft, Crosshair, Maximize, Menu, Minimize,
+  Flag, Globe, House, Link, Plus, RefreshCw, UserRound, Zap, Play, Shield, Shirt, Swords, Timer, Users, Volume2, VolumeX, X, createIcons,
 } from 'lucide'
 
 export const byId = (id: string) => document.getElementById(id)!
@@ -15,8 +15,8 @@ export function save(key: string, value: string) {
 
 export function icons() {
   createIcons({
-    icons: { Backpack, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CornerUpLeft, Crosshair, Fuel, Heart, Map, Maximize, Menu, Minimize,
-      Globe, Link, Plus, RefreshCw, UserRound, Zap, Play, Shield, Shirt, Swords, Users, Volume2, VolumeX, X },
+    icons: { Backpack, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CornerUpLeft, Crosshair, Maximize, Menu, Minimize,
+      Flag, Globe, House, Link, Plus, RefreshCw, UserRound, Zap, Play, Shield, Shirt, Swords, Timer, Users, Volume2, VolumeX, X },
     attrs: { 'aria-hidden': 'true', 'stroke-width': 2.6 },
   })
 }

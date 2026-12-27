@@ -262,7 +262,7 @@ function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture
   const conch = tile(decor, 1052, 624, 444, 336)
   return {
     bay: {
-      sky: bay, strip: cliff, cliff, props: [
+      sky: bay, cliff, props: [
         prop(palm, 115, 209, .89, .3, true), prop(pinkPalm, 1474, 201, .89, .7, true),
         prop(hibiscus, 214, 112, .81), prop(hibiscus, 1509, 134, .81), prop(hibiscus, 83, 110, .81),
         ...[34, 158, 330, 547, 597, 706, 994, 1030, 1278, 1330, 1465, 1562]
@@ -270,21 +270,21 @@ function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture
       ],
     },
     sunspire: {
-      sky: sun, strip: deck, cliff: battlefield('sunspire', deck, furnace), props: [
+      sky: sun, cliff: battlefield('sunspire', deck, furnace), props: [
         prop(hatch, 215, 62), prop(hatch, 577, 60), prop(hatch, 1023, 60), prop(hatch, 1385, 62),
       ],
     },
     shoals: {
-      sky: sea, strip: shore, cliff: battlefield('shoals', shore, stone), props: [
+      sky: sea, cliff: battlefield('shoals', shore, stone), props: [
         prop(lighthouse, 42, 98), prop(conch, 336, 45), prop(conch, 493, 49),
         prop(conch, 1134, 40), prop(conch, 1288, 49), prop(lighthouse, 1550, 97),
       ],
     },
     roost: {
-      sky: roost, strip: tile(wings, 739, 350, 694, 248), cliff: silhouette('roost', wings), props: [],
+      sky: roost, cliff: silhouette('roost', wings), props: [],
     },
     moonwake: {
-      sky: moon, strip: tile(ferry, 714, 587, 555, 198), cliff: silhouette('moonwake', ferry), props: [],
+      sky: moon, cliff: silhouette('moonwake', ferry), props: [],
     },
   }
 }

@@ -82,12 +82,12 @@ export function weatherMenu(game: Match) {
       const { name, tip } = skies[kind]
       const active = kind === game.weather.kind
       const when = i === 0 ? 'Now · ' + turns(remaining) + ' left' : 'In ' + turns(remaining + (i - 1) * 2)
-      const detail = practice ? (active ? '<small>Selected</small>' : '')
+      const detail = practice ? ''
         : '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
-      return `<${tag} class="sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
+      return `<${tag} class="choice sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
         ${icon(kind)}<span><strong>${name}</strong>${detail}<span id="sky-${i}">${practice && kind === 'moon' ? 'Heals 5 HP per turn, 10 for creatures. Practice refills HP.' : tip}</span></span></${tag}>`
     }).join('')}</div>
-    ${practice ? '' : '<button class="button gold" data-action="close">Back to battle</button>'}`)
+    ${practice ? '' : '<button class="button primary" data-action="close">Back to battle</button>'}`)
   panel.querySelectorAll<HTMLButtonElement>('.sky-option[aria-pressed]').forEach((b, i) => {
     b.onclick = () => {
       game.setWeather(kinds[i])

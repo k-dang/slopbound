@@ -9,17 +9,26 @@
 :root {
   font-family: Nunito, sans-serif;
   --display: 'Lilita One', system-ui, sans-serif;
-  --ink: #241307;
-  --cream: #fff4cf;
-  --metal: linear-gradient(#fff6a1, #ffcb36 18%, #ed8510 52%, #ffb41a 70%, #88420b 96%);
-  --enamel: linear-gradient(#127681, #075260 50%, #07444d 51%, #063038);
-  --rim: 0 0 0 max(1px,.085em) #281607, 0 .17em 0 #371d0b, 0 .26em .26em #301a0847;
-  --gold: #ffcf39;
-  --mint: #55f4d5;
-  --pale: #d1f0e4;
-  --u: min(.0625vw, .11111dvh);
+  --ink: #061746;
+  --deep: #0c2361;
+  --pale: #d9edff;
+  --sky: #9ae4ff;
+  --accent: #d8fa39;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3.5 3.5L15 6.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --active-ink: #153508;
+  --metal: linear-gradient(#e1f9ff, #77ccff 46%, #4283df);
+  --enamel: linear-gradient(#4e8ef9, #1d59c7 45%, #113e9f 49%, #1858c5);
+  --lime: linear-gradient(#f6ffae, var(--accent) 44%, #aada1a 50%, #cefa2f);
+  --shine: radial-gradient(ellipse 70% 42% at 50% 3%, #fffc, #fff0 94%);
+  --panel: linear-gradient(#2465d2, #102a78);
+  --rail: linear-gradient(#1b4eb1, #102a78);
+  --tile: linear-gradient(#edfbff, #74d6ff);
+  --rim: 0 0 0 max(1px,.09em) var(--ink), 0 .21em 0 var(--ink), 0 .32em .38em #02123b55;
+  --gel: inset 0 .1em .1em #fffa, inset 0 -.22em .25em #06174655, 0 .13em var(--ink);
+  --inset: inset 0 .14em .25em #020f3eaa, 0 .08em #86cdff99;
+  --tile-rim: inset 0 .14em .14em white, inset 0 -.25em .32em #1035684d, 0 .13em var(--ink);
   color: #fff;
-  background: #03232c;
+  background: var(--ink);
   font-weight: 800;
   font-synthesis: none;
   color-scheme: dark;
@@ -30,7 +39,7 @@ button {
   color: inherit; font: inherit; background: none; padding: 0; border: 0;
   cursor: pointer; touch-action: manipulation; display: inline-flex; justify-content: center; align-items: center;
 }
-button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+button:focus-visible { outline: max(2px,.14em) solid white; outline-offset: .08em; z-index: 2 }
 button:disabled { cursor: default }
 [hidden] { display: none !important }
 svg { display: block; flex-shrink: 0 }
@@ -40,91 +49,62 @@ svg { display: block; flex-shrink: 0 }
 #world, #battle, #home { touch-action: none }
 #home, #battle { pointer-events: none }
 #game button, dialog { pointer-events: auto }
-#loading { background: radial-gradient(ellipse at top,#117c8a, #052933); display: grid; place-content: center; color: white; font: 400 clamp(18px, 4vw, 38px) var(--display) }
-.button, .disc, .pill, .mobile-name {
+#loading { background: radial-gradient(ellipse at top,#2262d1, #102a78); display: grid; place-content: center; color: white; font: 400 clamp(18px, 4vw, 38px) var(--display) }
+.frame, dialog {
+  background: var(--panel) padding-box, var(--metal) border-box;
+  border: max(2px,.22em) solid transparent; border-radius: 1.25em; box-shadow: var(--rim);
+}
+.button, .disc, .pill {
   --face: var(--enamel);
-  color: var(--cream); text-shadow: 0 .075em 0 #291909;
-  border: max(2px, .16em) solid transparent;
-  background: var(--face) padding-box, var(--metal) border-box;
-  box-shadow: inset 0 0 0 max(1px,.05em) var(--ink), inset 0 .12em .08em #fff9c269,
-    inset 0 -.14em .1em #29100047, var(--rim);
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  border: max(1px,.105em) solid var(--ink); border-radius: 5em;
+  background: var(--shine), var(--face); box-shadow: var(--gel);
+  color: white; text-shadow: 0 .08em var(--ink);
+  font: 1000 1em/1.08 Nunito, sans-serif;
 }
-.button, .disc, button.pill, #battle button, .pick {
-  transition: transform .12s ease-out, box-shadow .12s, filter .15s;
+.button { min-height: 2.5em; padding: .36em .88em }
+.button.primary, .button[aria-pressed=true] {
+  --face: var(--lime); color: var(--active-ink); text-shadow: 0 .06em #fcffd1;
+  box-shadow: inset 0 .12em .14em white, inset 0 -.28em .25em #65a311a6, 0 .13em var(--ink);
 }
-.button {
-  position: relative; gap: .44em;
-  font: 400 max(16px, 31 * var(--u))/1 var(--display);
-  min-height: 2.25em; padding: .35em .72em; border-radius: .6em;
+.button.danger { --face: linear-gradient(#fc7664,#ce3128 48%,#9f161e 52%,#b32c33) }
+button.button:disabled {
+  --face: linear-gradient(#698fc9,#44659b 47%,#2c4879 51%,#385a8d);
+  color: var(--pale); text-shadow: 0 .08em var(--ink); box-shadow: var(--gel);
 }
-.button.gold {
-  --face: linear-gradient(#fff4a7, #ffdd58 48%, #ffbf2b 49%, #ffa51f);
-  color: var(--ink); text-shadow: 0 .055em #fff5ba99;
-}
-.button.play {
-  --face: linear-gradient(#ff6441, #f23321 47%, #d81c0d 49%, #ae1a0c);
-  color: var(--cream); text-shadow: 0 .08em #851406;
-}
-.button.gold::before, .button.play::before {
-  content: ''; position: absolute; left: .48em; top: .21em; width: .46em; height: .12em;
-  background: #fff9; border-radius: 50%; rotate: -15deg;
-}
-.disc, .pill, .mobile-name { border-radius: 5em }
-.disc, .pill { height: 2.6em; gap: .4em; font-size: max(14px, 22 * var(--u)) }
+.disc, .pill { height: 2.6em }
 .disc { width: 2.6em; flex-shrink: 0 }
-.pill { display: inline-flex; align-items: center; justify-content: center; padding: 0 1em; font-weight: 900 }
-.disc .lucide { width: 1.35em; height: 1.35em }
+.pill { padding: 0 1em }
+.disc .lucide { width: 1.3em; height: 1.3em }
+
+/* Shared by the roster, fitting room and selection dialogs. */
+.choice {
+  position: relative; display: grid; overflow: hidden; min-width: 0; min-height: 0;
+  border: max(1px,.1em) solid var(--ink); border-radius: .84em;
+  background: var(--tile); box-shadow: var(--tile-rim);
+  color: var(--ink); font-weight: 1000; text-shadow: 0 .06em #fffa;
+}
+.choice[aria-pressed=true] {
+  background: var(--lime); border-color: var(--accent); color: var(--active-ink);
+  box-shadow: inset 0 .13em .16em #fff, inset 0 -.26em .3em #63990488, 0 .13em var(--ink);
+}
+.choice[aria-pressed=true]::after, .setup [aria-pressed=true]::after {
+  content: ''; width: 1.43em; height: 1.43em; border-radius: 50%; flex: none;
+  background: var(--ink) var(--tick) center/cover;
+  box-shadow: 0 0 0 .085em white;
+}
+.choice[aria-pressed=true]::after { position: absolute; top: .2em; right: .2em }
+#fleet .choice[aria-pressed=true]::after, #shelf .choice[aria-pressed=true]::after {
+  left: .24em; right: auto; top: .24em; font-size: .83em;
+}
+.choice:focus-visible { outline-offset: -.19em; outline-color: var(--ink) }
+button { transition: translate .12s ease-out, box-shadow .12s, filter .12s }
 @media (hover: hover) {
-  button:not(:disabled):hover { filter: brightness(1.15) }
-  .button:not(:disabled):hover, .disc:hover, button.pill:hover { transform: translateY(-3px) }
+  button:enabled:hover { filter: brightness(1.09) }
+  :is(.button,.disc,.pill,.choice):enabled:hover { translate: 0 -.07em }
 }
-.button:not(:disabled):active, .disc:active, button.pill:active, .button.held { transform: translateY(2px) scale(.985); filter: brightness(.95) }
-kbd { display: inline-grid; place-content: center; background: #07193399; border: 1px solid #b3dcff55; color: #e2f3ff; border-radius: .4em; padding: .11em .42em; font: 900 .75em Nunito, sans-serif }
-.utilities { position: absolute; inset: max(15px,3.1%) max(16px,2.6%) auto auto; display: flex; gap: max(8px,13 * var(--u)) }
-.home-menu { position: absolute; width: calc(617 * var(--u)); left: 27%; top: 46%; transform: translate(-50%,-50%); display: grid; justify-items: center; gap: calc(32 * var(--u)) }
-h1 { width: 100%; margin: 0 }
-.logo { width: 100%; overflow: visible; filter: drop-shadow(0 6px 0 #13366333) }
-.mode-list { width: 82%; display: grid; gap: max(10px, 17 * var(--u)) }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: max(8px, 15 * var(--u)) }
-.mode-list .button { min-height: 2.55em }
-.mode-list .play { font-size: max(24px, 43 * var(--u)); min-height: 2.29em }
-.play .lucide { fill: currentColor; width: .88em }
-.mode-list .blue { font-size: max(15px, 28 * var(--u)); padding-inline: .3em }
-.mode-list .gold { font-size: max(14px, 27 * var(--u)); padding-inline: .18em; gap: .3em; white-space: nowrap }
-@media (max-height: 500px) and (orientation: landscape) {
-  .mode-list .gold .lucide { display: none }
-}
-.mode-list .blue .lucide { color: #ffda69 }
-#showcase { position: absolute; left: 72.5%; top: 49%; transform: translate(-50%,-50%); width: calc(515 * var(--u)) }
-#hero-slot { width: 100%; aspect-ratio: 1 }
-.picker { position: absolute; display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--u)); width: 100%; top: 100% }
-.picker .disc { font-size: max(15px, 26 * var(--u)) }
-.mobile-name { width: 58%; height: 5.35em; display: grid; place-content: center; text-align: center; gap: .04em; font-size: max(12px, 21 * var(--u)) }
-.mobile-name strong { font: 400 1.9em/1.02 var(--display); color: #ffdb56; text-shadow: 0 .07em #892d1355 }
-.mobile-name > span { font-size: .92em; line-height: 1.1 }
-#mobile-stats { display: flex; justify-content: center; gap: .55em; font: .97em/1.15 var(--display); margin-top: .15em }
-#mobile-stats span { display: flex; align-items: center; gap: .12em }
-#mobile-stats b { font-weight: 400 }
-#mobile-stats .lucide { width: 1em; height: 1em }
-#mobile-stats .lucide-heart { color: #ff7278; fill: currentColor }
-#mobile-stats .lucide-shield { color: #7aedff; fill: #499ade }
-#mobile-stats .lucide-fuel { color: #ffdf70 }
-@media (max-height: 365px) and (aspect-ratio > 11/10) {
-  .picker { left: -10%; width: 120% }
-}
-@media (orientation: portrait), (max-aspect-ratio: 11/10) {
-  :root { --u: min(.114vw, .059dvh) }
-  #showcase { top: 42%; left: 50%; width: min(57vw,29dvh) }
-  .home-menu { position: static; transform: none; width: auto; display: block }
-  h1 { position: absolute; left: 50%; transform: translateX(-50%); top: 7.7%; width: min(71vw,33dvh) }
-  .mode-list { position: absolute; left: 50%; transform: translateX(-50%); bottom: 4.5%; width: min(80vw,42dvh); gap: 1.35dvh }
-  .mode-list .button { min-height: 6.35dvh; font-size: clamp(14px,2.4dvh,24px) }
-  .mode-list .play { min-height: 7.6dvh; font-size: clamp(18px,3.2dvh,32px) }
-  .picker { top: 98%; left: -14%; width: 128%; gap: 3vw }
-  .mobile-name { height: 4.85em; font-size: clamp(10px,1.48dvh,16px) }
-  .utilities { top: 1.2%; right: 3%; gap: 6px }
-  .utilities .pill, .utilities .disc { font-size: clamp(11px,1.63dvh,16px) }
-}
+:is(.button,.disc,.pill,.choice):enabled:active { translate: 0 .08em; filter: brightness(.96) }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: .75em }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { transition: none !important; animation: none !important }
 }

@@ -1,62 +1,64 @@
-.play-pair { display: grid; gap: max(8px, 15 * var(--u)) }
-.play-pair:has(#multiplayer:not([hidden])) { grid-template-columns: 43fr 57fr }
-.play-pair:has(#multiplayer:not([hidden])) .play {
-  font-size: max(16px, 31 * var(--u)); min-height: max(2.55em, 92 * var(--u)); padding-inline: .22em; gap: .25em;
-}
-#multiplayer .lucide { width: 1em; fill: none }
 #online {
-  position: absolute; inset: 0; display: grid; place-items: center; color: var(--cream);
+  position: absolute; inset: 0; display: grid; place-items: center; color: white;
   font-size: min(1.26vw, 2.12dvh); background: linear-gradient(#05213c74, transparent 40%, #06243c22 62%, #052334cc);
 }
-#online:has(#browser:not([hidden])) { background: linear-gradient(#08395355, #052b38c9) }
+#online:has(#browser:not([hidden])) { background: linear-gradient(#133ca055, #061746c9) }
 #browser, #lobby { width: 74em; height: 41em; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.7em; margin-bottom: 1.7em }
-#online .button { font-size: 1.48em; white-space: nowrap }
-#online button:disabled { filter: saturate(.3) brightness(.73) }
+#online .button { font-size: 1.31em; white-space: nowrap }
+#online button:not(.button):disabled { filter: saturate(.3) brightness(.73) }
 .online-head { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: .8em; min-width: 0 }
 .online-head > :first-child { justify-self: start }
 .online-head > :last-child { justify-self: end }
 .online-head h2, .duel-settings > b {
   text-align: center; font: 400 3.35em/1.15 var(--display); margin: 0; paint-order: stroke fill;
-  -webkit-text-stroke: .15em #182039; text-shadow: 0 .1em #22162c, 0 .14em .12em #09203e88;
+  -webkit-text-stroke: .15em var(--ink); text-shadow: 0 .1em var(--ink), 0 .14em .12em #09203e88;
 }
 .online-head h2, .seat-label strong, .listing strong, .listing small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #online input, .create-room input, .create-room select {
-  font: 900 1.13em Nunito, sans-serif; background: #032934; color: white; border: .12em solid #479597;
-  padding: .58em .74em; border-radius: .55em; min-width: 0; width: 100%; user-select: text; -webkit-user-select: text;
+  font: 900 1.13em Nunito, sans-serif; background: var(--ink); color: white; border: .12em solid var(--sky);
+  padding: .62em .84em; border-radius: .55em; min-width: 0; width: 100%; user-select: text; -webkit-user-select: text;
 }
-#online input::placeholder { color: #b5d9dd }
-#online input:focus, .create-room input:focus, .create-room select:focus { outline: .16em solid var(--gold); outline-offset: 1px }
+#online input::placeholder { color: var(--pale) }
+#online input:focus, .create-room input:focus, .create-room select:focus { outline: .16em solid var(--accent); outline-offset: 1px }
 .name-box { position: relative; width: 15.6em }
-.name-box .lucide { position: absolute; top: 50%; left: .65em; translate: 0 -50%; font-size: 1.2em; color: var(--gold) }
-#online #nickname { padding-left: 2.35em; border-color: #f8c444; box-shadow: var(--rim) }
-#online .frame {
-  background: linear-gradient(140deg,#106978,#073945 65%,#052c37) padding-box, var(--metal) border-box;
-  border: .28em solid transparent; border-radius: 1.25em; box-shadow: var(--rim), inset 0 0 0 .12em #291a0b;
-}
+.name-box .lucide { position: absolute; top: 50%; left: .65em; translate: 0 -50%; font-size: 1.2em; color: var(--accent) }
+#online #nickname { padding-left: 2.35em; box-shadow: var(--rim) }
 .browse-body { display: grid; grid-template-columns: minmax(0,1fr) 21em; gap: 1.45em; min-height: 0 }
 .directory { display: grid; padding: 1.2em; grid-template-rows: auto minmax(0,1fr); gap: 1em; position: relative }
 .directory header { display: flex; gap: 1em; align-items: center }
-.directory h3 { margin: 0 auto 0 0; font: 2em/1 var(--display); color: #ffdf68; text-shadow: 0 .08em #24170a }
+.directory h3 { margin: 0 auto 0 0; font: 2em/1 var(--display); color: var(--accent); text-shadow: 0 .08em var(--ink) }
 .directory .disc { font-size: 1em }
 .directory label, .create-room .privacy { display: flex; align-items: center; gap: .52em; cursor: pointer }
-#online input[type=checkbox], .create-room input[type=checkbox] { width: 1.18em; height: 1.18em; accent-color: var(--gold); margin: 0 }
-#listings { display: grid; align-content: start; gap: .55em; padding: .65em; background: #021e2b99; box-shadow: inset 0 .2em .4em #021524a3; border-radius: .85em; overflow: auto }
+#online input[type=checkbox], .create-room input[type=checkbox] { width: 1.25em; height: 1.25em; margin: 0; padding: 0; cursor: pointer; flex: none }
+.room-map .lucide { display: none }
+@media (forced-colors: none) {
+  .room-map select, .room-map .lucide { grid-area: 2 / 1 }
+  .room-map select { appearance: none; cursor: pointer; padding-right: 2.3em }
+  .room-map .lucide { display: block; place-self: center end; margin-right: .9em; color: var(--sky) }
+  #online input[type=checkbox], .create-room input[type=checkbox] {
+    appearance: none; border-radius: .38em; border-color: var(--sky); box-shadow: var(--inset);
+  }
+  #online input[type=checkbox]:checked, .create-room input[type=checkbox]:checked {
+    background: var(--tick) center/cover, var(--enamel); border-color: var(--accent); box-shadow: var(--gel);
+  }
+}
+#listings { display: grid; align-content: start; gap: .55em; padding: .65em; background: var(--deep); box-shadow: var(--inset); border-radius: .85em; overflow: auto }
 #no-rooms { position: absolute; inset: 4.5em 1em 1em; display: grid; place-items: center; align-content: center; gap: .5em; color: var(--pale) }
-#no-rooms strong { font: 1.7em var(--display); color: var(--cream) }
-#no-rooms .lucide { width: 4.2em; height: 4.2em; stroke-width: 1.5; color: #69d6cf; margin-bottom: .4em }
+#no-rooms strong { font: 1.7em var(--display); color: white }
+#no-rooms .lucide { width: 4.2em; height: 4.2em; stroke-width: 1.5; color: var(--sky); margin-bottom: .4em }
 .listing {
   display: grid; grid-template-columns: 6em minmax(0, 1fr) 9em 7em; gap: 1em; padding: .65em; text-align: left;
-  background: linear-gradient(120deg, #1c7084, #104456); border: .12em solid #53a4aa; border-radius: .75em;
+  background: var(--rail); border: .12em solid #68baff; border-radius: .75em;
 }
 .listing:focus-visible { outline-offset: 0 }
 .listing canvas { width: 100%; border-radius: .42em }
 .listing span { min-width: 0 }
-.listing small { font-size: .9em; color: #b4e6e7 }
+.listing small { font-size: .9em; color: var(--pale) }
 .listing strong, .listing small { display: block }
 .listing strong { font: 1.32em var(--display); margin-bottom: .15em }
-.listing b { text-align: right; color: var(--gold); font: 1.18em var(--display) }
+.listing b { text-align: right; color: var(--accent); font: 1.18em var(--display) }
 .room-actions, #join-room, .create-room form { display: grid; gap: 1.1em; align-content: start }
-#online .room-actions > .button { font-size: 1.85em; min-height: 2.5em }
+#online .room-actions > .button { font-size: 1.65em; min-height: 2.7em }
 #join-room { padding: 1.25em; gap: .85em; margin-top: .6em }
 #join-room label { font: 1.55em var(--display); text-align: center }
 #online #room-code { text-transform: uppercase; text-align: center; letter-spacing: .12em }
@@ -65,46 +67,39 @@
 .create-room label { display: grid; gap: .35em }
 .create-room small { font-size: .98em; color: var(--pale); margin-top: -.7em }
 #online-status {
-  position: absolute; bottom: 1.3%; left: 50%; transform: translateX(-50%); background: #032636ec; color: #ffefac;
+  position: absolute; bottom: 1.3%; left: 50%; transform: translateX(-50%); background: #061746ec; color: white;
   padding: .36em 1em; border-radius: 2em; text-align: center; width: max-content; max-width: 96%; font-size: 1.06em;
 }
 #online-status:empty { display: none }
 #lobby { grid-template-rows: auto minmax(0,1fr) auto; gap: .85em }
 .room-heading { min-width: 0; text-align: center }
 .room-heading h2 { font-size: 2.65em; padding: .08em .2em .16em }
-#visibility { display: inline-block; padding: .16em .94em; border-radius: 2em; background: #021b2bbd; color: #ffdf68; text-transform: uppercase; letter-spacing: .11em; font-size: .86em }
+#visibility { display: inline-block; padding: .16em .94em; border-radius: 2em; background: #061746dd; color: var(--accent); text-transform: uppercase; letter-spacing: .11em; font-size: .86em }
 #online #invite { font-size: 1.13em; gap: .75em }
-#invite b { display: block; margin-top: .2em; font: 900 .88em Nunito, sans-serif; color: var(--gold); letter-spacing: .13em }
+#invite b { display: block; margin-top: .2em; font: 900 .88em Nunito, sans-serif; color: var(--accent); letter-spacing: .13em }
 .duel-stage { display: grid; grid-template-columns: 1fr 17.8em 1fr; gap: .8em; align-items: center; min-height: 0 }
 .seat { display: grid; grid-template-rows: auto minmax(0,1fr) 2.5em; height: 100%; justify-items: center; min-width: 0 }
 .seat-label {
   display: grid; text-align: center; padding: .44em 1.7em; align-self: start; width: 83%; min-width: 0;
-  background: linear-gradient(#177ab3,#154678) padding-box, linear-gradient(#baf1ff,#2cb5f1) border-box;
-  border: .2em solid transparent; border-radius: .9em; box-shadow: var(--rim); transform: skew(-7deg);
+  background: var(--rail) padding-box, var(--metal) border-box;
+  border: .2em solid transparent; border-radius: .9em; box-shadow: var(--rim);
 }
-.guest .seat-label { background: linear-gradient(#c95427,#7b2625) padding-box, linear-gradient(#ffefad,#ff8937) border-box; transform: skew(7deg) }
-.seat-label strong { font: 1.65em/1.2 var(--display); text-shadow: 0 .1em #311932 }
-.seat-label small { font-size: .89em; color: #ffe884; font-weight: 1000; letter-spacing: .1em; text-transform: uppercase }
-.seat.ready small { color: #94ffb7 }
+.guest .seat-label { background: linear-gradient(#c95427,#7b2625) padding-box, linear-gradient(#ffefad,#ff8937) border-box }
+.seat-label strong { font: 1.65em/1.2 var(--display); text-shadow: 0 .1em var(--ink) }
+.seat-label small { font-size: .89em; color: var(--pale); font-weight: 1000; letter-spacing: .1em; text-transform: uppercase }
+.seat.ready small { color: var(--accent) }
 .platform { width: 100%; display: grid; place-items: center }
 .platform .lucide { width: 7em; height: 7em; color: #d8fffdbd; filter: drop-shadow(0 .18em .1em #0a3347b3); stroke-width: 1.6 }
 .seat:not(.empty) .platform .lucide { display: none }
 .chassis { font: 1.48em var(--display); paint-order: stroke fill; -webkit-text-stroke: .2em #132037; margin-top: .1em; text-shadow: 0 .1em #132037 }
 .duel-settings { display: grid; text-align: center; gap: .82em }
-.duel-settings > b { font-size: 3.8em; transform: rotate(-5deg); color: #ffda43 }
-.duel-settings > b span { font-size: .68em; color: var(--cream) }
-#online #lobby-map { display: grid; gap: .56em; padding: .48em; filter: none; position: relative }
-#lobby-map canvas { width: 100%; border-radius: .65em }
-#lobby-map span { display: flex; justify-content: center; gap: .42em; align-items: center; padding-bottom: .2em }
-#lobby-map strong { font: 1.4em var(--display) }
-#lobby-map:disabled .lucide { display: none }
-#lobby-map.random::before { content: '?'; position: absolute; top: 8%; left: 50%; translate: -50%; z-index: 1; font: 6.5em var(--display); color: var(--gold); -webkit-text-stroke: .06em #25151f }
-#lobby-map.random canvas { filter: saturate(.5) brightness(.7) }
-.duel-settings small { font-size: .92em; padding: .35em; border-radius: 1em; background: #09263dd6 }
-#random-map { margin-top: .85em; width: auto }
+.duel-settings > b { font-size: 3.8em; transform: rotate(-5deg); color: var(--accent) }
+.duel-settings > b span { font-size: .68em; color: white }
+#online #lobby-map { width: 100%; aspect-ratio: 16/10; filter: none; font-size: 1.29em }
+.duel-settings small { font-size: .92em; padding: .35em; border-radius: 1em; background: #061746db }
 .loadout { display: grid; grid-template-columns: auto auto 1fr 17em; padding: 1.1em; gap: .95em; align-items: stretch }
-#online .loadout .button { font-size: 1.36em }
-#online #ready { font-size: 1.82em }
+#online .loadout .button { font-size: 1.22em }
+#online #ready { font-size: 1.55em }
 #online-items { display: flex; gap: .12em; margin-left: .3em }
 #online-items:empty { display: none }
 #online-items svg { width: 1.32em; height: 1.32em }
@@ -112,13 +107,14 @@
   #online { font-size: min(2.88vw, 1.78dvh) }
   #browser, #lobby { width: 32em; height: min(90dvh, 61em); margin-bottom: 3em; gap: 1.25em }
   .online-head { grid-template-columns: auto 1fr; gap: 1em }
+  #browser .online-head { grid-template-columns: 1fr auto 1fr; column-gap: .5em }
   .online-head h2 { font-size: 2.7em }
   .name-box { grid-column: 1/-1; width: 100% }
   #online input, .create-room input, .create-room select { font-size: max(16px, 1.13em) }
   .browse-body { grid-template-columns: 1fr; grid-template-rows: minmax(0,1fr) auto; gap: 1.1em }
   .directory h3 { font-size: 1.62em }
   .room-actions { grid-template-columns: 1fr 1fr }
-  #online .room-actions > .button { font-size: 1.54em }
+  #online .room-actions > .button { font-size: 1.36em }
   #join-room { grid-column: 1/-1; grid-template-columns: minmax(0,1fr) auto; margin: 0; padding: .85em; align-items: center }
   #join-room label { display: none }
   #online #room-code { letter-spacing: .01em; padding-inline: .25em }
@@ -133,17 +129,14 @@
   .seat-label strong { font-size: 1.35em }
   .duel-settings { grid-column: 1/-1; grid-row: 2; grid-template-columns: 1fr 1fr; align-items: center; gap: .15em .7em }
   #online #lobby-map { grid-row: 1/3; grid-column: 1; gap: .28em }
-  #lobby-map strong { font-size: 1.22em }
   .duel-settings > b { font-size: 2.8em }
   .duel-settings small { padding: .5em; font-size: 1.05em }
   .loadout { grid-template-columns: 1fr 1fr; padding: .9em }
-  #online .loadout .button { font-size: 1.35em }
-  #online #ready { font-size: 1.48em }
+  #online .loadout .button { font-size: 1.22em }
+  #online #ready { font-size: 1.29em }
   #online-items { display: none }
 }
 @media (max-height: 510px) and (orientation: landscape) {
-  .play-pair:has(#multiplayer:not([hidden])) .play .lucide { display: none }
-  .play-pair:has(#multiplayer:not([hidden])) .play { font-size: max(14px, 31 * var(--u)) }
-  #online .room-actions > .button { font-size: 1.7em }
+  #online .room-actions > .button { font-size: 1.55em }
   .directory label, #online-status, .duel-settings small, .seat-label small { font-size: 1.2em }
 }

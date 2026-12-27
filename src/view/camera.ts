@@ -98,11 +98,9 @@ export class Camera {
     const margin = this.markerInset
     const reach = 140
     const pair = (VIEW_WIDTH - 2 * margin) / game.gap
-    // Leave the tunnel visible above the shift list near the edge of the map.
-    const corner = drilling ? clamp(350 - Math.min(west, WIDTH - east) * FULL_MAP, 0, 95) : 0
-    const footRoom = overhead ? clamp(this.bottom - skyMargin - (feet - sourceY) * FULL_MAP, 0, 70) : corner
+    const footRoom = overhead ? clamp(this.bottom - skyMargin - (feet - sourceY) * FULL_MAP, 0, 70) : 0
     const fit = Math.min(pair, outward ? (VIEW_WIDTH - margin) / (game.gap + reach) : Infinity,
-      (this.bottom - corner - clearance) / (feet - head),
+      (this.bottom - clearance) / (feet - head),
       overhead ? (this.bottom - skyMargin - footRoom) / (feet - sourceY) : Infinity)
     let target = Math.min(this.requested, Math.max(FULL_MAP, fit))
     const top = this.horizon

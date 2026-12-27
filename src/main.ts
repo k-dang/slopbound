@@ -1,5 +1,6 @@
 import itemAtlas from './assets/Items.png'
 import './ui/base.css'
+import './ui/home.css'
 import './ui/battle.css'
 import './ui/panels.css'
 import './ui/shop.css'
@@ -19,6 +20,8 @@ import { byId, icons, read, save, text } from './ui/dom'
 import { Multiplayer } from './ui/multiplayer'
 import type { Duel } from './online/duel'
 import { chooseMap, finish, help, panel, pause, shop } from './ui/panels'
+import { paintTile } from './view/atlas'
+import { paintArena } from './view/island'
 import { World } from './view/world'
 import { FULL_MAP } from './view/camera'
 
@@ -36,6 +39,7 @@ async function start() {
   byId('item-atlas').setAttribute('href', itemAtlas)
   showHomeItems(packs[0])
   let arena: ArenaId = 'bay'
+  let selectedMode: Mode = 'solo'
   let game: Match | undefined
   let pausedForHelp = false
   let time = 0
@@ -63,11 +67,35 @@ async function start() {
     icons()
   }
 
+  const hpMeter = byId('hp-meter') as HTMLMeterElement
+  const fuelMeter = byId('fuel-meter') as HTMLMeterElement
+  hpMeter.max = Math.max(...mobiles.map(name => kits[name].maxHp))
+  fuelMeter.max = Math.max(...mobiles.map(name => kits[name].maxFuel))
+  const fleet = mobiles.map(mobile => {
+    const button = document.createElement('button')
+    const tile = document.createElement('canvas')
+    button.className = 'choice'
+    tile.setAttribute('aria-hidden', 'true')
+    tile.width = 192
+    tile.height = 128
+    paintTile(tile, world.art.cast.mounts[mobile].texture)
+    button.append(tile, mobile)
+    button.onclick = () => {
+      looks[0].mobile = mobile
+      setLook()
+    }
+    byId('fleet').append(button)
+    return button
+  })
+
   function updateHome() {
     const mobile = looks[0].mobile
+    fleet.forEach((button, i) => button.setAttribute('aria-pressed', String(mobiles[i] === mobile)))
     text(byId('mobile-name'), mobile)
     const { signature, maxHp, maxFuel, shield } = kits[mobile]
     text(byId('mobile-shot'), signature.name)
+    hpMeter.value = maxHp
+    fuelMeter.value = maxFuel
     text(byId('home-hp'), String(maxHp))
     text(byId('home-fuel'), String(maxFuel))
     byId('home-shield').hidden = !shield
@@ -89,17 +117,16 @@ async function start() {
       world.battle(game, time, inputs.dragging, online.duel?.mine)
       hud.draw(game, camera, delta, online.duel)
     } else if (online.visible) online.draw(time)
-    else world.lobby(looks[0], time)
+    else world.showcase(arena, looks, time)
   }
 
   function resize() {
-    world.resize(byId('hero-slot'), byId('controls'), game?.terrain.id ?? arena, online.inLobby ? online.platforms : [])
-    if (panel.open) draw(0)
+    const seats = online.inLobby ? online.platforms : game || online.visible ? [] : [byId('hero-slot')]
+    world.resize(byId('riders'), seats)
   }
 
   function updateLocation() {
     const name = arenas[game?.terrain.id ?? arena].name
-    text(byId('home-map'), arenas[arena].name)
     text(byId('battle-map'), name)
     document.title = 'Slopbound · ' + (online.visible ? 'Multiplayer' : name)
     world.canvas.setAttribute('aria-label', online.visible ? 'Multiplayer' : name + ' battlefield. Drag the red needle or use W and S to aim.')
@@ -107,9 +134,12 @@ async function start() {
 
   function selectMap(id: ArenaId) {
     arena = id
+    text(byId('home-map'), arenas[arena].name)
+    paintArena(document.querySelector<HTMLCanvasElement>('#home .map-preview canvas')!, world.art, arena)
     updateLocation()
-    resize()
   }
+
+  byId('start-match').onclick = () => enter(selectedMode)
 
   function enter(mode?: Mode) {
     const opponent = mode === 'local' ? looks[1] : undefined
@@ -134,7 +164,7 @@ async function start() {
     world.canvas.style.cursor = ''
     if (reset) {
       updateLocation()
-      text(document.querySelector('.clock small')!, online.duel ? 'Time left' : 'Aim time')
+      text(byId('clock-label'), online.duel ? 'Time left' : 'Aim time')
       resize()
       if (game) camera.reset(game)
     }
@@ -218,7 +248,8 @@ async function start() {
         if (online.duel || (game && !game.ready) || (online.visible && !online.editable)) return
         inputs.clear(game)
         const side = game?.side ?? 0
-        shop(looks[side], world.art, arena, action, look => {
+        const map = game?.terrain.id ?? (online.inLobby ? online.arena : arena)
+        shop(looks[side], world.art, map, action, look => {
           looks[side] = look
           setLook()
         })
@@ -245,7 +276,10 @@ async function start() {
     if (!b || b.disabled || b.dataset.hold) return
     const { action, mode, weapon } = b.dataset
     if (b.matches('#quick-items button')) useSlot(Number(b.dataset.slot))
-    if (mode) enter(mode as Mode)
+    if (mode) {
+      selectedMode = mode as Mode
+      document.querySelectorAll('[data-mode]').forEach(el => el.setAttribute('aria-pressed', String(el === b)))
+    }
     if (action) act(action)
     if (weapon && game?.ready && canControl()) {
       game.select(weapon as Weapon)
@@ -300,7 +334,10 @@ async function start() {
     inputs.clear(game)
     if (game && !online.duel && !panel.open) openPause()
   })
-  window.addEventListener('resize', resize)
+  window.addEventListener('resize', () => {
+    resize()
+    draw(0)
+  })
   document.addEventListener('fullscreenchange', updateSettings)
   world.canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault()
@@ -337,6 +374,7 @@ async function start() {
   const trial = mobiles.find(name => name === request.get('practice'))
   if (trial) looks[0].mobile = trial
   updateHome()
+  selectMap(arena)
   enter(trial ? 'practice' : undefined)
   const invite = request.get('room')
   if (!trial && invite) online.openInvite(invite)
