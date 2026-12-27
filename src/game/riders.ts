@@ -7,12 +7,35 @@ export type Mobile = typeof mobiles[number]
 
 export type Outfit = { mobile: Mobile; hat: number; coat: number; eyes: number; wings: number }
 export type Weapon = 'bolt' | 'signature' | 'super'
+
+// Append in atlas order. Saved looks and room checkpoints refer to pieces by slot index.
+const sets = [
+  { name: 'Sun King', color: '#ffb065', hat: 'Plumed helm', coat: 'Gilded plate', wings: 'Solar wings' },
+  { name: 'Soul Harvester', color: '#ac98f1', hat: 'Spectral hood', coat: 'Tattered robes', wings: 'Ghostly flames' },
+  { name: 'Ronin', color: '#ff9b91', hat: 'Horned kabuto', coat: 'Crimson armor', wings: 'Crossed swords' },
+  { name: 'Pharaoh', color: '#5acbe2', hat: 'Royal headdress', coat: 'Jeweled robes', wings: 'Scarab wings' },
+  { name: 'Panda', color: '#a2db75', hat: 'Panda hood', coat: 'Panda suit', wings: 'Bamboo staff' },
+  { name: 'Overdrive', color: '#78cbf7', hat: 'Cyber helmet', coat: 'Mech suit', wings: 'Floating drone' },
+  { name: 'Infernal', color: '#f98752', hat: 'Demon horns', coat: 'Obsidian armor', wings: 'Burning wings' },
+  { name: 'Sky Chieftain', color: '#5ad3ca', hat: 'Feather crest', coat: 'Leather regalia', wings: 'Feather mantle' },
+  { name: 'Frost Lord', color: '#76c9ff', hat: 'Ice crown', coat: 'Frozen plate', wings: 'Crystal wings' },
+  { name: 'High Society', color: '#d7a1ee', hat: 'Top hat', coat: 'Tuxedo', eyes: 'Monocle' },
+]
+
 export const gear = {
-  hat: ['Pilot cap', 'Star hat', 'Frog hood'],
-  coat: ['Flight jacket', 'Star cape', 'Raincoat'],
-  eyes: ['No glasses', 'Round specs', 'Shades'],
-  wings: ['No wings', 'Celestial', 'Nightwing', 'Monarch'],
+  hat: ['Pilot cap', 'Star hat', 'Frog hood', ...sets.map(s => s.hat)],
+  coat: ['Flight jacket', 'Star cape', 'Raincoat', ...sets.map(s => s.coat)],
+  eyes: ['No glasses', 'Round specs', 'Shades', ...sets.flatMap(s => s.eyes ?? [])],
+  wings: ['No back gear', 'Celestial', 'Nightwing', 'Monarch', ...sets.flatMap(s => s.wings ?? [])],
 }
+
+export const collections = sets.map(({ name, color, hat, coat, eyes, wings }) => ({
+  name, color,
+  look: {
+    hat: gear.hat.indexOf(hat), coat: gear.coat.indexOf(coat),
+    eyes: eyes ? gear.eyes.indexOf(eyes) : 0, wings: wings ? gear.wings.indexOf(wings) : 0,
+  },
+}))
 
 type Attack = { name: string; tip: string; delay: number }
 type Kit = Record<Weapon, Attack> & {
@@ -130,17 +153,31 @@ export function mobileStats(name: Mobile) {
 export const pilot: Outfit = { mobile: 'Bastion', hat: 0, coat: 0, eyes: 0, wings: 1 }
 export const rival: Outfit = { mobile: 'Pip', hat: 1, coat: 1, eyes: 0, wings: 0 }
 
-// Saved mobile blocks start at 1296. Keep these IDs stable when the roster changes.
+// Original mobile blocks have 3 hats × 3 coats × 3 eyewear choices × 4 back choices.
 const firstId = 1296
-const outfits = gear.hat.length * gear.coat.length * gear.eyes.length * gear.wings.length
+const outfits = 108
 
 export function riderId({ mobile, hat, coat, eyes, wings }: Outfit) {
-  const look = hat + 3 * (coat + 3 * (eyes + 3 * wings))
-  return firstId + mobiles.indexOf(mobile) * outfits + look
+  const index = mobiles.indexOf(mobile)
+  if (hat < 3 && coat < 3 && eyes < 3 && wings < 4) {
+    return firstId + index * outfits + hat + 3 * (coat + 3 * (eyes + 3 * wings))
+  }
+  // Two digits per slot, with a one-based mobile prefix to stay clear of older saves.
+  return (index + 1) * 100_000_000 + hat * 1_000_000 + coat * 10_000 + eyes * 100 + wings
 }
 
 export function decodeRider(id: number, fallback = pilot): Outfit {
-  if (!Number.isInteger(id) || id < 0 || id >= firstId + mobiles.length * outfits) return { ...fallback }
+  if (!Number.isInteger(id) || id < 0) return { ...fallback }
+  if (id >= firstId + mobiles.length * outfits) {
+    const mobile = mobiles[Math.floor(id / 100_000_000) - 1]
+    const hat = Math.floor(id / 1_000_000) % 100
+    const coat = Math.floor(id / 10_000) % 100
+    const eyes = Math.floor(id / 100) % 100
+    const wings = id % 100
+    if (!mobile || hat >= gear.hat.length || coat >= gear.coat.length ||
+        eyes >= gear.eyes.length || wings >= gear.wings.length) return { ...fallback }
+    return { mobile, hat, coat, eyes, wings }
+  }
   // Keep the clothes when a saved mobile is unavailable. The first 324 IDs interleave three riders per look.
   const mobile = id < firstId ? fallback.mobile : mobiles[Math.floor((id - firstId) / outfits)]
   const look = id < 3 * outfits ? Math.floor(id / 3) : id % outfits

@@ -20,6 +20,7 @@ import ordnanceURL from '../assets/Ordnance.png'
 import arcanaURL from '../assets/Arcana.png'
 import { fleet, frameCuts, payloadFrame } from './fleet'
 import riderURL from '../assets/Riders.png'
+import collectionsURL from '../assets/Collections.webp'
 
 // Frames are registered at the ground, hips, chin, wing pin and bridge of the glasses.
 function part(sheet: Texture, x: number, y: number, w: number, h: number, px: number, py: number, scale: number) {
@@ -47,7 +48,7 @@ function steeringColumn() {
   return part(Texture.from(canvas), 0, 0, 112, 156, 0, 138, .5)
 }
 
-function cast(sheet: Texture, riders: Texture, gear: Texture) {
+function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Texture) {
   const mounts = {} as Record<Mobile, ReturnType<typeof part>>
   for (const name of mobiles) {
     const [x, y, w, h, center, feet, , , scale] = fleet[name]
@@ -64,6 +65,9 @@ function cast(sheet: Texture, riders: Texture, gear: Texture) {
       mounts[name] = part(isolated, 0, 0, w, h, center - x, feet - y, scale)
     } else mounts[name] = part(sheet, x, y, w, h, center - x, feet - y, scale)
   }
+  // Two rows each of heads, bodies and accessories. The monocle occupies the last cell.
+  const piece = (i: number, px: number, py: number, scale: number) =>
+    part(collections, i % 5 * 336, Math.floor(i / 5) * 336, 336, 336, px, py, scale)
   return {
     column: steeringColumn(),
     mounts,
@@ -71,18 +75,33 @@ function cast(sheet: Texture, riders: Texture, gear: Texture) {
       part(riders, 0, 406, 409, 391, 180, 253, .445),
       part(riders, 409, 406, 437, 391, 205, 253, .445),
       part(riders, 848, 406, 402, 391, 167, 253, .445),
+      ...Array.from({ length: 10 }, (_, i) => piece(10 + i, 151, 210, .58)),
     ],
     heads: [
       part(riders, 12, 0, 390, 387, 232, 353, .54),
       part(riders, 402, 0, 445, 387, 253, 353, .54),
       part(riders, 848, 0, 406, 387, 217, 353, .54),
+      ...Array.from({ length: 10 }, (_, i) => piece(i, 194, 280, .72)),
     ],
     wings: [
       part(riders, 0, 807, 405, 425, 358, 330, .415),
       part(riders, 409, 807, 431, 425, 365, 330, .415),
       part(riders, 848, 807, 406, 425, 349, 330, .415),
+      piece(20, 266, 249, .55),
+      piece(21, 304, 249, .55),
+      piece(22, 303, 175, .42),
+      piece(23, 266, 249, .55),
+      piece(24, 304, 189, .55),
+      piece(25, 610, 412, .28),
+      piece(26, 266, 249, .55),
+      piece(27, 266, 249, .55),
+      piece(28, 266, 249, .55),
     ],
-    glasses: [part(gear, 64, 56, 176, 78, 86, 37, .63), part(gear, 320, 56, 176, 78, 86, 37, .65)],
+    glasses: [
+      part(gear, 64, 56, 176, 78, 86, 37, .63),
+      part(gear, 320, 56, 176, 78, 86, 37, .65),
+      piece(29, 292, 162, .19),
+    ],
   }
 }
 
@@ -101,17 +120,21 @@ export function riderLayers(art: Art, look: Outfit) {
   ]
 }
 
-export function paintPortrait(canvas: HTMLCanvasElement, look: Outfit, art: Art, closeup = false) {
+export function paintPortrait(canvas: HTMLCanvasElement, look: Outfit, art: Art, crop: 'full' | 'face' | 'rider' = 'full') {
   const ctx = canvas.getContext('2d')!
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.save()
   ctx.imageSmoothingQuality = 'high'
   const layers = riderLayers(art, look)
-  const head = layers[4]
-  const size = closeup ? 212 : 512
+  const hips = layers[2], head = layers[4]
+  const extra = Math.max(0, head.part.py * head.part.scale - head.y + 8)
+  const size = crop === 'face' ? 244 : crop === 'rider' ? 340 : 512 + extra
   ctx.scale(canvas.width / size, canvas.height / size)
-  if (closeup) ctx.translate(size / 2 - head.x, size * .82 - head.y)
-  for (const { part, x, y } of layers) {
+  if (crop === 'face') ctx.translate(138 - head.x, 204 - head.y)
+  else if (crop === 'rider') ctx.translate((look.wings ? 207 : 172) - hips.x, 274 - hips.y)
+  else ctx.translate(extra / 2, extra)
+  const start = crop === 'face' ? 4 : crop === 'rider' ? 2 : 0
+  for (const { part, x, y } of layers.slice(start)) {
     if (!part) continue
     const { texture, px, py, scale } = part
     const f = texture.frame
@@ -267,11 +290,11 @@ function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture
 }
 
 export async function loadArt() {
-  const [sky, cliff, gear, mounts, riders, fragments, foliage, ordnance, arcana,
+  const [sky, cliff, gear, mounts, riders, collections, fragments, foliage, ordnance, arcana,
     sun, sea, strata, decor, roost, wings, moon, ferry] = await Promise.all(
-    [skyURL, cliffURL, eyewearURL, vanguardURL, riderURL, fragmentsURL, plantsURL, ordnanceURL, arcanaURL,
+    [skyURL, cliffURL, eyewearURL, vanguardURL, riderURL, collectionsURL, fragmentsURL, plantsURL, ordnanceURL, arcanaURL,
       sunURL, seaURL, strataURL, decorURL, roostURL, wingsURL, moonURL, ferryURL].map(texture))
-  for (const sheet of [gear, mounts, riders, fragments, foliage, ordnance, arcana, decor]) {
+  for (const sheet of [gear, mounts, riders, collections, fragments, foliage, ordnance, arcana, decor]) {
     sheet.source.autoGenerateMipmaps = true
   }
   const maps = landscapes(sky, cliff, foliage, sun, sea, strata, decor, roost, wings, moon, ferry)
@@ -287,7 +310,7 @@ export async function loadArt() {
     },
     drop: frame(108, 66, 285, 400), glint: frame(1124, 96, 309, 327),
   }
-  const layers = cast(mounts, riders, gear)
+  const layers = cast(mounts, riders, gear, collections)
   return { maps, shots, payloads: ammoSheets(ordnance, arcana), pieces: mountPieces(layers.mounts), cast: layers }
 }
 
