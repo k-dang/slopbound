@@ -11,7 +11,7 @@ export type { Weapon } from './riders'
 export const ELEVATION = { min: 8, max: 83 }
 export type Mode = 'solo' | 'practice' | 'local'
 type Phase = 'aim' | 'charge' | 'flight' | 'impact' | 'finished'
-export type Cue = 'swap' | 'charge' | 'launch' | 'skip' | 'dig' | 'stick' | 'bank' | 'split' | 'blast' | 'hit' | 'miss' | 'win' | 'lose' | 'click'
+export type Cue = 'swap' | 'launch' | 'skip' | 'dig' | 'stick' | 'bank' | 'split' | 'blast' | 'hit' | 'miss' | 'win' | 'lose' | 'click'
 
 export class Unit {
   x: number
@@ -469,9 +469,7 @@ export class Match {
         break
       case 'charge': {
         if (this.item === 'swap') return
-        const last = this.power
         this.power = Math.min(this.ticks * STEP * (this.cpu ? 1.37 : .55), 1)
-        if (!this.cpu && Math.floor(last * 4) < Math.floor(this.power * 4)) return 'charge'
         if (this.cpu && this.power >= this.plan.power) {
           this.power = this.plan.power
           return this.fire()
