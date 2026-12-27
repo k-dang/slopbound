@@ -1,23 +1,28 @@
 # Development
 
-Use Bun 1.4.4 for dependencies and tests, with Node.js 24 available for Vite and Playwright. From the project root, run `bun install --frozen-lockfile` once, then `bun run dev` and open the local URL Vite prints. Edit the source files below. The generated HTML files are overwritten on each build.
+[Set up Slopbound](../README.md#run-locally) with Bun. Before your first browser test, run `bunx --bun playwright install chromium`.
 
-| Command | Result |
+| Command | Purpose |
 | --- | --- |
-| `bun run check` | Check game, test and tool configuration types. |
-| `bun test` | Run the simulation tests without a browser. |
-| `bun run build` | Type check, build the game in `dist/index.html` and `Slopbound.html`, then regenerate `art/MobileGuide.html` from `art/guide.html.in` and the current kits. |
-| `bun run test:browser` | Rebuild and play the actual offline file with Chromium. Run `bunx playwright install chromium` once if needed. |
+| `bun run check` | Check TypeScript types |
+| `bun test` | Run simulation tests |
+| `bun run test:browser` | Rebuild and test the offline game in Chromium |
+| `bun run build` | Type-check and generate the offline game and mobile guide |
 
-## Where to change things
+The build replaces `Slopbound.html`, `dist/index.html` and `art/MobileGuide.html`. Edit the source files below.
 
-- `src/game/match.ts` handles the 120 Hz simulation, turn order and CPU aim. `src/game/flight.ts` resolves volleys, delayed blasts, damage and terrain changes. The CPU runs the same volleys with its own terrain, positions, statuses and mines. `projectile.ts` contains shared projectile motion. `payloads.ts` defines formations and impact rules, `ground.ts` handles ground movement and `support.ts` handles secondary attacks from above. `terrain.ts` owns the ground height samples. `src/game/weather.ts` handles forecasts and projectile crossings. `src/view/weather.ts` draws the sky effects and `src/ui/weather.ts` renders the forecast and Practice picker. `riders.ts` defines the mobiles, gear and saved looks. `items.ts` defines the battle items, costs and six-slot packs.
-- `src/view/` renders the island, layered riders, aim dial and effects with PixiJS. The island redraws its surface after a crater or map change. The Canvas fallback uses the same ground samples.
-- `index.html` and `src/ui/` hold the menus and battle controls. `src/main.ts` runs the fixed-step loop, screen changes and settings. `src/input.ts` handles held keys and pointers. `src/sound.ts` synthesizes the audio cues.
-- `src/guide.ts` provides the example shots and renders the simulation for the offline encyclopedia. `src/game/*.test.ts` covers saved riders, shot outcomes and match rules. `e2e/game.spec.ts` exercises browser input, the Avatar Shop, the guide, a full solo match and a rematch.
+## Source
 
-## Art
+| Area | Files |
+| --- | --- |
+| Game loop and input | [main.ts](../src/main.ts), [input.ts](../src/input.ts) |
+| Turn order, CPU aim and physics | [match.ts](../src/game/match.ts), [flight.ts](../src/game/flight.ts), [projectile.ts](../src/game/projectile.ts) |
+| Mobiles, items and weather | [riders.ts](../src/game/riders.ts), [items.ts](../src/game/items.ts), [weather.ts](../src/game/weather.ts) |
+| Rendering and controls | [PixiJS views](../src/view/), [menus and HUD](../src/ui/), [index.html](../index.html) |
+| Mobile guide | [Example shots](../src/guide.ts), [HTML template](../art/guide.html.in) |
 
-The mobile lineup lives in `src/assets/Vanguard.png`. The projectile sprites occupy three cells per mobile in `Ordnance.png` and `Arcana.png`, following the order in `riders.ts`. Edit the frame bounds, ground pivots and saddle positions in `src/view/fleet.ts`. The guide reads these same frames during the build. The modular heads, outfits and wings in `src/assets/Riders.png` are layered in `src/view/atlas.ts`. The shop, results and battlefield share these placements. `src/view/mount.ts` defines the hinged parts and tread motion. `src/view/rider.ts` handles terrain tilt, pilot balance, wakes, recoil and hit reactions. These animations follow match movement without changing the simulation.
+## Artwork
 
-`Bay.png`, `BayPlants.png` and `BayCliff.png` form Windmill Bay. If its cliff silhouette changes, update the underside samples in `src/game/terrain.ts` to match the new lower edge. The same file defines the spawn points, surface and underside of Sunspire Works and Shell Shoals. Their backgrounds are `Sunspire.webp` and `Shoals.webp`. The terrain layers and props use `Strata.webp` and `Landmarks.webp`. Ember Roost uses `Roost.webp` and `Wings.webp`. Moonwake uses `Moonwake.webp` and `Ferry.webp`. `terrain.ts` converts the 1,600 × 900 artwork contours into world coordinates with `MAP_SCALE`. Terrain samples are two world units apart. Spawn points use world coordinates. The wing, arch and hull outlines match the placement of the paintings in `src/view/atlas.ts`. The map previews and battle renderer share the art and terrain data. The battle console uses CSS and inline SVG in `src/ui/battle.css` and `index.html`. The home screen, item picker, tray and battle messages share `src/assets/Items.png`. Its sprite frames are in `src/ui/itemIcons.ts`. `Fragments.png` supplies the impact debris. Sunspire Works uses an iron nut from `Landmarks.webp`. Ember Roost and Moonwake use chips cut from their foreground paintings. `src/view/shots.ts` animates charge, launch, flight and impact from the simulation clock. The Blender atlas `Cast.png` supplies the two eyewear options. To regenerate that atlas and its model scene, run `blender --background --factory-startup --python art/cast.py` from the project root. **This replaces both `art/Cast.blend` and `src/assets/Cast.png`.** Save any hand edits separately first. The illustrated rider and mobile sheets are independent of this script.
+- **Maps** — Keep [terrain contours](../src/game/terrain.ts) aligned with [art placement](../src/view/atlas.ts). `MAP_SCALE` converts 1,600 × 900 artwork to world coordinates. Spawn points already use world coordinates.
+- **Mobiles** — The game and guide share [sprite frames and pivots](../src/view/fleet.ts). Keep projectile sheets in the same mobile order as `riders.ts`.
+- **Eyewear** — Running `blender --background --factory-startup --python art/cast.py` from the project root **overwrites `art/Cast.blend` and `src/assets/Cast.png`**. Save hand edits first.
