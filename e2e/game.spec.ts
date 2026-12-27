@@ -181,7 +181,7 @@ test('opens the research card in Practice and changes mobiles without leaving th
   await trial.getByRole('button', { name: 'Super', exact: true }).click()
   await expect(trial.locator('#ability')).toContainText('Null ring')
   await trial.getByRole('button', { name: 'Equip look' }).click()
-  await expect(trial.locator('.marker.rival small')).toHaveText('+20')
+  await expect(trial.locator('.marker.rival s')).toBeVisible()
   await expect(trial.locator('[data-weapon=signature]')).toHaveAccessibleName('Braid')
   await expect(trial.locator('#round')).toHaveText('Practice')
   await trial.close()

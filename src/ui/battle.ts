@@ -22,7 +22,7 @@ function marker(side: string) {
   const team = document.querySelector('.team.' + side)!
   const shell = document.createElement('div')
   shell.className = 'marker ' + side
-  shell.innerHTML = '<em></em><div><span></span><b></b><small></small></div><i><u></u></i><output hidden></output>'
+  shell.innerHTML = '<em></em><div><span></span><b></b><small></small></div><i><u></u><s></s></i><output hidden></output>'
   if (side === 'rival') {
     const cheer = document.createElement('aside')
     cheer.textContent = 'Nice shot!'
@@ -33,7 +33,7 @@ function marker(side: string) {
   return {
     player: team.querySelector('span')!, score: team.querySelector('b')!, max: team.querySelector('small')!,
     launchTick: 0, shell, tag: shell.querySelector('em')!, status: shell.querySelector('small')!, hp: shell.querySelector('b')!,
-    name: shell.querySelector('span')!, bar: shell.querySelector('u')!, damage: shell.querySelector('output')!,
+    name: shell.querySelector('span')!, bar: shell.querySelector('u')!, shield: shell.querySelector('s')!, damage: shell.querySelector('output')!,
   }
 }
 
@@ -124,7 +124,7 @@ export class BattleUI {
   private health(game: Match, camera: Camera) {
     const gap = game.gap * camera.zoom
     this.markers.forEach((marker, i) => {
-      const { shell, name, hp, tag, bar, damage, status, player, score } = marker
+      const { shell, name, hp, tag, bar, shield, damage, status, player, score } = marker
       const unit = game.units[i]
       const x = camera.x(unit.x)
       const y = camera.y(riderGround(game, i)) - (RIDER_SIZE - 10) * camera.zoom - 4
@@ -138,13 +138,16 @@ export class BattleUI {
       shell.classList.toggle('active', i === game.side && game.phase !== 'finished')
       text(name, unit.loadout.mobile)
       text(hp, String(unit.hp))
-      text(status, (unit.shield ? ' +' + unit.shield : '') + (unit.frost ? ' ❄' + unit.frost : ''))
+      text(status, unit.frost ? ' ❄' + unit.frost : '')
       const label = this.duel?.names[i] ?? riderLabel(game, i)
       text(tag, label)
       text(player, label)
       text(score, String(unit.hp))
       text(marker.max, '/' + maxHp)
       bar.style.width = percent(unit.hp / maxHp)
+      // The shield follows the remaining health, or covers its end when the bar has no room left.
+      shield.style.left = percent(Math.min(unit.hp, maxHp - unit.shield) / maxHp)
+      shield.style.width = percent(unit.shield / maxHp)
       bar.classList.toggle('low', unit.hp <= maxHp * .25)
       const hit = game.volley?.lastHit[i]
       if (hit && game.hitAge(i) < .86) {

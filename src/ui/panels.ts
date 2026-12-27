@@ -266,7 +266,7 @@ export function help(art: Art) {
     </dl>
     <p><b>Delay</b> · The player with less accumulated delay goes next. A quick shot can earn another turn. Ties pass to the other rider.</p>
     <p><b>Health</b> · The score shows current and maximum HP. Repairs stop at your mobile’s maximum. The green bar turns red at a quarter health.</p>
-    <p><b>Shields</b> · The blue barrier absorbs hits and restores 5 points on your turn. Rune’s Practice target starts with a shield.</p>
+    <p><b>Shields</b> · Blue on the health bar absorbs hits before HP and restores up to 5 points on your turn. Rune’s Practice target starts with a shield.</p>
     <p><b>Frost</b> · Each snowflake adds 12% to physical hits, up to three. Try following Floe’s snowball with an ice lance.</p>
     <p><b>Mines</b> · Blue lights belong to Player 1, red to Player 2. A walker advances toward nearby enemies on each launch. Driving into one triggers it immediately. Each player can keep six.</p>
     <div class="specials">${mobiles.map(name => `<div>${thumb}<b>${name} · ${kits[name].signature.name}</b><p>${kits[name].signature.tip}</p></div>`).join('')}</div>
