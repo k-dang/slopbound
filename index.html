@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#073b44" />
+  <title>Slopbound</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ffcf36' stroke='%23142b4b' stroke-width='3' d='M24 3L31 16L46 19L35 30L38 45L24 38L10 45L13 30L2 19L17 16Z'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true">
+    <defs><image id="item-atlas" href="./src/assets/Items.png" width="1983" height="793"/></defs>
+  </svg>
+  <main id="game">
+    <canvas id="world" aria-label="Slopbound battlefield"></canvas>
+    <section id="home" aria-label="Home">
+      <div class="home-menu">
+        <h1 aria-label="Slopbound">
+          <svg class="logo" viewBox="0 0 610 357" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky-type" x2="0" y2="1">
+                <stop stop-color="#fff"/><stop offset=".57" stop-color="#fffef1"/>
+                <stop offset=".6" stop-color="#fff0be"/><stop offset="1" stop-color="#ffcc68"/>
+              </linearGradient>
+              <linearGradient id="sun-type" x2="0" y2="1">
+                <stop stop-color="#fff6a1"/><stop offset=".48" stop-color="#ffdc35"/>
+                <stop offset=".51" stop-color="#ffbf27"/><stop offset="1" stop-color="#ff7926"/>
+              </linearGradient>
+              <g id="nameplate" text-anchor="middle" font-family="Lilita One" stroke-linejoin="round" paint-order="stroke">
+                <text x="245" y="155" font-size="166" textLength="462" lengthAdjust="spacingAndGlyphs" letter-spacing="-5" fill="url(#sky-type)">SLOP</text>
+                <text x="307" y="297" font-size="194" textLength="458" lengthAdjust="spacingAndGlyphs" letter-spacing="-5" fill="url(#sun-type)">BOUND</text>
+              </g>
+            </defs>
+            <g transform="translate(43 20) rotate(-6 266 166) skewX(-11)">
+              <use href="#nameplate" y="15" stroke="#271108" stroke-width="35"/>
+              <use href="#nameplate" y="8" stroke="#065461" stroke-width="27"/>
+              <use href="#nameplate" stroke="#371d0c" stroke-width="26"/>
+              <use href="#nameplate" stroke="#fff7c3" stroke-width="4"/>
+            </g>
+            <g fill="#fff2be" stroke="#371d0c" stroke-width="7" stroke-linejoin="round">
+              <path d="M41 202L118 202L94 223L52 223Z"/><path d="M55 230L86 230L79 246L65 246Z"/>
+              <path d="M521 28L537 59L572 64L548 89L554 124L522 107L490 124L496 89L470 64L506 59Z" fill="#ffbe25"/>
+              <path d="M522 51L530 71L550 73L534 85L538 104L522 93L505 104L510 84L494 73L514 71Z" fill="#ffef87" stroke="none"/>
+              <path d="M71 24L78 44L98 51L78 58L71 78L64 58L44 51L64 44Z" stroke-width="5"/>
+              <path d="M564 228L571 246L589 253L571 260L564 278L557 260L539 253L557 246Z" stroke-width="5"/>
+            </g>
+          </svg>
+        </h1>
+        <div class="mode-list">
+          <button class="button play" data-mode="solo"><i data-lucide="play"></i>Play solo</button>
+          <div class="two">
+            <button class="button blue" data-mode="practice"><i data-lucide="crosshair"></i>Practice</button>
+            <button class="button blue" data-mode="local"><i data-lucide="users"></i>Local duel</button>
+          </div>
+          <div class="two">
+            <button class="button gold" data-action="shop"><i data-lucide="shirt"></i>Avatar Shop</button>
+            <button class="button gold" data-action="roster" aria-keyshortcuts="V" title="Choose a mobile (V)"><i data-lucide="swords"></i>Mobiles</button>
+          </div>
+          <button class="button home-items" data-action="items" aria-label="Items" aria-keyshortcuts="I" title="Pack battle items (I)">
+            <i data-lucide="backpack"></i>Items <kbd>I</kbd><span id="packed" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <div id="showcase" aria-label="Choose your mobile">
+        <div id="hero-slot"></div>
+        <div class="picker">
+          <button class="disc" data-action="previous" aria-label="Previous mobile"><i data-lucide="chevron-left"></i></button>
+          <button class="mobile-name" data-action="roster" aria-label="Choose mobile" aria-live="polite">
+            <strong id="mobile-name"></strong><span id="mobile-shot"></span>
+            <small id="mobile-stats">
+              <span><i data-lucide="heart"></i><b id="home-hp"></b></span>
+              <span id="home-shield"><i data-lucide="shield"></i><b id="home-shield-value"></b></span>
+              <span><i data-lucide="fuel"></i><b id="home-fuel"></b></span>
+            </small>
+          </button>
+          <button class="disc" data-action="next" aria-label="Next mobile"><i data-lucide="chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="utilities">
+        <button class="pill map-choice" data-action="maps" aria-label="Choose map" aria-describedby="home-map" aria-haspopup="dialog">
+          <i data-lucide="map"></i><span id="home-map"></span><i data-lucide="chevron-down"></i>
+        </button>
+        <button class="pill" data-action="help" aria-label="How to play"><i data-lucide="circle-help"></i><span>How to play</span></button>
+        <button class="disc" data-action="sound" aria-label="Mute sound"></button>
+        <button class="disc" data-action="fullscreen" aria-label="Enter fullscreen"></button>
+      </div>
+    </section>
+    <section id="battle" hidden aria-label="Match">
+      <div class="location"><strong id="battle-map"></strong><span id="round"></span></div>
+      <button id="forecast" data-action="weather" aria-label="Weather" aria-keyshortcuts="G" aria-haspopup="dialog"></button>
+      <div id="weather" role="img">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="steel" x2="0" y2="1">
+              <stop stop-color="#7295b1"/><stop offset=".55" stop-color="#23405b"/><stop offset="1" stop-color="#526d83"/>
+            </linearGradient>
+            <radialGradient id="face">
+              <stop stop-color="#56606a"/><stop offset=".86" stop-color="#34363c"/><stop offset="1" stop-color="#161e27"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#steel)" stroke="#10131d" stroke-width="3"/>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#b1bec9" opacity=".65"/>
+          <circle cx="50" cy="50" r="43" fill="none" stroke="#101a27" stroke-width="9" stroke-dasharray="2 31.77" transform="rotate(-1 50 50)"/>
+          <path d="M50 2v9m0 78v9M2 50h9m78 0h9" stroke="#dda359" stroke-width="3"/>
+          <circle cx="50" cy="50" r="37" fill="url(#face)" stroke="#0f121d" stroke-width="2"/>
+          <path d="M50 15V25M50 75V85" stroke="#ad9c7b" stroke-width="2"/>
+          <path class="needle" d="M72 46H79L76 39L97 50L76 61L79 54H72Z" fill="#ffdd67" stroke="#2e1505" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+        <strong id="wind"></strong>
+      </div>
+      <div class="clock" role="timer" aria-label="Aiming time in seconds"><strong id="time"></strong><small>Aim time</small></div>
+      <div id="markers"></div>
+      <span id="degrees"></span>
+      <div id="controls">
+        <div id="riders">
+          <header>Shift List <small>Delay</small></header>
+          <button id="change-rider" class="shift" data-action="shop" aria-label="Avatar Shop" aria-keyshortcuts="C">
+            <strong>0</strong><canvas width="96" height="96" aria-hidden="true"></canvas><span></span><i data-lucide="shirt"></i><b></b>
+          </button>
+          <div id="opponent" class="shift">
+            <strong>1</strong><canvas width="96" height="96" aria-hidden="true"></canvas><span></span><b></b>
+          </div>
+        </div>
+        <div id="feedback" role="status" hidden><span id="armed-item" aria-hidden="true"></span><span id="feedback-text"></span></div>
+
+        <div class="deck weapons">
+          <h3>Weapon</h3>
+          <div class="magazine">
+            <button data-weapon="bolt" aria-keyshortcuts="1">
+              <canvas width="128" height="112" aria-hidden="true"></canvas>
+              <kbd>1</kbd><span id="basic" class="attack-name"></span>
+            </button>
+            <button data-weapon="signature" aria-keyshortcuts="2">
+              <canvas width="128" height="112" aria-hidden="true"></canvas>
+              <kbd>2</kbd><span id="signature" class="attack-name"></span>
+            </button>
+            <button data-weapon="super" aria-keyshortcuts="3">
+              <canvas width="128" height="112" aria-hidden="true"></canvas>
+              <kbd>SS</kbd><span id="energy"></span><span id="super-name" class="attack-name"></span>
+            </button>
+            <button id="fire" data-hold="fire" title="Hold to charge, release to fire (Space)" aria-keyshortcuts="Space"><span id="fire-label"></span><small id="fire-hint"></small></button>
+            <button id="turn" data-action="turn" aria-keyshortcuts="F"><i data-lucide="corner-up-left"></i>Turn <kbd>F</kbd></button>
+          </div>
+        </div>
+
+        <div class="deck instruments">
+          <div class="angle">
+            <button data-hold="down" aria-label="Lower angle">−</button>
+            <div>Last<b id="previous"></b></div><strong id="angle"></strong>
+            <button data-hold="up" aria-label="Raise angle">+</button>
+          </div>
+          <div id="item-bar"><div class="belt" id="quick-items" role="group" aria-label="Item slots"></div></div>
+          <div class="zoom">
+            <button data-action="items" aria-label="Items" aria-keyshortcuts="I" title="Battle items (I)"><i data-lucide="backpack"></i></button>
+            <button data-action="zoom-out" aria-label="Zoom out">−</button>
+            <button data-action="full-map" aria-label="Full map" title="Full map (0)" id="zoom"></button>
+            <button data-action="zoom-in" aria-label="Zoom in">+</button>
+            <button data-action="menu" aria-label="Menu" title="Menu (P)"><i data-lucide="menu"></i></button>
+          </div>
+          <div class="gauges">
+            <strong id="power-label">Power</strong>
+            <div class="track">
+              <div id="power"></div><span id="last-mark" hidden></span><b id="power-value"></b>
+            </div>
+            <strong id="fuel-label">Move</strong>
+            <div class="tank">
+              <button data-hold="left" aria-label="Move left"><i data-lucide="chevron-left"></i></button>
+              <div class="fuel"><div id="fuel"></div><b id="fuel-value"></b></div>
+              <button data-hold="right" aria-label="Move right"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck score">
+          <h3>Score <small>HP</small></h3>
+          <div class="team pilot"><span></span><div><b></b><small></small></div></div>
+          <div class="team rival"><span></span><div><b></b><small></small></div></div>
+          <div class="forecast">
+            <svg viewBox="0 0 22 22" aria-hidden="true">
+              <circle cx="11" cy="12" r="9" fill="#f79316" stroke="#241411" stroke-width="1.5"/>
+              <circle cx="11" cy="12" r="7" fill="#ffe268" stroke="#fffaaf"/>
+              <path d="M11 7v5l4 2M9 2h4" fill="none" stroke="#64330e" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span id="initiative"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <dialog id="panel" aria-labelledby="panel-title"></dialog>
+    <div id="loading" role="status">Preparing the battlefield…</div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

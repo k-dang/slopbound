@@ -1,0 +1,213 @@
+import { expect, it } from 'vitest'
+import { HZ, Match } from './match'
+import { readPack, starter, type Item } from './items'
+import { pilot, rival } from './riders'
+
+function duel(...pack: Item[]) {
+  return new Match('local', 42, pilot, rival, [pack, ['wind']])
+}
+
+function release(game: Match, ticks = 138) {
+  game.pressFire()
+  for (let i = 0; i < ticks; i++) game.tick()
+  game.releaseFire()
+}
+
+function resolve(game: Match) {
+  const weapons = [game.volley!.weapon]
+  for (let i = 0; i < 2000 && !game.ready && game.phase !== 'finished'; i++) {
+    if (game.tick() === 'launch') weapons.push(game.volley!.weapon)
+  }
+  expect(game.ready || game.phase === 'finished').toBe(true)
+  return weapons
+}
+
+it('fits duplicate items into six slots, keeps their keys stable and spends only the chosen copy', () => {
+  const pack = ['double', 'wind', 'wind', 'repair'] as const
+  expect(readPack(JSON.stringify(pack))).toEqual(pack)
+  expect(readPack(JSON.stringify([...pack, 'wind']))).toEqual(starter)
+  expect(readPack('["unknown"]')).toEqual(starter)
+  const m = duel(...pack)
+  const rider = m.active
+  expect(rider.items.map(p => p.slot)).toEqual([0, 2, 3, 4])
+  m.arm('wind', 3)
+  expect([m.wind, m.delay]).toEqual([-5, 121])
+  m.pressFire()
+  m.arm('double')
+  m.cancelCharge()
+  expect(rider.items.some(p => p.used)).toBe(false)
+  m.arm('wind', 3)
+  expect(m.wind).toBe(5)
+  m.arm('wind', 2)
+  release(m)
+  resolve(m)
+  expect(rider.items.map(p => p.used)).toEqual([false, true, false, false])
+  expect(m.item).toBeUndefined()
+  expect(m.active.items[0].used).toBe(false)
+  expect(rider.readyAt).toBe(121)
+})
+
+it('launches the second shot one second after release while the first keeps flying', () => {
+  for (const item of ['double', 'combo'] as const) {
+    const m = duel(item)
+    m.arm(item)
+    release(m)
+    const v = m.volley!
+    const first = v.shots[0]
+    const { x, y, vx, vy } = first
+    for (let tick = 1; tick < HZ; tick++) m.tick()
+    expect(v.shots).toHaveLength(1)
+    expect(m.tick()).toBe('launch')
+    expect(m.volley).toBe(v)
+    expect(v.blasts).toHaveLength(0)
+    expect(v.shots).toHaveLength(2)
+    expect(v.shots[0]).toBe(first)
+    expect(first.ticks).toBe(HZ)
+    expect(first.launch.weapon).toBe('signature')
+    expect(v.shots[1]).toMatchObject({ x, y, vx, vy, ticks: 0,
+      launch: { weapon: item === 'double' ? 'signature' : 'bolt' } })
+  }
+})
+
+it('fires both salvos into the live terrain with a single delay and energy gain', () => {
+  const m = duel('double')
+  m.arm('double')
+  release(m)
+  expect(resolve(m)).toEqual(['signature', 'signature'])
+  expect(m.terrain.revision).toBe(4)
+  expect([m.damage[1], m.active.hp, m.target.energy, m.target.readyAt]).toEqual([70, 40, 1, 176])
+  const n = duel('combo')
+  n.arm('combo')
+  release(n)
+  expect(resolve(n)).toEqual(['signature', 'bolt'])
+  expect([n.damage[1], n.target.readyAt, n.target.weapon]).toEqual([72, 166, 'signature'])
+})
+
+it('keeps a mixed follow-up visible after firing out of bounds', () => {
+  const m = new Match('practice', 42)
+  m.select('bolt')
+  m.arm('combo')
+  m.turnAround()
+  m.aim(25)
+  release(m, 220)
+  for (let i = 1; i < HZ; i++) m.tick()
+  expect(m.volley!.shots).toHaveLength(0)
+  expect(m.phase).toBe('flight')
+  expect(m.tick()).toBe('launch')
+  expect([m.phase, m.weapon, m.missed]).toEqual(['flight', 'signature', false])
+  resolve(m)
+  expect(m.missed).toBe(true)
+})
+
+it('cancels only an unlaunched shot on knockout', () => {
+  const near = duel('double')
+  near.target.hp = 10
+  near.target.x = 605
+  near.select('bolt')
+  near.aim(8)
+  near.arm('double')
+  release(near, 61)
+  expect(resolve(near)).toEqual(['bolt'])
+  expect(near.volley!.ticks).toBeLessThan(HZ)
+  expect(near.phase).toBe('finished')
+
+  const far = duel('double')
+  far.target.hp = 10
+  far.arm('double')
+  release(far)
+  expect(resolve(far)).toEqual(['signature', 'signature'])
+  expect(far.volley!.blasts[0].tick).toBeGreaterThan(HZ)
+  expect(far.damage[1]).toBe(10)
+  expect(far.phase).toBe('finished')
+})
+
+it('keeps the first weapon’s effects and muzzle when Mix Shot switches to the other weapon', () => {
+  const m = new Match('practice', 42, { ...pilot, mobile: 'Floe' })
+  m.wind = 0
+  m.arm('combo')
+  release(m, 146)
+  const v = m.volley!
+  const first = v.latest
+  for (let i = 0; i < HZ; i++) m.tick()
+  expect(v.latest.muzzle.y).toBeLessThan(first.muzzle.y)
+  resolve(m)
+  expect(v.blasts.map(b => b.effect)).toEqual(['frost', undefined])
+  expect(v.damage[1]).toBe(68)
+})
+
+it('trades HP or delay for extra damage and applies recovery only on release', () => {
+  const m = duel('blood', 'patch', 'repair')
+  m.arm('patch')
+  expect(m.item).toBeUndefined()
+  m.active.hp = 8
+  m.arm('blood')
+  expect(m.item).toBeUndefined()
+  for (const [id, expected] of [['blood', 72], ['power', 80], ['patch', 92], ['repair', 100]] as const) {
+    const g = duel(id)
+    g.active.hp = 80
+    g.arm(id)
+    expect(g.active.hp).toBe(80)
+    release(g)
+    expect(g.active.hp).toBe(expected)
+    resolve(g)
+    expect(g.damage[1]).toBe(id === 'power' || id === 'blood' ? 60 : 45)
+  }
+})
+
+it('caps repairs at the mobile’s HP limit without refilling a shield', () => {
+  for (const [mobile, max] of [['Rune', 85], ['Pip', 110]] as const) {
+    const m = new Match('local', 42, { ...pilot, mobile }, rival, [['repair'], []])
+    m.arm('repair')
+    expect(m.item).toBeUndefined()
+    m.active.hp = max - 7
+    m.active.shield = 0
+    m.arm('repair')
+    release(m)
+    expect([m.active.hp, m.itemHP, m.active.shield]).toEqual([max, 7, 0])
+  }
+})
+
+it('enlarges craters independently of damage and adds one delayed strike per volley', () => {
+  const run = (id?: Item) => {
+    const m = new Match('practice', 42)
+    if (id) m.arm(id)
+    release(m)
+    resolve(m)
+    return m
+  }
+  const plain = run(), dig = run('dig'), storm = run('spark')
+  expect(dig.damage).toEqual(plain.damage)
+  expect(dig.terrain.floor(dig.target.x)).toBeGreaterThan(plain.terrain.floor(plain.target.x))
+  const blasts = storm.volley!.blasts
+  expect(blasts.map(b => b.effect)).toEqual([undefined, undefined, 'lightning'])
+  expect(blasts[2].tick).toBeGreaterThan(blasts[1].tick)
+  expect(storm.damage[1]).toBe(plain.damage[1] + 16)
+  expect(storm.active.items.some(p => p.used)).toBe(false)
+})
+
+it('swaps riders, checks mines at their destinations and preserves a charged super', () => {
+  const m = duel('swap')
+  const first = m.active
+  first.energy = 2
+  m.select('super')
+  m.mines.push({ x: m.target.x, y: m.terrain.floor(m.target.x) - 12, owner: 1 })
+  m.arm('swap')
+  release(m)
+  expect(m.volley!.shots).toHaveLength(0)
+  resolve(m)
+  expect(m.units.map(u => [u.x, u.facing])).toEqual([[m.terrain.spawn[1], -1], [m.terrain.spawn[0], 1]])
+  expect([m.side, first.readyAt, first.energy, first.last]).toEqual([1, 150, 2, undefined])
+  expect(first.hp).toBeLessThan(100)
+  expect(m.mines).toHaveLength(0)
+
+  const thin = duel('swap')
+  const x = thin.target.x
+  for (let i = 0; i < 2; i++) thin.terrain.crater(x, thin.terrain.floor(x), 120)
+  expect(thin.terrain.hasGround(x)).toBe(true)
+  thin.mines.push({ x, y: thin.terrain.floor(x) - 12, owner: 1 })
+  thin.arm('swap')
+  release(thin)
+  resolve(thin)
+  expect(thin.phase).toBe('finished')
+  expect(thin.dropTime[0]).toBeGreaterThan(0)
+})

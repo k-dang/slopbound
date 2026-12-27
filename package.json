@@ -1,0 +1,28 @@
+{
+  "name": "slopbound",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run check && vite build && node scripts/standalone.mjs",
+    "test:browser": "npm run build && playwright test",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "6.0.0",
+    "@fontsource/lilita-one": "6.0.0",
+    "lucide": "1.96.0",
+    "pixi.js": "8.24.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2"
+  }
+}

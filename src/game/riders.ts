@@ -1,0 +1,148 @@
+// The order also determines the blocks of saved rider IDs and the atlas cells.
+export const mobiles = [
+  'Bastion', 'Tinker', 'Ruckus', 'Quarry', 'Beacon', 'Squall', 'Rune', 'Flux',
+  'Helio', 'Sirocco', 'Pip', 'Rill', 'Tumbler', 'Floe', 'Flare', 'Sabre',
+] as const
+export type Mobile = typeof mobiles[number]
+
+export type Outfit = { mobile: Mobile; hat: number; coat: number; eyes: number; wings: number }
+export type Weapon = 'bolt' | 'signature' | 'super'
+export const gear = {
+  hat: ['Pilot cap', 'Star hat', 'Frog hood'],
+  coat: ['Flight jacket', 'Star cape', 'Raincoat'],
+  eyes: ['No glasses', 'Round specs', 'Shades'],
+  wings: ['No wings', 'Celestial', 'Nightwing', 'Monarch'],
+}
+
+type Attack = { name: string; tip: string; delay: number }
+type Kit = Record<Weapon, Attack> & {
+  maxHp: number
+  maxFuel: number
+  shield?: number
+  difficulty: number
+  armor: number
+  speed: number
+}
+export const kits: Record<Mobile, Kit> = {
+  Bastion: {
+    maxHp: 100, maxFuel: 160, difficulty: 2, armor: 5, speed: 1,
+    bolt: { name: 'Broadside', delay: 92, tip: 'A wide shell cuts the ledge out from under a rider.' },
+    signature: { name: 'One-two', delay: 111, tip: 'The nose bursts first. Drive the rear charge through the opening for a second hit.' },
+    super: { name: 'Overdrive', delay: 143, tip: 'Stay airborne for 2 seconds to open the fins and arm the warhead.' },
+  },
+  Tinker: {
+    maxHp: 100, maxFuel: 200, difficulty: 4, armor: 4, speed: 3,
+    bolt: { name: 'Saw trio', delay: 87, tip: 'Three spinning cutters carve a wide landing pit for your mines.' },
+    signature: { name: 'Tag team', delay: 104, tip: 'Plant two walkers. They chase nearby enemies when a shot is fired. Mine lights show who planted them.' },
+    super: { name: 'Stampede', delay: 137, tip: 'Land short. A heavy walker runs forward, reverses at walls and blows on contact or timeout.' },
+  },
+  Ruckus: {
+    maxHp: 100, maxFuel: 200, difficulty: 2, armor: 3, speed: 4,
+    bolt: { name: 'Four pack', delay: 91, tip: 'Four rockets open into a fan. Close the gap to land them together.' },
+    signature: { name: 'Buckshot', delay: 108, tip: 'Six grenades rake a hillside. Aim low to keep the volley tight.' },
+    super: { name: 'Redline', delay: 142, tip: 'Nine rockets saturate a wide patch. Fire from close range for maximum damage.' },
+  },
+  Quarry: {
+    maxHp: 100, maxFuel: 200, difficulty: 5, armor: 5, speed: 2,
+    bolt: { name: 'Iron shot', delay: 90, tip: 'A heavy ball stops on contact. Use it to find your entry point.' },
+    signature: { name: 'Undercut', delay: 106, tip: 'Pass through riders. Aim short so the shot explodes as it exits beneath them.' },
+    super: { name: 'Phase bug', delay: 139, tip: 'Pass through solid rock. Only a direct hit on a rider triggers the blast.' },
+  },
+  Beacon: {
+    maxHp: 100, maxFuel: 200, difficulty: 4, armor: 3, speed: 3,
+    bolt: { name: 'Echo', delay: 86, tip: 'An orb bursts on contact, followed by a second electric pulse.' },
+    signature: { name: 'Relay', delay: 106, tip: 'Three markers call beams from the central sky lantern. A ridge can intercept them.' },
+    super: { name: 'Overpass', delay: 140, tip: 'Send a signal through rock and riders. Each crossing calls a fresh beam from the lantern.' },
+  },
+  Squall: {
+    maxHp: 85, maxFuel: 160, difficulty: 3, armor: 2, speed: 3, shield: 16,
+    bolt: { name: 'Sky spark', delay: 85, tip: 'A spark marks the point for a straight lightning strike from above.' },
+    signature: { name: 'Fork bolt', delay: 96, tip: 'Two bolts approach the mark diagonally. Check for cover on both sides.' },
+    super: { name: 'Cloudburst', delay: 138, tip: 'Every rider inside the storm draws a separate bolt. Stay clear of the field.' },
+  },
+  Rune: {
+    maxHp: 85, maxFuel: 240, difficulty: 3, armor: 1, speed: 4, shield: 20,
+    bolt: { name: 'Wisp', delay: 86, tip: 'A compact magic orb punches a clean crater on contact.' },
+    signature: { name: 'Braid', delay: 103, tip: 'Two streaks weave along the arc and hit separately. Time a crossing over the target.' },
+    super: { name: 'Null ring', delay: 136, tip: 'Strip every shield in a wide ring. Hit close to deal health damage as well.' },
+  },
+  Flux: {
+    maxHp: 85, maxFuel: 240, difficulty: 4, armor: 2, speed: 4, shield: 16,
+    bolt: { name: 'Arc flash', delay: 83, tip: 'An electric orb strikes twice without shifting the rider.' },
+    signature: { name: 'Undertow', delay: 98, tip: 'Land just beyond a rider to pull them toward the mark. Drag them across a hole for a knockout.' },
+    super: { name: 'Polarity', delay: 135, tip: 'Push riders away from the blast. A closer impact sends them farther.' },
+  },
+  Helio: {
+    maxHp: 85, maxFuel: 240, difficulty: 4, armor: 2, speed: 2, shield: 18,
+    bolt: { name: 'Sunbeam', delay: 82, tip: 'A low lens over your mobile fires at the marker. A ridge can catch the beam.' },
+    signature: { name: 'Triple sun', delay: 101, tip: 'Raise the lens and fire three steep beams in sequence.' },
+    super: { name: 'Daybreak', delay: 134, tip: 'A moving lens sweeps across the mark and strikes from five angles.' },
+  },
+  Sirocco: {
+    maxHp: 110, maxFuel: 200, difficulty: 5, armor: 2, speed: 5,
+    bolt: { name: 'Wind knife', delay: 81, tip: 'A light blade rides the wind. A high shot into a strong headwind can turn back.' },
+    signature: { name: 'Razor flock', delay: 100, tip: 'Four close blades ride the same wind. Aim through a clear gap to keep all four.' },
+    super: { name: 'Gilt edge', delay: 133, tip: 'Stay in the wind for 2.2 seconds to turn the blade gold for a stronger impact.' },
+  },
+  Pip: {
+    maxHp: 110, maxFuel: 200, difficulty: 4, armor: 3, speed: 4,
+    bolt: { name: 'Kernel', delay: 84, tip: 'A heavy seed follows the center path of your signature shot.' },
+    signature: { name: 'Nutcracker', delay: 102, tip: 'Two acorns orbit a third. Change airtime to stack the trio over the target.' },
+    super: { name: 'Fire bloom', delay: 135, tip: 'A rapid chain of four bursts drills into the ground beneath the mark.' },
+  },
+  Rill: {
+    maxHp: 110, maxFuel: 200, difficulty: 4, armor: 3, speed: 4,
+    bolt: { name: 'Spout', delay: 84, tip: 'A narrow jet of water hits the first obstacle.' },
+    signature: { name: 'Twin tide', delay: 102, tip: 'Two streams twist, then close together after 2.4 seconds. Aim high to merge them.' },
+    super: { name: 'Rain bomb', delay: 136, tip: 'A water bomb splits into six drops after 1.8 seconds. Split just above the rider.' },
+  },
+  Tumbler: {
+    maxHp: 110, maxFuel: 120, difficulty: 4, armor: 3, speed: 4,
+    bolt: { name: 'Static', delay: 84, tip: 'A light electric hit that stops on contact, even on a slope.' },
+    signature: { name: 'Ricochet', delay: 101, tip: 'Four bouncing balls roll downhill and pop on contact or when their fuses run out.' },
+    super: { name: 'Gnaw', delay: 136, tip: 'A rolling orb bites repeatedly as it passes through riders. Trap it in a pit for extra hits.' },
+  },
+  Floe: {
+    maxHp: 110, maxFuel: 200, difficulty: 3, armor: 4, speed: 2,
+    bolt: { name: 'Ice lance', delay: 85, tip: 'Fire a physical lance from high on the horns to clear a lip or exploit frost.' },
+    signature: { name: 'Cold snap', delay: 102, tip: 'A low snowball adds one frost stack. Each stack increases physical damage by 12%, up to three.' },
+    super: { name: 'Deep freeze', delay: 137, tip: 'The spinning crystal adds two frost stacks. Follow with an ice lance.' },
+  },
+  Flare: {
+    maxHp: 110, maxFuel: 240, difficulty: 3, armor: 2, speed: 4,
+    bolt: { name: 'Fireball', delay: 94, tip: 'A light, hard-hitting fireball drifts with the wind.' },
+    signature: { name: 'Fire fan', delay: 111, tip: 'Four flaming feathers spread in flight. Try a short, low arc.' },
+    super: { name: 'Sun dive', delay: 144, tip: 'A rose flare summons four diving fireballs. A steep rim can block the outer pair.' },
+  },
+  Sabre: {
+    maxHp: 100, maxFuel: 200, difficulty: 4, armor: 3, speed: 3,
+    bolt: { name: 'Riposte', delay: 94, tip: 'A red flare calls a low volley of blades from above you. Keep the line clear.' },
+    signature: { name: 'High guard', delay: 110, tip: 'A higher sword rack sends a concentrated burst along a steeper line.' },
+    super: { name: 'Blade rain', delay: 143, tip: 'Mark the far side of a crest. Seven blades fall vertically across the mark.' },
+  },
+}
+
+export function mobileStats(name: Mobile) {
+  const { maxHp, shield, maxFuel } = kits[name]
+  return maxHp + ' HP · ' + (shield ? shield + ' shield · ' : '') + maxFuel + ' fuel'
+}
+
+export const pilot: Outfit = { mobile: 'Bastion', hat: 0, coat: 0, eyes: 0, wings: 1 }
+export const rival: Outfit = { mobile: 'Pip', hat: 1, coat: 1, eyes: 0, wings: 0 }
+
+// Saved mobile blocks start at 1296. Keep these IDs stable when the roster changes.
+const firstId = 1296
+const outfits = gear.hat.length * gear.coat.length * gear.eyes.length * gear.wings.length
+
+export function riderId({ mobile, hat, coat, eyes, wings }: Outfit) {
+  const look = hat + 3 * (coat + 3 * (eyes + 3 * wings))
+  return firstId + mobiles.indexOf(mobile) * outfits + look
+}
+
+export function decodeRider(id: number, fallback = pilot): Outfit {
+  if (!Number.isInteger(id) || id < 0 || id >= firstId + mobiles.length * outfits) return { ...fallback }
+  // Keep the clothes when a saved mobile is unavailable. The first 324 IDs interleave three riders per look.
+  const mobile = id < firstId ? fallback.mobile : mobiles[Math.floor((id - firstId) / outfits)]
+  const look = id < 3 * outfits ? Math.floor(id / 3) : id % outfits
+  return { mobile, hat: look % 3, coat: Math.floor(look / 3) % 3, eyes: Math.floor(look / 9) % 3, wings: Math.floor(look / 27) }
+}

@@ -1,0 +1,147 @@
+.item-icon { pointer-events: none; filter: drop-shadow(0 .1em .06em #15092966) }
+.home-menu { top: 48.5% }
+.mode-list .home-items {
+  font-size: max(14px, 25 * var(--u)); min-height: 2.55em; gap: .34em; padding: .18em .55em;
+}
+.home-items .lucide { color: var(--gold) }
+.home-items kbd { font-size: .64em }
+#packed { display: flex; align-items: center; justify-content: space-evenly; margin-left: auto;
+  background: #0527318c; padding: .06em .3em; border-radius: .38em; width: 58%; color: #b2ece6 }
+#packed .item-icon { width: 16%; height: 1.62em }
+@media (max-height: 535px) and (orientation: landscape) {
+  .mode-list { gap: 1.85dvh }
+  .mode-list .home-items { min-height: 2.26em; padding-block: .05em }
+  .home-items kbd { display: none }
+}
+@media (orientation: portrait), (max-aspect-ratio: 11/10) {
+  .mode-list { bottom: 2.5%; gap: 1dvh }
+  .mode-list .button { min-height: 5.8dvh }
+  .mode-list .play { min-height: 6.7dvh }
+  .mode-list .home-items { min-height: 5.35dvh; font-size: clamp(13px,2.1dvh,23px) }
+  #showcase { top: 40% }
+}
+
+/* Two-slot items stay one button wide enough to cover both hotkeys. */
+.belt { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: minmax(0,1fr); gap: .2em; height: 100% }
+.item-cell, .empty-cell {
+  position: relative; border-radius: .38em; min-width: 0; min-height: 0;
+  background: linear-gradient(#fffbd8,#ffdd92 68%,#e49a52);
+  box-shadow: inset 0 .095em #fff, inset 0 -.18em #78310055, 0 0 0 .09em #160a13;
+}
+.empty-cell { display: grid; place-content: center; color: #84adae; box-shadow: inset 0 .16em .24em #02090da6; background: #042630 }
+.item-cell small {
+  position: absolute; left: .14em; bottom: .07em; border-radius: .3em;
+  padding: .035em .23em; background: #2a1b1ce8; color: #fff9db; font: .83em/1.14 var(--display);
+}
+.item-cell .item-icon { width: 85%; height: 85%; max-width: 3.4em; align-self: center }
+.item-cell[aria-pressed=true] {
+  background: radial-gradient(ellipse,#fffdeb,#ffe54b 57%,#ff990f);
+  outline: .16em solid #fff884; z-index: 1; box-shadow: 0 0 .6em .13em #ffae00, inset 0 0 0 .12em #e57b12;
+}
+.item-cell[aria-pressed=true]::after {
+  content: ''; position: absolute; top: -.7em; left: 50%; translate: -50%;
+  border-inline: .42em solid transparent; border-top: .62em solid #fff766; filter: drop-shadow(0 .1em #673300);
+}
+.item-cell.blocked { filter: grayscale(.62) brightness(.82) }
+.item-cell.spent { filter: grayscale(.75) brightness(.66) }
+.item-cell.spent .item-icon { opacity: .3 }
+.item-cell.spent::after {
+  content: ''; height: .2em; width: 88%; background: #220e21; position: absolute; rotate: -30deg;
+}
+/* Item picker */
+dialog.item-menu {
+  --unit: min(1.47vw,2.16dvh,20px);
+  width: 64em; padding: 1.15em 1.4em 1.45em; text-align: left;
+  background: radial-gradient(ellipse at 50% 0%,#13828a,#074857 54%,#062d36) padding-box,var(--metal) border-box;
+}
+dialog.item-menu[open] { display: flex; flex-direction: column }
+.item-menu > :not(.item-grid) { flex-shrink: 0 }
+.item-menu header, .pack-line, .item-menu footer, .pack-tabs { display: flex; align-items: center }
+.item-menu header { gap: 1.3em; margin-bottom: .94em }
+.item-menu h2 { font-size: 2.29em; text-transform: uppercase }
+.item-menu header > b { color: #fff1aa }
+.item-menu .close { top: .99em; right: 1.3em }
+.pack-tabs { background: #043541; border-radius: .75em; padding: .21em; gap: .2em }
+.pack-tabs button { padding: .48em .88em; border-radius: .56em; color: #c8fff9; font: 1.08em/1 var(--display) }
+.pack-tabs [aria-pressed=true] { background: linear-gradient(#fff79a,#ffb72a); color: #47220a }
+.pack-line { padding: .59em; gap: .9em; color: #fff1a8; background: #032733; box-shadow: inset 0 .14em .15em #021c27,0 .09em #77cfc97a; border-radius: .9em }
+#pack { flex: 1; height: 4.3em; gap: .42em }
+#pack .empty-cell { border: .12em dashed #518382; color: #6ca69e; font-size: 1.2em }
+#pack .item-cell small { top: .14em; bottom: auto; left: auto; right: .16em; font-size: 1.08em }
+#pack .item-cell .item-icon { max-width: 4.2em }
+.pack-line > div:last-child { display: grid; gap: .37em; width: 8.5em; text-align: center; white-space: nowrap }
+#capacity { font: 1.26em/1.12 var(--display) }
+#clear-pack { border: .09em solid #6eaeb0; border-radius: .52em; background: #0d525d; color: #fff; padding: .2em }
+#clear-pack:disabled { opacity: .5 }
+#pack-tip { margin: .55em .15em .69em; line-height: 1.25; color: #c5f9ea; text-align: center }
+.item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .46em .6em; padding: .2em; margin: -.2em; overflow: auto; scrollbar-width: thin; scrollbar-color: #ffcf55 #053e4b }
+.item-card {
+  display: grid; grid-template-columns: 3.8em 1fr; gap: .63em; padding: .38em .62em .45em .44em;
+  background: linear-gradient(104deg,#ffefb4,#fff6d6 68%,#ffefbb);
+  box-shadow: inset 0 .14em #fff9e4, inset 0 -.2em #bb743640,0 .13em #231214;
+  color: #412318; border-radius: .72em; text-align: left; min-height: 4.55em;
+}
+.item-art {
+  display: grid; place-content: center; border-radius: .6em; aspect-ratio: 1;
+  background: radial-gradient(#fff6ad,#ffbb4e); box-shadow: inset 0 -.18em #b861233d;
+}
+.item-card:nth-child(n+7) .item-art { background: radial-gradient(#f5ffbd,#7be2b3) }
+.item-card:nth-child(n+9) .item-art { background: radial-gradient(#e5fbff,#80cfff) }
+.item-art .item-icon { width: 3.35em; height: 3.35em }
+.item-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; row-gap: .15em }
+.item-info strong { font: 1.24em/1.07 var(--display) }
+.item-info small { color: #085361; font: 900 .87em/1.1 Nunito,sans-serif }
+.item-info > span { width: 100%; font-size: .91em; line-height: 1.19 }
+.item-info b { color: #a72716 }
+.item-card:disabled { filter: saturate(.42); opacity: .74 }
+.item-card[aria-pressed=true] { background: #ffd860; box-shadow: inset 0 0 0 .2em #ff9219,0 0 0 .12em #fff799 }
+.item-menu footer { justify-content: space-between; margin-top: .83em }
+.item-menu footer .button { width: auto; min-width: 7em; min-height: 2.09em; font-size: 1.2em }
+.item-menu footer .gold { min-width: 11em }
+@media (max-aspect-ratio: 11/10) {
+  dialog.item-menu { --unit: min(2.95vw,1.62dvh,19px); width: 36em; padding: .72em .85em .95em }
+  .item-menu header { gap: .75em }
+  .item-menu header > b { font-size: .95em }
+  .item-menu h2 { font-size: 1.68em }
+  .item-menu .close { top: .75em; right: .72em; width: 2em; height: 2em }
+  .pack-tabs button { font-size: .96em; padding-inline: .56em }
+  .pack-line { gap: .6em; padding: .45em }
+  .pack-line > div:last-child { width: 6.08em }
+  #capacity { font-size: 1em }
+  #pack { gap: .22em; height: 3.65em }
+  #pack .item-cell small { font-size: .92em; top: -.15em; right: -.1em; padding-inline: .18em }
+  #pack .item-icon { width: 82%; translate: -.14em .17em }
+  .item-grid { grid-template-columns: 1fr; gap: .4em }
+  .item-card { min-height: 4.1em; padding-block: .25em .3em }
+  .item-info > span { font-size: .96em }
+  #pack-tip { min-height: 2.5em; margin-block: .37em }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 535px) {
+  dialog.item-menu { --unit: min(1.6vw,2.8dvh); width: 68em; padding: .57em .87em .8em }
+  .item-menu h2 { font-size: 1.84em }
+  .item-menu header { margin-bottom: .4em }
+  .item-menu .close { top: .53em; right: .83em }
+  .pack-tabs button { padding-block: .36em }
+  #pack { height: 3.25em }
+  .pack-line { padding: .32em .48em }
+  #capacity { font-size: 1.04em }
+  #clear-pack { padding: .08em }
+  #pack-tip { margin-block: .32em }
+  .item-grid { gap: .33em .52em }
+  .item-card { padding: .22em .44em; min-height: 3.72em; grid-template-columns: 3.12em 1fr; column-gap: .44em }
+  .item-art .item-icon { width: 2.8em; height: 2.8em }
+  .item-info { row-gap: .05em }
+  .item-info strong { font-size: 1.1em }
+  .item-info > span { line-height: 1.13 }
+  .item-menu footer { margin-top: .45em }
+  .item-menu footer .button { font-size: 1.1em }
+}
+
+@media (orientation: portrait) and (max-height: 640px) {
+  .item-menu header { margin-bottom: .5em }
+  .item-grid { row-gap: .31em }
+  .item-card { min-height: 3.86em; padding-block: .2em; grid-template-columns: 3.3em 1fr }
+  .item-art .item-icon { width: 2.85em; height: 2.85em }
+  .item-info > span { font-size: .94em; line-height: 1.1 }
+  .item-menu footer { margin-top: .5em }
+}

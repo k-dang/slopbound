@@ -1,0 +1,23 @@
+# Development
+
+Use Node.js 24 and npm. From the project root, run `npm ci` once, then `npm run dev` and open the local URL Vite prints. Edit the source files below. The generated HTML files are overwritten on each build.
+
+| Command | Result |
+| --- | --- |
+| `npm run check` | Check game, test and tool configuration types. |
+| `npm test` | Run the simulation tests without a browser. |
+| `npm run build` | Type check, build the game in `dist/index.html` and `Slopbound.html`, then regenerate `art/MobileGuide.html` from `art/guide.html.in` and the current kits. |
+| `npm run test:browser` | Rebuild and play the actual offline file with Chromium. Run `npx playwright install chromium` once if needed. |
+
+## Where to change things
+
+- `src/game/match.ts` handles the 120 Hz simulation, turn order and CPU aim. `src/game/flight.ts` resolves volleys, delayed blasts, damage and terrain changes. The CPU runs the same volleys with its own terrain, positions, statuses and mines. `projectile.ts` contains shared projectile motion. `payloads.ts` defines formations and impact rules, `ground.ts` handles ground movement and `support.ts` handles secondary attacks from above. `terrain.ts` owns the ground height samples. `src/game/weather.ts` handles forecasts and projectile crossings. `src/view/weather.ts` draws the sky effects and `src/ui/weather.ts` renders the forecast and Practice picker. `riders.ts` defines the mobiles, gear and saved looks. `items.ts` defines the battle items, costs and six-slot packs.
+- `src/view/` renders the island, layered riders, aim dial and effects with PixiJS. The island redraws its surface after a crater or map change. The Canvas fallback uses the same ground samples.
+- `index.html` and `src/ui/` hold the menus and battle controls. `src/main.ts` runs the fixed-step loop, screen changes and settings. `src/input.ts` handles held keys and pointers. `src/sound.ts` synthesizes the audio cues.
+- `src/guide.ts` provides the example shots and renders the simulation for the offline encyclopedia. `src/game/*.test.ts` covers saved riders, shot outcomes and match rules. `e2e/game.spec.ts` exercises browser input, the Avatar Shop, the guide, a full solo match and a rematch.
+
+## Art
+
+The mobile lineup lives in `src/assets/Vanguard.png`. The projectile sprites occupy three cells per mobile in `Ordnance.png` and `Arcana.png`, following the order in `riders.ts`. Edit the frame bounds, ground pivots and saddle positions in `src/view/fleet.ts`. The guide reads these same frames during the build. The modular heads, outfits and wings in `src/assets/Riders.png` are layered in `src/view/atlas.ts`. The shop, results and battlefield share these placements. `src/view/mount.ts` defines the hinged parts and tread motion. `src/view/rider.ts` handles terrain tilt, pilot balance, wakes, recoil and hit reactions. These animations follow match movement without changing the simulation.
+
+`Bay.png`, `BayPlants.png` and `BayCliff.png` form Windmill Bay. If its cliff silhouette changes, update the underside samples in `src/game/terrain.ts` to match the new lower edge. The same file defines the spawn points, surface and underside of Sunspire Works and Shell Shoals. Their backgrounds are `Sunspire.webp` and `Shoals.webp`. The terrain layers and props use `Strata.webp` and `Landmarks.webp`. Ember Roost uses `Roost.webp` and `Wings.webp`. Moonwake uses `Moonwake.webp` and `Ferry.webp`. `terrain.ts` converts the 1,600 × 900 artwork contours into world coordinates with `MAP_SCALE`. Terrain samples are two world units apart. Spawn points use world coordinates. The wing, arch and hull outlines match the placement of the paintings in `src/view/atlas.ts`. The map previews and battle renderer share the art and terrain data. The battle console uses CSS and inline SVG in `src/ui/battle.css` and `index.html`. The home screen, item picker, tray and battle messages share `src/assets/Items.png`. Its sprite frames are in `src/ui/itemIcons.ts`. `Fragments.png` supplies the impact debris. Sunspire Works uses an iron nut from `Landmarks.webp`. Ember Roost and Moonwake use chips cut from their foreground paintings. `src/view/shots.ts` animates charge, launch, flight and impact from the simulation clock. The Blender atlas `Cast.png` supplies the two eyewear options. To regenerate that atlas and its model scene, run `blender --background --factory-startup --python art/cast.py` from the project root. **This replaces both `art/Cast.blend` and `src/assets/Cast.png`.** Save any hand edits separately first. The illustrated rider and mobile sheets are independent of this script.
