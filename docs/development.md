@@ -54,3 +54,4 @@ Moon’s browser replays the accepted shot. Both browsers then apply the board s
 - **Maps** — Align the terrain with the 1,600 × 900 artwork. Use world coordinates for spawn points.
 - **Mobiles** — The game and guide share sprite frames and pivots. Keep projectile sprites in roster order.
 - **Riders** — Each hat includes the rider’s face. Keep both models in the same hat order and align their eyes with the shared glasses.
+- **Avatar effects** — Keep effect slots, widths and choice order stable in `src/game/riders.ts`. Saved looks and online rooms share the same numeric IDs. `Backdrops.webp` has six scenes in a three-column grid. `Companions.webp` holds the three companions and Teleport icon.

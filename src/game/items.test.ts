@@ -201,6 +201,66 @@ it('enlarges craters independently of damage and adds one delayed strike per vol
   expect(storm.active.items.some(p => p.used)).toBe(false)
 })
 
+it('teleports to the same open ground with any weapon, keeping the selected super and checking arrival mines', () => {
+  const m = duel('teleport')
+  const unit = m.active
+  unit.energy = 2
+  m.select('super')
+  m.arm('teleport')
+  const before = m.checkpoint()
+  release(m, 65)
+  expect(m.volley!.shots).toHaveLength(1)
+  resolve(m)
+  expect(unit.x).toBeGreaterThan(m.terrain.spawn[0] + 200)
+  expect(m.volley!.landing).toEqual({ x: unit.x, y: m.feet(0) })
+  expect(m.damage).toEqual([0, 0])
+  expect(m.terrain.revision).toBe(0)
+  expect([unit.weapon, unit.energy, unit.readyAt, unit.items[0].used]).toEqual(['super', 2, 100, true])
+
+  const replay = Match.restore(before)
+  replay.active.loadout.mobile = 'Floe'
+  replay.select('signature')
+  replay.mines.push({ x: unit.x, y: m.feet(0) - 12, owner: 1 })
+  replay.arm('teleport')
+  release(replay, 65)
+  replay.resolveAction()
+  expect(replay.units[0].x).toBe(unit.x)
+  expect(replay.damage[0]).toBeGreaterThan(0)
+  expect(replay.mines).toHaveLength(0)
+})
+
+it('spends Teleport on a blocked or out-of-bounds landing without moving either rider', () => {
+  for (const backwards of [false, true]) {
+    const m = duel('teleport')
+    if (backwards) m.turnAround()
+    m.arm('teleport')
+    release(m)
+    resolve(m)
+    expect(m.missed).toBe(true)
+    expect(m.units.map(u => u.x)).toEqual(m.terrain.spawn)
+    expect(m.units[0].items[0].used).toBe(true)
+    expect(m.units[0].energy).toBe(0)
+  }
+})
+
+it('lands on Moonwake’s arch or the deck beneath a hole without firing a weather beam', () => {
+  const m = new Match('practice', 42, pilot, rival, [[], []], 'moonwake')
+  m.setWeather('orbit')
+  m.arm('teleport')
+  release(m, 65)
+  resolve(m)
+  const landing = m.volley!.landing!
+  expect(m.active.onArch).toBe(true)
+  expect(m.volley!.blasts).toHaveLength(0)
+  m.terrain.arch!.cut(landing.x, landing.y, 160)
+  m.active.x = m.terrain.spawn[0]
+  m.arm('teleport')
+  release(m, 65)
+  resolve(m)
+  expect(m.active.onArch).toBe(false)
+  expect(m.volley!.landing?.y).toBe(m.terrain.floor(m.active.x))
+})
+
 it('swaps riders, checks mines at their destinations and preserves a charged super', () => {
   const m = duel('swap')
   const first = m.active

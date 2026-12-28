@@ -1,6 +1,6 @@
 import type { Item } from '../game/items'
 
-// Square frames in Items.png. Center each cutout independently of its slot width.
+// Teleport shares the companion sheet. All other frames are in Items.png.
 const frames: Record<Item, [centerX: number, centerY: number, size: number]> = {
   double: [200, 210, 220],
   combo: [600, 209, 216],
@@ -12,9 +12,11 @@ const frames: Record<Item, [centerX: number, centerY: number, size: number]> = {
   repair: [991, 582, 232],
   wind: [1378, 589, 236],
   swap: [1777, 584, 250],
+  teleport: [930, 946, 598],
 }
 
 export function itemIcon(id: Item) {
   const [x, y, size] = frames[id]
-  return `<svg class="item-icon" viewBox="${x - size / 2} ${y - size / 2} ${size} ${size}" aria-hidden="true"><use href="#item-atlas"/></svg>`
+  const atlas = id === 'teleport' ? 'companion-atlas' : 'item-atlas'
+  return `<svg class="item-icon" viewBox="${x - size / 2} ${y - size / 2} ${size} ${size}" aria-hidden="true"><use href="#${atlas}"/></svg>`
 }

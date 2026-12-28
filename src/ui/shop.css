@@ -123,26 +123,11 @@ dialog.shop {
 .stage .shop-sky {
   object-position: 30% center;
 }
-.stage::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  translate: -50%;
-  width: min(84cqw, 99cqh);
-  bottom: 4%;
-  height: 14%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #cfedff 60%, #54c6ff 61% 66%, #f0fcff 67% 68%, var(--ink) 69% 70%);
-  box-shadow:
-    0 0.26em #164bb3,
-    0 0.46em var(--ink);
-}
 .stage .portrait {
   position: absolute;
-  inset: -1% 0 auto;
+  inset: 0;
   width: 100%;
-  height: 98%;
-  object-fit: contain;
+  height: 100%;
 }
 .stage .pill {
   position: absolute;
@@ -151,6 +136,41 @@ dialog.shop {
   height: 2em;
   font-size: 1.12em;
   padding: 0 0.7em;
+}
+#layers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.34em;
+}
+#layers button {
+  background: var(--deep);
+  box-shadow: var(--inset);
+  border-radius: 0.58em;
+  justify-content: space-between;
+  padding: 0.2em 0.55em;
+  gap: 0.27em;
+}
+#layers strong {
+  font: 1.04em/1 var(--display);
+}
+#layers small {
+  color: var(--sky);
+  font-weight: 900;
+  line-height: 1.03;
+  text-align: right;
+}
+#layers [aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--active-ink);
+  box-shadow: var(--gel);
+}
+#layers [aria-pressed='true'] small {
+  color: inherit;
+}
+#layers #clear-effects {
+  justify-content: center;
+  color: var(--pale);
+  background: var(--enamel);
 }
 #gear-list {
   display: grid;
@@ -204,7 +224,7 @@ dialog.shop {
 .catalog .button {
   flex: auto;
   min-width: 0;
-  font-size: 1.08em;
+  font-size: 1.02em;
   padding: 0.35em 0.24em;
 }
 #shelf {
@@ -255,8 +275,64 @@ dialog.shop {
   line-height: 1.12;
   padding: 0.35em 0.08em;
 }
-.collections .pick[aria-pressed='false'] {
-  background: radial-gradient(circle at 47% 45%, white, var(--tint));
+.pick.luminous,
+#shelf.effects .pick {
+  color: white;
+  text-shadow: 0 0.1em 0.13em var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tint, #3c98ff) 54%, #0a1750), transparent 72%),
+    linear-gradient(#081343, #173577);
+  box-shadow:
+    inset 0 0 0 0.09em #9edfff66,
+    inset 0 0.12em 0.2em #d5faff44,
+    0 0.15em var(--ink);
+}
+.pick.luminous > canvas {
+  filter: drop-shadow(0 0 0.11em white) drop-shadow(0 0 0.37em var(--tint));
+}
+.pick.luminous > span,
+#shelf.effects .pick > span {
+  background: #041543aa;
+  align-content: center;
+}
+#shelf .pick[aria-pressed='true'] > span {
+  background: var(--lime);
+  color: var(--active-ink);
+  text-shadow: none;
+}
+#shelf.effects .pick[aria-pressed='true'],
+.pick.luminous[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 0.14em var(--accent),
+    0 0 0.55em #d8fa3966;
+}
+#shelf.effects {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#shelf.effects.layer-atmosphere {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#shelf.effects:is(.layer-ground, .layer-companion, .layer-frame, .layer-nameplate) {
+  grid-template-columns: 1fr 1fr;
+}
+#shelf.effects .remove-gear {
+  color: var(--sky);
+}
+#shelf.effects canvas {
+  padding: 0.21em;
+}
+#shelf.effects .pick > span {
+  font-size: 1.05em;
+  line-height: 1.14;
+  padding: 0.33em 0.18em;
+}
+#shelf.layer-nameplate strong {
+  place-self: center;
+  font: 2.32em/1 var(--display);
+}
+#shelf.effects .pick:focus-visible,
+.pick.luminous:focus-visible {
+  outline: 0.18em solid white;
 }
 .collections .pick > canvas {
   padding: 0.1em;
@@ -266,8 +342,8 @@ dialog.shop {
   justify-content: center;
   align-items: center;
   gap: 0.2em;
-  background: #20455f26;
-  border-top: 0.12em solid #22475b44;
+  background: #07153e5c;
+  border-top: 0.12em solid #a1e2ff38;
 }
 .pick .set-pieces canvas {
   width: 2.18em;
@@ -404,20 +480,35 @@ dialog.shop {
     font-size: 0.91em;
   }
   .stage .pill {
-    top: auto;
-    bottom: 0.35em;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .stage .portrait {
-    height: 88%;
-  }
-  .stage::before {
-    bottom: 8%;
+    top: 0.35em;
+    left: 0.35em;
+    min-height: 2.35em;
+    padding-inline: 0.5em;
+    gap: 0.22em;
   }
   .catalog nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .catalog nav .button {
+    grid-column: span 4;
+  }
+  .catalog nav .button:nth-child(-n + 4) {
+    grid-column: span 3;
+  }
+  #layers {
+    grid-template-columns: 1fr;
+    font-size: 1.07em;
+  }
+  #layers small {
+    font-size: 0.95em;
+  }
+  #shelf.effects.layer-atmosphere {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #shelf.effects .pick > span {
+    font-size: 1.13em;
+    min-height: 2.95em;
   }
   .catalog .button {
     font-size: 1.26em;
@@ -469,12 +560,6 @@ dialog.shop {
   .catalog .button {
     font-size: 1.28em;
     min-height: 2.55em;
-  }
-  .stage .pill {
-    font-size: 1.4em;
-  }
-  .stage .portrait {
-    height: 87%;
   }
   #gear-list small {
     font-size: 1.2em;
@@ -531,6 +616,18 @@ dialog.shop {
   }
   #gear-list span {
     font-size: 1.34em;
+  }
+  .fitting:has(#layers:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr) 11em;
+  }
+  #layers {
+    font-size: 1.18em;
+  }
+  #layers small {
+    font-size: 0.97em;
+  }
+  #shelf.effects .pick > span {
+    font-size: 1.16em;
   }
   .fitting:has(#ability:not([hidden])) {
     grid-template-rows: minmax(0, 1fr) clamp(12.3em, 116px, 16.6em);

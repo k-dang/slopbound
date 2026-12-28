@@ -1,5 +1,5 @@
 import { clamp, Terrain, WIDTH, type ArenaId } from './terrain'
-import { cpuPack, items, packItems, starter, type Item, type PackedItem } from './items'
+import { cpuPack, items, packItems, replacesShot, starter, type Item, type PackedItem } from './items'
 import { kits, locomotion, mobiles, pilot, rival, type Outfit, type Weapon } from './riders'
 import { HZ, RAD, STEP, Volley, muzzleFor } from './flight'
 import type { Mine } from './projectile'
@@ -199,7 +199,7 @@ export class Match {
     this.baseWind = value
   }
   get delay() {
-    if (this.item === 'swap') return items.swap.delay
+    if (replacesShot(this.item)) return items[this.item].delay
     return kits[this.active.loadout.mobile][this.active.weapon].delay + (this.item ? items[this.item].delay : 0)
   }
   get secondShot() {
@@ -357,8 +357,7 @@ export class Match {
   positionTarget(x: number, onArch = !!this.terrain.arch?.hasGround(x)) {
     if (this.mode !== 'practice' || !this.ready) return
     const dest = clamp(x, 60, WIDTH - 60)
-    if (Math.abs(dest - this.active.x) < 150 || !this.terrain.layer(onArch).hasGround(dest)) return
-    if (!onArch && !this.terrain.headroom(dest)) return
+    if (!this.terrain.canPlace(dest, onArch, this.active.x)) return
     this.target.onArch = onArch && !!this.terrain.arch
     this.target.x = dest
     this.target.facing = dest < this.active.x ? 1 : -1
@@ -414,7 +413,7 @@ export class Match {
 
   get muzzle() {
     if (this.phase === 'flight' && this.volley) return this.volley.latest.muzzle
-    return muzzleFor(this.active, this.terrain, this.weapon)
+    return muzzleFor(this.active, this.terrain, this.item === 'teleport' ? 'teleport' : this.weapon)
   }
 
   private fly(): Cue | undefined {
@@ -426,7 +425,8 @@ export class Match {
     this.mines = v.mines
     for (let i = 0; i < 2; i++) {
       const unit = this.units[i]
-      if (this.dropTime[i] || (v.blasts.length === before && unit.x === v.positions[i])) continue
+      if (this.dropTime[i] || (v.blasts.length === before && unit.x === v.positions[i] && unit.onArch === v.onArch[i]))
+        continue
       const delta = Math.min(unit.hp + unit.shield, v.damage[i] - this.damage[i])
       const blocked = unit.shield - v.shields[i]
       unit.shield = v.shields[i]
@@ -435,7 +435,10 @@ export class Match {
       unit.x = v.positions[i]
       unit.onArch = v.onArch[i]
       this.damage[i] += delta
-      if (v.item === 'swap') {
+      if (v.landing && i === v.owner) {
+        unit.facing = unit.x < v.positions[1 - i] ? 1 : -1
+        this.settle(i, v.landing.y)
+      } else if (v.item === 'swap') {
         unit.facing = unit.x < v.positions[1 - i] ? 1 : -1
         // A mine may have removed the destination under the arriving rider.
         this.settle(i, i ? left : right)
@@ -444,13 +447,13 @@ export class Match {
     if (!v.done) return cue
     this.phase = 'impact'
     this.ticks = 0
-    this.missed = !v.blasts.length && !v.planted && v.item !== 'swap'
+    this.missed = v.item === 'teleport' ? !v.landing : !v.blasts.length && !v.planted && v.item !== 'swap'
     this.offset = v.offset
     if (v.ambush) return 'hit'
     const unit = this.active
-    if (v.item !== 'swap') unit.energy = v.burst ? 0 : Math.min(2, unit.energy + 1)
+    if (!replacesShot(v.item)) unit.energy = v.burst ? 0 : Math.min(2, unit.energy + 1)
     if (this.mode === 'solo' && this.nextSide === 1 && this.units.every(u => u.hp)) this.planning = this.planTurn()
-    if (v.item === 'swap') return this.damage.some(Boolean) ? 'hit' : 'swap'
+    if (v.item === 'swap' || v.landing) return this.damage.some(Boolean) ? 'hit' : 'swap'
     if (this.missed) return 'miss'
     if (v.blasts.length === before) return
     return this.damage.some(Boolean) ? 'hit' : 'blast'
@@ -587,7 +590,7 @@ export class Match {
     }
     const next = this.nextSide
     this.active.readyAt += this.delay
-    if (this.mode !== 'practice' && this.active.weapon === 'super' && this.item !== 'swap') {
+    if (this.mode !== 'practice' && this.active.weapon === 'super' && !replacesShot(this.item)) {
       this.active.weapon = 'signature'
       this.clampAim()
     }

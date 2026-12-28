@@ -328,6 +328,25 @@ it('tests secondary paths against cover and uses a different origin for each sup
   expect(beams('Sabre', 'super')).toHaveLength(7)
 })
 
+it('celebrates damaging high shots and distinguishes a returning blade from a backshot', () => {
+  for (const [angle, wind, reverse, gap, power, label] of [
+    [48, 0, false, 760, 0.35, undefined],
+    [67, 0, false, 610, 0.4, 'High arc!'],
+    [82, 0, false, 440, 0.65, 'Ultra high!'],
+    [67, -8, false, 260, 0.75, 'Boomerang!'],
+    [82, 8, true, 590, 0.65, 'Backshot!'],
+  ] as const) {
+    const m = practice('Sirocco', 'bolt')
+    m.positionTarget(m.active.x + gap)
+    m.wind = wind
+    if (reverse) m.turnAround()
+    const v = fire(m, angle, power)
+    expect(v.damage[1]).toBeGreaterThan(0)
+    expect(v.trick).toBe(label)
+  }
+  expect(fire(practice('Sirocco', 'bolt'), 82, 0.65).trick).toBeUndefined()
+})
+
 it('lets the wind reverse a high blade and closes Rill’s pair before its timed bomb bursts', () => {
   const m = practice('Sirocco', 'bolt')
   m.wind = -8

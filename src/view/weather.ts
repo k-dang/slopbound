@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
 import type { Match } from '../game/match'
 import { halfWidth, orbitHeight } from '../game/weather'
+import { WEATHER_BEAM_TICKS } from '../game/support'
 import { clamp, HEIGHT, WIDTH } from '../game/terrain'
 import type { Camera } from './camera'
 
@@ -107,10 +108,17 @@ export class Atmosphere {
     }
     if (kind === 'orbit') {
       const pulse = Math.sin(time * 5)
+      let charge = 0
+      const v = game.volley
+      if (v && game.phase === 'flight') {
+        for (const fuse of v.fuses)
+          if (fuse.kind === 'laser' && fuse.weather)
+            charge = Math.max(charge, 1 - (fuse.tick - v.ticks) / WEATHER_BEAM_TICKS)
+      }
       glow.position.set(x, orbitHeight)
-      glow.setSize(168 + pulse * 13)
+      glow.setSize(168 + pulse * 13 + charge * 100)
       glow.tint = 0x31eaff
-      glow.alpha = 0.65
+      glow.alpha = 0.65 + charge * 0.35
       for (const side of [-1, 1]) {
         const start = x + side * 36 - 15
         g.roundRect(start, orbitHeight - 14, 30, 25, 3)
@@ -132,6 +140,17 @@ export class Atmosphere {
         .fill(0xffffff)
       const a = time * 2.7
       g.star(x + Math.cos(a) * 49, orbitHeight + Math.sin(a) * 26, 4, 8, 3).fill(0xffffff)
+      if (charge) {
+        const r = 86 - charge * 68
+        g.circle(x, orbitHeight, r)
+          .stroke({ color: 0xd4ffff, width: 5, alpha: 0.83 })
+          .star(x, orbitHeight, 8, 12 + charge * 42, 4 + charge * 14, time * 5)
+          .fill(0xffffff)
+        for (let i = 0; i < 6; i++) {
+          const angle = a + (i * tau) / 6
+          g.circle(x + r * Math.cos(angle), orbitHeight + r * Math.sin(angle), 6).fill(0xffffff)
+        }
+      }
       return
     }
     const tint = kind === 'meteor' ? 0xf7642d : kind === 'moon' ? 0x15296c : 0x211036

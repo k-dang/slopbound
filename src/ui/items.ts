@@ -1,4 +1,4 @@
-import { CAPACITY, items, packItems, slotsUsed, type Item, type PackedItem } from '../game/items'
+import { CAPACITY, items, packItems, replacesShot, slotsUsed, type Item, type PackedItem } from '../game/items'
 import type { Match } from '../game/match'
 import { byId, text } from './dom'
 import { itemIcon } from './itemIcons'
@@ -8,7 +8,7 @@ export type Packs = [Item[], Item[]]
 
 const catalog = Object.keys(items) as Item[]
 const key = (slot: number) => String(4 + slot)
-const cost = (id: Item) => (id === 'swap' ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay')
+const cost = (id: Item) => (replacesShot(id) ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay')
 
 export function showHomeItems(pack: Item[]) {
   byId('packed').innerHTML =

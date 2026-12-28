@@ -346,6 +346,7 @@ export class Multiplayer {
       seat.classList.toggle('empty', !player)
       seat.classList.toggle('ready', i === 1 && room.ready)
       text(seat.querySelector('strong')!, player ? player.name + (i === you ? ' (You)' : '') : 'Open seat')
+      seat.querySelector('strong')!.dataset.shine = String(this.outfits[i]?.nameplate ?? 0)
       text(
         seat.querySelector('small')!,
         !player

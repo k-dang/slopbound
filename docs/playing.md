@@ -1,6 +1,6 @@
 # Game reference
 
-[Online duels](#online-duels) · [Controls](#controls) · [Maps](#maps) · [Mobiles](#mobiles) · [Weather](#weather) · [Items](#items)
+[Online duels](#online-duels) · [Controls](#controls) · [Avatar Shop](#avatar-shop) · [Maps](#maps) · [Mobiles](#mobiles) · [Weather](#weather) · [Items](#items)
 
 ## Match rules
 
@@ -32,7 +32,11 @@ The Room Master picks a map or selects **Random map**. Choose your mobile, cosme
 | Zoom / fit map               | Wheel or − and + / 0     |
 | Pause / restart / sound      | P or Esc / R / M         |
 
-In the **Avatar Shop**, choose **Male** or **Female** below the preview. Switching models keeps your gear, and **Shuffle** keeps your model. Select **Equip look** to save both.
+## Avatar Shop
+
+Press **C** at home, in a room or while aiming offline. Choose **Male** or **Female** below the preview. Switching models keeps your gear, and **Shuffle** keeps your model. Pick a collection to try its gear, aura and atmosphere together. Switch individual pieces or open **Effects** to mix auras, particles, backdrops, ground effects, companions, frames and name styles. The preview updates as you browse.
+
+**Clear effects** keeps your gear. **Reset** restores your equipped look, and **Equip look** saves your changes. Backdrops and frames appear in portraits at home, in the shop, in rooms and on the results screen. Battle uses lighter effects and keeps the map clear. Cosmetics never change stats.
 
 ## Maps
 
@@ -50,7 +54,9 @@ In Practice, start with clear weather and no wind. Keep the angle fixed and adju
 
 ## Mobiles
 
-Press **V** to compare HP, shields, fuel and attack delays. Firing charges your super. Shields absorb damage before HP and recharge each turn. Cosmetics have no effect on stats.
+Press **V** to compare HP, shields, fuel and attack delays. Firing charges your super. Watch for a ring of sparks when it's ready. Shields absorb damage before HP. Cyan fragments scatter when a shield breaks and sweep back in as it recharges.
+
+Gold lettering celebrates hits from a high arc (66° or more) or an ultra-high arc (80° or more) after at least a second in flight. Try Sirocco in a headwind to bring a blade back through the target. For a backshot, face away and let the wind carry the shot behind you. These callouts award no extra damage.
 
 | Mobile  | Signature shot | How to land it                                                                               |
 | ------- | -------------- | -------------------------------------------------------------------------------------------- |
@@ -89,7 +95,7 @@ Press **G** to check the forecast. Extra turns advance the weather too. In Pract
 
 ## Items
 
-Press **I** to compare item effects, slot costs and delays. You can pack duplicates. Releasing a shot spends the selected item even if you miss.
+Press **I** to compare item effects, slot costs and delays. You can pack duplicates. Press **4–9** to arm a slot or press it again to disarm. Your opponent sees the activation only when you release. Releasing spends the selected item even if you miss, except in Practice.
 
 - **Double Tap** repeats your attack. **Mix Shot** pairs your basic and signature attacks, starting with the one you selected. Both launches use the same angle and power. A knockout cancels a pending launch, but shots in flight continue.
 - **Blood Rush** trades HP for damage. **Overload** costs more delay but preserves your HP. Check who moves next before choosing.
@@ -97,6 +103,7 @@ Press **I** to compare item effects, slot costs and delays. You can pack duplica
 - **Patch Kit** and **Repair Kit** heal you when you fire. Weigh the healing against the space each kit takes in your loadout.
 - **Wind Flip** reverses the wind for the shot. Check the compass before releasing.
 - **Swap Gate** trades places instead of firing. You keep your super charge, but check for mines where you’ll land.
+- **Teleport** takes two slots and costs 100 total delay. Aim and fire a portal to move to its first contact with open ground. Wind and tornadoes affect the arc. A miss, a ceiling, a map edge or a landing too close to the other rider leaves you in place. The portal deals no damage and preserves your super charge. You can still trigger a mine when you arrive.
 
 ## Design references
 

@@ -489,6 +489,16 @@ export class Terrain extends Surface {
     return !this.arch?.hasGround(x) || this.floor(x) - this.arch.bottom(x) >= 140
   }
 
+  canPlace(x: number, onArch: boolean, otherX: number) {
+    return (
+      x >= 60 &&
+      x <= WIDTH - 60 &&
+      Math.abs(x - otherX) >= 150 &&
+      this.layer(onArch).hasGround(x) &&
+      (onArch || this.headroom(x))
+    )
+  }
+
   // The arch meets the deck at each end. Walk up its low lip, but never climb through a ceiling.
   step(from: number, to: number, onArch: boolean) {
     if (!this.arch?.hasGround(to)) return false

@@ -4,6 +4,8 @@ import type { Mobile, Weapon } from './riders'
 import { clamp, distance, MAP_SCALE, WIDTH } from './terrain'
 import { orbitHeight } from './weather'
 
+export const WEATHER_BEAM_TICKS = 19
+
 export function emitter(mobile: Mobile, weapon: Weapon, muzzle: Point): Point | undefined {
   if (mobile === 'Beacon' && weapon !== 'bolt') return { x: WIDTH / 2, y: 336 * MAP_SCALE }
   if ((mobile === 'Helio' || mobile === 'Sabre') && weapon !== 'super') {
@@ -30,7 +32,7 @@ export function weatherImpact(v: Volley, s: Shot) {
     y,
     launch,
     weather: true,
-    tick: v.ticks + 19,
+    tick: v.ticks + WEATHER_BEAM_TICKS,
     from: satellite ? { x: weather.x, y: orbitHeight } : { x, y: 0 },
     kind: satellite ? 'laser' : 'lightning',
     damage: satellite ? 13 : 16,

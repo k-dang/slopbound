@@ -100,7 +100,8 @@ function weave(v: Volley, s: Shot) {
   s.offset = y
 }
 
-function undercut(v: Volley, s: Shot, fromX: number, fromY: number) {
+// Portals stop at the first surface. Undercut keeps going until the next exit.
+function traceTerrain(v: Volley, s: Shot, fromX: number, fromY: number) {
   // Check the path between ticks so a fast shot can't skip a narrow hole or ledge.
   const dx = s.x - fromX,
     dy = s.y - fromY
@@ -109,10 +110,24 @@ function undercut(v: Volley, s: Shot, fromX: number, fromY: number) {
     const x = fromX + (dx * i) / steps,
       y = fromY + (dy * i) / steps
     if (x < 0 || x >= WIDTH || y > HEIGHT) return true
-    const solid = !!v.terrain.solidAt(x, y)
-    if (solid === s.tunnel) continue
+    const rock = v.terrain.solidAt(x, y)
+    if (!!rock === s.tunnel) continue
     s.x = x
     s.y = y
+    if (rock && v.item === 'teleport') {
+      const upper = rock === v.terrain.arch
+      if (
+        fromY <= rock.bottom(x) &&
+        v.terrain.canPlace(x, upper, v.positions[1 - v.owner]) &&
+        v.game.active.hp &&
+        v.ground(v.owner).hasGround(v.positions[v.owner])
+      ) {
+        v.positions[v.owner] = x
+        v.onArch[v.owner] = upper
+        v.landing = { x, y: rock.floor(x) }
+      }
+      return true
+    }
     if (s.tunnel) {
       v.exit = { shot: s, tick: v.ticks }
       v.mark(s, 'exit')
@@ -164,6 +179,12 @@ export function advancePayload(v: Volley, s: Shot) {
   if (v.ticks - s.launch.tick > 7 * HZ) return true
   if (mobile === 'Tinker' && s.groundedAt) return walk(v, s)
   const { x, y } = s
+  if (v.item === 'teleport') {
+    // The same arc on every mobile. Only wind and the tornado move the portal.
+    s.integrate(v.game.wind * 4.8)
+    if (v.game.weather.kind === 'tornado') crossWeather(v.game.weather, s, x)
+    return traceTerrain(v, s, x, y)
+  }
   if (s.tunnel) s.integrate(0, -2.25)
   else if (s.strike) s.integrate(0, 0)
   else {
@@ -177,7 +198,7 @@ export function advancePayload(v: Volley, s: Shot) {
       weave(v, s)
     crossWeather(v.game.weather, s, x)
   }
-  if (mobile === 'Quarry' && weapon === 'signature') return undercut(v, s, x, y)
+  if (mobile === 'Quarry' && weapon === 'signature') return traceTerrain(v, s, x, y)
   if (s.y > HEIGHT || (!s.strike && (s.x < 0 || s.x >= WIDTH))) return true
   // A fireball summoned just outside the map can still enter from the side.
   if (s.x < 0 || s.x >= WIDTH) return false

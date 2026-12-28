@@ -89,6 +89,13 @@ test('tries on whole collections, mixes pieces and saves only the equipped look'
   await click('Frog hood')
   await click('Collections')
   await expect(page.locator('#shelf [aria-pressed=true]')).toHaveCount(0)
+  await click('Effects')
+  await expect(page.locator('#shelf [aria-pressed=true]')).toHaveText('Starlight')
+  await click('Arc current')
+  await click('Companions')
+  await click('Pocket dragon')
+  await click('Backdrops')
+  await click('Blood Moon')
   await click('Equip look')
   await page.reload()
   await ready(page)
@@ -98,8 +105,21 @@ test('tries on whole collections, mixes pieces and saves only the equipped look'
   await expect(female).toHaveAttribute('aria-pressed', 'true')
   await click('Male')
   await click('Sun King')
+  await click('Effects')
+  await click('Clear effects')
+  await expect(page.locator('#shelf [aria-pressed=true]')).toHaveText('No aura')
   await click('Reset')
   await expect(female).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#layers small')).toHaveText([
+    'Arc current',
+    'Diamonds',
+    'Blood Moon',
+    'No ground effect',
+    'Pocket dragon',
+    'No frame',
+    'Plain',
+  ])
+  await click('Collections')
   await expect(gear).toHaveText(['Frog hood', 'Tuxedo', 'Monocle', 'Crossed swords'])
 })
 

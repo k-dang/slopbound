@@ -29,13 +29,13 @@ type Battlefield = Pick<Match, 'units' | 'active' | 'target' | 'wind' | 'sudden'
 export function muzzleFor(
   unit: Unit,
   terrain: Terrain,
-  weapon: Weapon,
+  weapon: Weapon | 'teleport',
   position = unit.x,
   onArch = unit.onArch,
 ): Point {
   const ground = terrain.layer(onArch)
   const x = position + unit.facing * 34
-  const height = unit.loadout.mobile === 'Floe' ? (weapon === 'bolt' ? 65 : 20) : 32
+  const height = unit.loadout.mobile === 'Floe' && weapon !== 'teleport' ? (weapon === 'bolt' ? 65 : 20) : 32
   const y = ground.floor(position) - height
   return { x, y: ground.hasGround(x) ? Math.min(y, ground.floor(x) - 8) : y }
 }
@@ -48,6 +48,7 @@ export class Volley {
   readonly fuses: Fuse[] = []
   readonly damage = [0, 0]
   readonly lastHit: { tick: number; launchTick: number; otherDamage: number }[] = []
+  trick?: string
   readonly item?: Item
   readonly mobile: Mobile
   latest: Launch
@@ -56,6 +57,7 @@ export class Volley {
   readonly game: Battlefield
   readonly terrain: Terrain
   readonly facing: number
+  private readonly angle: number
   readonly owner: number
   readonly ambush: boolean
   readonly mines: Mine[]
@@ -72,6 +74,7 @@ export class Volley {
   private striking = false
   contact?: Contact
   exit?: { shot: Shot; tick: number }
+  landing?: Point
   ticks = 0
   closest = Infinity
   offset = 0
@@ -81,11 +84,12 @@ export class Volley {
     this.terrain = terrain
     this.live = terrain === game.terrain
     this.facing = game.active.facing
+    this.angle = angle
     this.owner = game.units.indexOf(game.active)
     this.ambush = ambush
     this.item = ambush ? undefined : game.item
     this.mobile = ambush ? 'Tinker' : game.active.loadout.mobile
-    const weapon = ambush ? 'signature' : game.active.weapon
+    const weapon = ambush ? 'signature' : this.item === 'teleport' ? 'bolt' : game.active.weapon
     this.mines = game.mines.map(m => ({ ...m }))
     this.positions = game.units.map(u => u.x)
     this.onArch = game.units.map(u => u.onArch)
@@ -97,7 +101,8 @@ export class Volley {
       vy = -Math.sin(angle * RAD) * speed
     this.latest = this.launch(weapon)
     this.last = new Shot(this.latest.muzzle, vx, vy, this.latest)
-    if (!ambush && this.item !== 'swap') deploy(this, this.last)
+    if (this.item === 'teleport') this.shots.push(this.last)
+    else if (!ambush && this.item !== 'swap') deploy(this, this.last)
     if (this.item === 'double' || this.item === 'combo') {
       const second = this.item === 'double' ? weapon : weapon === 'bolt' ? 'signature' : 'bolt'
       this.followUp = { weapon: second, vx, vy, health: game.units.map(u => u.hp + u.shield) }
@@ -108,7 +113,7 @@ export class Volley {
     const muzzle = muzzleFor(
       this.game.active,
       this.terrain,
-      weapon,
+      this.item === 'teleport' ? 'teleport' : weapon,
       this.positions[this.owner],
       this.onArch[this.owner],
     )
@@ -161,6 +166,14 @@ export class Volley {
     if (kind === 'stick' && this.item === 'spark') this.strike ??= { x: p.x, y: p.y }
   }
 
+  private trickShot(p: Point, launch: Launch) {
+    if (p instanceof Shot && !p.strike && p.vx * this.facing < 0) {
+      if ((this.positions[1 - this.owner] - launch.muzzle.x) * this.facing < 0) return 'Backshot!'
+      if (this.mobile === 'Sirocco') return 'Boomerang!'
+    }
+    if (this.angle >= 66 && this.ticks - launch.tick >= HZ) return this.angle >= 80 ? 'Ultra high!' : 'High arc!'
+  }
+
   blast(p: Point & { launch?: Launch }, damage: number, radius: number, crater: number, burst: Burst = {}) {
     const { effect } = burst
     const launch = p.launch ?? this.latest
@@ -199,6 +212,7 @@ export class Volley {
       this.damage[i] += amount
       if (amount) {
         if (this.live && unit.hp > 0) {
+          if (i !== this.owner && effect !== 'mine' && !burst.weather) this.trick ??= this.trickShot(p, launch)
           this.lastHit[i] = {
             tick: this.ticks,
             launchTick: launch.tick,
@@ -252,7 +266,7 @@ export class Volley {
       this.onArch.reverse()
     }
     if (this.pull[0] || this.pull[1]) slideRiders(this)
-    if (this.mines.length) advanceMines(this)
+    if (this.mines.length && this.item !== 'teleport') advanceMines(this)
     for (let i = this.fuses.length - 1; i >= 0; i--) {
       const f = this.fuses[i]
       if (this.ticks >= f.tick) {
@@ -265,7 +279,7 @@ export class Volley {
       const s = this.shots[i]
       if (this.live) {
         // Undercut shows the whole path from entry until the exit flash fades.
-        if (s.trail.length >= 22 && !s.tunnel) s.trail.shift()
+        if (s.trail.length >= (this.item === 'teleport' ? 36 : 22) && !s.tunnel) s.trail.shift()
         s.trail.push({ x: s.x, y: s.y })
       }
       s.ticks++
@@ -274,6 +288,8 @@ export class Volley {
         this.last = s
       }
     }
+    // Check the destination on the landing tick, before the turn can end.
+    if (this.mines.length && this.item === 'teleport') advanceMines(this)
     // Wait for the original volley so the bolt can strike inside the new crater.
     if (this.strike && !this.striking && this.settled) {
       const { x, y } = this.strike

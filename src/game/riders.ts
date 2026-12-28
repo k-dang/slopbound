@@ -38,6 +38,65 @@ export function locomotion(mobile: Mobile) {
   }
 }
 
+// Slot order and field widths are part of saved rider IDs. Zero leaves a layer off.
+export const effects = {
+  aura: [
+    'No aura',
+    'Solar radiance',
+    'Spectral fire',
+    'Crimson arc',
+    'Sun disc',
+    'Jade mist',
+    'Arc current',
+    'Hellfire',
+    'Tailwind',
+    'Ice prism',
+    'Starlight',
+    'Shadow mist',
+  ],
+  atmosphere: [
+    'Clear air',
+    'Sun sparks',
+    'Lost souls',
+    'Cherry petals',
+    'Hieroglyphs',
+    'Bamboo leaves',
+    'Data stream',
+    'Embers',
+    'Feathers',
+    'Snowfall',
+    'Diamonds',
+    'Fireflies',
+    'Hearts',
+    'Orbiting stars',
+  ],
+  backdrop: [
+    'Map sky',
+    'Blood Moon',
+    'Celestial Sky',
+    'Enchanted Forest',
+    'Winter Night',
+    'Sunken Kingdom',
+    'Sakura Shrine',
+    'Red Rift',
+  ],
+  ground: ['No ground effect', 'Magic circle', 'Ancient runes', 'Flame ring'],
+  companion: ['No companion', 'Crown ghost', 'Pocket dragon', 'Star spirit'],
+  frame: ['No frame', 'Lightning', 'Blossoms', 'Diamond dust'],
+  nameplate: ['Plain', 'Gold shimmer', 'Rainbow', 'Neon outline'],
+} as const
+export type Effect = keyof typeof effects
+export const effectSlots = Object.keys(effects) as Effect[]
+const radix: Record<Effect, number> = {
+  aura: 12,
+  atmosphere: 16,
+  backdrop: 8,
+  ground: 4,
+  companion: 4,
+  frame: 4,
+  nameplate: 4,
+}
+export type EffectLayers = Partial<Record<Effect, number>>
 export const models = ['Male', 'Female'] as const
 export type Outfit = {
   mobile: Mobile
@@ -46,7 +105,7 @@ export type Outfit = {
   coat: number
   eyes: number
   wings: number
-}
+} & EffectLayers
 export type Weapon = 'bolt' | 'signature' | 'super'
 
 // Append in atlas order. Saved looks and room checkpoints refer to pieces by slot index.
@@ -70,7 +129,7 @@ export const gear = {
   wings: ['No back gear', 'Celestial', 'Nightwing', 'Monarch', ...sets.flatMap(s => s.wings ?? [])],
 }
 
-export const collections = sets.map(({ name, color, hat, coat, eyes, wings }) => ({
+export const collections = sets.map(({ name, color, hat, coat, eyes, wings }, i) => ({
   name,
   color,
   look: {
@@ -78,6 +137,8 @@ export const collections = sets.map(({ name, color, hat, coat, eyes, wings }) =>
     coat: gear.coat.indexOf(coat),
     eyes: eyes ? gear.eyes.indexOf(eyes) : 0,
     wings: wings ? gear.wings.indexOf(wings) : 0,
+    aura: i + 1,
+    atmosphere: i + 1,
   },
 }))
 
@@ -132,7 +193,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Tag team',
       delay: 104,
       elevation: [10, 50],
-      tip: 'Plant two walkers. They chase nearby enemies when a shot is fired. Mine lights show who planted them.',
+      tip: 'Plant two walkers. Green lights turn red when they track a nearby enemy after a shot.',
     },
     super: {
       name: 'Stampede',
@@ -504,21 +565,36 @@ export const rival: Outfit = { mobile: 'Pip', model: 'Male', hat: 1, coat: 1, ey
 const firstId = 1296
 const outfits = 108
 
-// Keep existing IDs intact. The model digit precedes the two-digit mobile and gear slots.
+// Each style block holds both models. All combinations fit in a safe integer.
 const femaleOffset = 10_000_000_000
+const styleBlock = 2 * femaleOffset
 
-export function riderId({ mobile, model, hat, coat, eyes, wings }: Outfit) {
+export function riderId(look: Outfit) {
+  const { mobile, model, hat, coat, eyes, wings } = look
+  let style = 0
+  for (const slot of effectSlots) style = style * radix[slot] + (look[slot] ?? 0)
   const index = mobiles.indexOf(mobile)
   if (model === 'Male' && hat < 3 && coat < 3 && eyes < 3 && wings < 4) {
-    return firstId + index * outfits + hat + 3 * (coat + 3 * (eyes + 3 * wings))
+    return style * styleBlock + firstId + index * outfits + hat + 3 * (coat + 3 * (eyes + 3 * wings))
   }
   // Two digits per slot, with a one-based mobile prefix to stay clear of older saves.
   const offset = model === 'Female' ? femaleOffset : 0
-  return offset + (index + 1) * 100_000_000 + hat * 1_000_000 + coat * 10_000 + eyes * 100 + wings
+  return style * styleBlock + offset + (index + 1) * 100_000_000 + hat * 1_000_000 + coat * 10_000 + eyes * 100 + wings
 }
 
 export function decodeRider(id: number, fallback = pilot): Outfit {
-  if (!Number.isInteger(id) || id < 0) return { ...fallback }
+  if (!Number.isSafeInteger(id) || id < 0) return { ...fallback }
+  let style = Math.floor(id / styleBlock)
+  id %= styleBlock
+  const layers: EffectLayers = {}
+  for (let i = effectSlots.length - 1; style && i >= 0; i--) {
+    const slot = effectSlots[i]
+    const choice = style % radix[slot]
+    if (choice >= effects[slot].length) return { ...fallback }
+    if (choice) layers[slot] = choice
+    style = Math.floor(style / radix[slot])
+  }
+  if (style) return { ...fallback }
   if (id >= firstId + mobiles.length * outfits) {
     const model = id >= femaleOffset ? 'Female' : 'Male'
     if (model === 'Female') id -= femaleOffset
@@ -535,7 +611,7 @@ export function decodeRider(id: number, fallback = pilot): Outfit {
       wings >= gear.wings.length
     )
       return { ...fallback }
-    return { mobile, model, hat, coat, eyes, wings }
+    return { mobile, model, hat, coat, eyes, wings, ...layers }
   }
   // Keep the clothes when a saved mobile is unavailable. The first 324 IDs interleave three riders per look.
   const mobile = id < firstId ? fallback.mobile : mobiles[Math.floor((id - firstId) / outfits)]
@@ -547,5 +623,6 @@ export function decodeRider(id: number, fallback = pilot): Outfit {
     coat: Math.floor(look / 3) % 3,
     eyes: Math.floor(look / 9) % 3,
     wings: Math.floor(look / 27),
+    ...layers,
   }
 }
