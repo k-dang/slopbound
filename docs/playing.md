@@ -33,6 +33,8 @@ The Room Master picks a map or selects **Random map**. Choose your mobile, cosme
 | Zoom / fit map               | Wheel or − and + / 0     |
 | Pause / restart / sound      | P or Esc / R / M         |
 
+Adjust the game volume in the pause menu. M mutes or restores the last nonzero level. The browser remembers both settings.
+
 ## Avatar Shop
 
 Press **C** at home, in a room or while aiming offline. Choose **Male** or **Female** below the preview. Switching models keeps your gear, and **Shuffle** keeps your model. Pick a collection to try its gear, aura and atmosphere together. Switch individual pieces or open **Effects** to mix auras, particles, backdrops, ground effects, companions, frames and name styles. The preview updates as you browse.
