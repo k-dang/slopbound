@@ -18,10 +18,13 @@ import {
   type Update,
 } from './protocol'
 
+const IDLE_MS = 15 * 60_000
+
 // Only the view is broadcast. Tokens stay with the room and their individual owners.
 export type RoomData = {
   view: RoomView
   tokens: string[]
+  lastActivity: number
   first?: number
   spent: number
   pausedAt?: number
@@ -72,12 +75,13 @@ export function join(
     const { name, map, private: unlisted } = request.settings
     if (!validName(name, 32) || !validMap(map) || typeof unlisted !== 'boolean') return 'Check your room settings.'
     const view = { code, name: name.trim(), private: unlisted, map, players: [seat], ready: false }
-    return { data: { view, tokens: [token], spent: 0 }, token }
+    return { data: { view, tokens: [token], spent: 0, lastActivity: now }, token }
   }
   if (!data || data.view.players[0].awayUntil) return 'Room unavailable. Check the code or try another room.'
   if (data.view.players.length === 2) return 'Room full. Try another room.'
   data.view.players.push(seat)
   data.tokens.push(token)
+  data.lastActivity = now
   delete data.view.result
   return { data, token }
 }
@@ -93,8 +97,9 @@ export function listing(view: RoomView): Listing | undefined {
   }
 }
 
-function finish(data: RoomData, winner: number | undefined, reason: string) {
+function finish(data: RoomData, winner: number | undefined, reason: string, now: number) {
   const view = data.view
+  data.lastActivity = now
   const name = winner === undefined ? '' : view.players[winner].name
   const team = view.players[0].name === view.players[1].name ? (winner ? ' (Orange)' : ' (Blue)') : ''
   view.result = { winner, message: (winner === undefined ? 'Draw' : name + team + ' wins') + ' · ' + reason }
@@ -103,8 +108,8 @@ function finish(data: RoomData, winner: number | undefined, reason: string) {
   view.ready = false
 }
 
-function leave(data: RoomData, side: number, reason: string) {
-  if (data.view.battle) finish(data, 1 - side, reason)
+function leave(data: RoomData, side: number, reason: string, now: number) {
+  if (data.view.battle) finish(data, 1 - side, reason, now)
   data.tokens.splice(side, 1)
   data.view.players.splice(side, 1)
   data.view.ready = false
@@ -122,16 +127,21 @@ export function nextDeadline(data: RoomData) {
   const { players, battle } = data.view
   return Math.min(
     ...players.map(p => p.awayUntil ?? Infinity),
+    battle ? Infinity : data.lastActivity + IDLE_MS,
     data.pausedAt === undefined && battle ? battle.deadline : Infinity,
   )
 }
 
-export function expire(data: RoomData, now: number): Change | undefined {
+export function expire(data: RoomData, now: number): (Change & { closed?: string }) | undefined {
   if (now < nextDeadline(data)) return
   const { players, battle } = data.view
+  if (!battle && now >= data.lastActivity + IDLE_MS) {
+    data.tokens.length = players.length = 0
+    return { closed: 'Room closed due to inactivity' }
+  }
   if (players.some(p => p.awayUntil)) {
     for (let i = players.length - 1; i >= 0; i--) {
-      if ((players[i].awayUntil ?? Infinity) <= now) leave(data, i, 'Disconnected')
+      if ((players[i].awayUntil ?? Infinity) <= now) leave(data, i, 'Disconnected', now)
     }
     return {}
   }
@@ -139,7 +149,7 @@ export function expire(data: RoomData, now: number): Change | undefined {
   const game = Match.restore(battle.board)
   const side = game.side
   if (++battle.misses[side] === 3) {
-    finish(data, 1 - side, 'Three timeouts')
+    finish(data, 1 - side, 'Three timeouts', now)
     return {}
   }
   game.skipTurn()
@@ -180,7 +190,7 @@ export function command(data: RoomData, side: number, input: Command, now: numbe
   const view = data.view
   const { players, battle } = view
   if (input.type === 'leave') {
-    leave(data, side, 'Opponent left')
+    leave(data, side, 'Opponent left', now)
     return {}
   }
   if (!battle) {
@@ -201,11 +211,12 @@ export function command(data: RoomData, side: number, input: Command, now: numbe
     ) {
       start(data, now)
     } else return 'Room settings changed. Check the lobby.'
+    data.lastActivity = now
     return {}
   }
   if (!('match' in input) || input.match !== battle.id) return 'That match is no longer active.'
   if (input.type === 'surrender') {
-    finish(data, 1 - side, 'Surrender')
+    finish(data, 1 - side, 'Surrender', now)
     return {}
   }
   if (
@@ -239,7 +250,7 @@ export function command(data: RoomData, side: number, input: Command, now: numbe
   if (game.phase === 'finished') {
     const [left, right] = game.units
     const winner = left.hp ? 0 : right.hp ? 1 : undefined
-    finish(data, winner, game.dropTime.some(Boolean) ? 'Ring out' : 'Knockout')
+    finish(data, winner, game.dropTime.some(Boolean) ? 'Ring out' : 'Knockout', now)
   }
   return { replay: { action, duration } }
 }

@@ -35,7 +35,7 @@ The Cloudflare Worker lets players browse public rooms or join any room by code.
 
 The room validates movement and relays it to the opponent immediately. It batches movement saves to reduce writes, so a restart can roll back up to a second of movement. Shots, disconnects and other room changes save immediately, including any pending movement.
 
-An idle room can hibernate while players stay connected. It wakes for player input, turn deadlines, reconnect timeouts and public listing refreshes.
+An idle room can hibernate while players stay connected. It wakes for player input, turn deadlines, reconnect timeouts, lobby expiration and public listing refreshes. Outside a match, rooms expire after 15 minutes of inactivity. Heartbeats, automatic reconnects and listing refreshes leave that deadline unchanged.
 
 [Room map source (Excalidraw)](room-map.excalidraw)
 

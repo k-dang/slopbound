@@ -19,6 +19,7 @@ The Room Master picks a map or selects **Random map**. Choose your mobile, cosme
 - **Turns** are timed. Fire before the clock runs out or your opponent takes over. Consecutive timeouts can cost you the match. Shot animations play between turns.
 - **P or Esc** opens the online menu. The clock keeps running. You can surrender and return to the lobby.
 - **Disconnects** pause the clock briefly. Reconnect or reload in the same tab before the reconnect window closes to avoid forfeiting.
+- **Idle rooms** close after 15 minutes without a new player joining or anyone changing lobby settings or readiness. The timer stops during a duel and starts fresh when it ends.
 
 ## Controls
 

@@ -64,6 +64,7 @@ export class Room extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
+    if (this.data) this.data.lastActivity ??= Date.now()
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'))
   }
 
@@ -148,6 +149,13 @@ export class Room extends DurableObject<Env> {
     const data = this.data
     if (!data) return
     const change = expire(data, now)
+    if (change?.closed) {
+      this.save()
+      for (const ws of this.ctx.getWebSockets()) {
+        if (attachment(ws).token && ws.readyState === WebSocket.OPEN) ws.close(4000, change.closed)
+      }
+      return
+    }
     // A runtime restart can drop sockets without delivering a close event.
     const connected = this.ctx.getWebSockets().map(ws => attachment(ws).token)
     let missing = false
@@ -183,6 +191,7 @@ export class Room extends DurableObject<Env> {
     }
     const now = Date.now()
     this.advance(now)
+    if (ws.readyState !== WebSocket.OPEN) return
     const a = attachment(ws)
     if (!a.token) {
       if (
