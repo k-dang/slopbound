@@ -280,9 +280,6 @@ button {
   button:enabled:hover {
     filter: brightness(1.09);
   }
-  :is(.button, .disc, .pill, .choice):enabled:hover {
-    translate: 0 -0.07em;
-  }
 }
 :is(.button, .disc, .pill, .choice):enabled:active {
   translate: 0 0.08em;
