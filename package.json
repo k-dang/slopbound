@@ -4,16 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev --mode offline",
-    "dev:online": "cf dev",
+    "dev": "cf dev",
     "check": "vp check",
     "fmt": "vp fmt",
-    "test": "vp test run",
-    "build": "pnpm check && vp build --mode offline",
-    "build:online": "pnpm check && cf build",
-    "guides": "pnpm build && vp build --mode guide",
-    "test:browser": "pnpm guides && playwright test",
-    "preview": "vp preview --mode offline"
+    "test": "pnpm test:unit && pnpm test:browser",
+    "test:unit": "vp test run",
+    "test:browser": "playwright test",
+    "build": "cf build",
+    "guides": "vp build --mode guide"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "6.0.0",

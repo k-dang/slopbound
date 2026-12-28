@@ -445,22 +445,11 @@ async function start() {
   }
 
   updateSettings()
-  const request = new URLSearchParams(location.hash.slice(1))
-  const trial = mobiles.find(name => name === request.get('practice'))
-  if (trial) looks[0].mobile = trial
   updateHome()
   selectMap(arena)
-  enter(trial ? 'practice' : undefined)
-  const invite = request.get('room')
-  if (!trial && invite) online.openInvite(invite)
-  const weapon = request.get('weapon')
-  if (trial && game) {
-    if (weapon === 'bolt' || weapon === 'super') game.select(weapon)
-    const angle = Number(request.get('angle')),
-      wind = Number(request.get('wind'))
-    if (request.has('angle') && Number.isInteger(angle)) game.aim(angle)
-    if (request.has('wind') && Number.isInteger(wind) && Math.abs(wind) <= 8) game.wind = wind
-  }
+  enter()
+  const invite = new URLSearchParams(location.hash.slice(1)).get('room')
+  if (invite) online.openInvite(invite)
   frame(performance.now())
   byId('loading').hidden = true
 }

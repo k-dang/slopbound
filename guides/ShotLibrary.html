@@ -355,20 +355,6 @@
         font-size: 12px;
         margin-right: 5px;
       }
-      .links .try {
-        display: block;
-        flex-basis: 100%;
-        padding: 8px 10px;
-        background: #115956;
-        color: #fff;
-        text-align: center;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 13px;
-      }
-      .links .try:hover {
-        background: #0a746e;
-      }
     </style>
   </head>
   <body>
@@ -403,7 +389,7 @@
       <div class="cards"></div>
       <p class="note">
         The diagrams share a timeline for comparison. Paths, distances and speeds are illustrative. Delay affects turn
-        order. Each Practice link opens an original Slopbound counterpart with its own tuning.
+        order.
       </p>
       <div id="clips" class="film"></div>
       <div id="caution" class="note"></div>
@@ -806,24 +792,6 @@ Sword rain|rain|ffca72|A glowing cross marks the strike zone.|The sword relocate
       }
       const base = 'https://gunboundclassic.net/'
       const labels = ['Shot 1', 'Shot 2', 'SS']
-      const counterparts = {
-        armor: 'Bastion',
-        raon: 'Tinker',
-        bigfoot: 'Ruckus',
-        nak: 'Quarry',
-        aduka: 'Beacon',
-        lightning: 'Squall',
-        mage: 'Rune',
-        jd: 'Flux',
-        asate: 'Helio',
-        boomer: 'Sirocco',
-        trico: 'Pip',
-        turtle: 'Rill',
-        grub: 'Tumbler',
-        ice: 'Floe',
-        dragon: 'Flare',
-        knight: 'Sabre',
-      }
       function render() {
         const { name, shots, key, kind } = mobile
         $('#name').textContent = name
@@ -833,8 +801,6 @@ Sword rain|rain|ffca72|A glowing cross marks the strike zone.|The sword relocate
           .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)))
         $('.cards').innerHTML = shots
           .map((s, i) => {
-            const practice =
-              '../dist/index.html#practice=' + counterparts[key] + '&weapon=' + ['bolt', 'signature', 'super'][i]
             const gif = base + 'assets/img/arena/shots/' + key + '-' + (i + 1) + '.gif'
             return (
               '<article class="card"><div class="top"><div class="meta"><span><i class="dot" style="--c:' +
@@ -853,13 +819,7 @@ Sword rain|rain|ffca72|A glowing cross marks the strike zone.|The sword relocate
               s.hit +
               '</p><p><b>Aim</b>　' +
               s.aim +
-              '</p></div><div class="links"><a class="try" href="' +
-              practice +
-              '">Try ' +
-              counterparts[key] +
-              ' · ' +
-              ['Basic', 'Signature', 'Super'][i] +
-              ' in Slopbound ↗</a>' +
+              '</p></div><div class="links">' +
               (missing.has(key + (i + 1))
                 ? '<small>Guide only · GIF unavailable</small>'
                 : '<a href="' + gif + '">Projectile GIF ↗</a>') +

@@ -67,7 +67,7 @@ Press **V** to compare HP, shields, fuel and attack delays. Firing charges your 
 | Flare   | Fire fan       | Keep the arc low to concentrate the drifting feathers.                                       |
 | Sabre   | High guard     | Clear a ridge with the high rack of blades.                                                  |
 
-The [local guides](development.md) let you try each attack in Practice.
+The [mobile guide](development.md#guides) shows animated examples of each attack.
 
 ## Weather
 

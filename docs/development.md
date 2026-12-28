@@ -1,31 +1,43 @@
 # Development
 
-[Set up Slopbound](../README.md#run-locally) with Node.js and pnpm. Before your first browser test, run `pnpm exec playwright install chromium`.
+[Set up Slopbound](../README.md#run-locally), then install Chromium once with `pnpm exec playwright install chromium`.
 
-Vite+ is installed locally. Use `pnpm vp dev --mode offline` for the offline server or `pnpm vp run dev` to run the project's `dev` script. Bare `vp dev` and `vp build` use the Cloudflare configuration. `vp test` runs the unit tests in `src`, while `vp run test:browser` runs the separate Playwright workflow.
+To validate the game before shipping, run these commands in order.
 
-| Command             | Purpose                                                                      |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`          | Run the offline modes with Vite                                              |
-| `pnpm dev:online`   | Run the game and multiplayer services locally                                |
-| `pnpm check`        | Check formatting, lint and types across the game, Worker, guides and tests   |
-| `pnpm fmt`          | Format the repository                                                        |
-| `pnpm test`         | Run simulation and room tests with Vitest                                    |
-| `pnpm test:browser` | Test offline play and online duels in Chromium with an isolated local Worker |
-| `pnpm build`        | Type-check and build the standalone game in `dist/`                          |
-| `pnpm build:online` | Type-check and build the Worker and browser assets locally                   |
-| `pnpm preview`      | Serve the standalone build locally                                           |
-| `pnpm guides`       | Rebuild the game and prepare the local guides                                |
+```sh
+pnpm check
+pnpm test
+pnpm build
+```
 
-For the standalone game, distribute `dist/index.html`. Both `guides/MobileGuide.html` and `guides/ShotLibrary.html` link to Practice in that file after running `pnpm guides`.
+| Command             | Purpose                                                                    |
+| ------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`          | Run the game and multiplayer services locally                              |
+| `pnpm check`        | Check formatting, lint and types across the game, Worker, guides and tests |
+| `pnpm fmt`          | Format the repository                                                      |
+| `pnpm test`         | Run the unit tests followed by the browser tests                           |
+| `pnpm test:unit`    | Run simulation and room tests with Vitest                                  |
+| `pnpm test:browser` | Test all game modes in Chromium against an isolated local Worker           |
+| `pnpm build`        | Build the production game client and Worker locally without deploying      |
+| `pnpm guides`       | Build the mobile guide with animated shot demonstrations                   |
+
+Playwright starts its own `pnpm dev` server on port 8791 with temporary room storage. You can leave your development server running.
+
+## Guides
+
+Open `guides/MobileGuide.html` after running `pnpm guides`. The reference library in `guides/ShotLibrary.html` needs no build.
 
 ## Multiplayer
+
+![The Worker connects both players to one Durable Object over WebSockets. The room runs the match, saves checkpoints in SQLite and lists itself in the directory only if public.](room-map.png)
 
 The Cloudflare Worker lets players browse public rooms or join any room by code. Private rooms never appear in the directory. Each room runs in its own Durable Object, which manages both players’ WebSocket connections, seats, turn clock and match state.
 
 The room validates movement and relays it to the opponent immediately. It batches movement saves to reduce writes, so a restart can roll back up to a second of movement. Shots, disconnects and other room changes save immediately, including any pending movement.
 
 An idle room can hibernate while players stay connected. It wakes for player input, turn deadlines, reconnect timeouts and public listing refreshes.
+
+[Room map source (Excalidraw)](room-map.excalidraw)
 
 ### How a shot works
 
