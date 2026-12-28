@@ -50,7 +50,7 @@ export class Shots {
     let sprite = this.sprites[this.count]
     if (!sprite) {
       sprite = this.world.addChild(new Sprite())
-      sprite.anchor.set(.5)
+      sprite.anchor.set(0.5)
       this.sprites.push(sprite)
     }
     this.count++
@@ -70,25 +70,44 @@ export class Shots {
     const angle = game.active.angle * RAD
     g.position.set(x, y)
     g.scale.set(facing, 1)
-    const lo = -ELEVATION.max * RAD, hi = -ELEVATION.min * RAD
-    g.moveTo(0, 0).arc(0, 0, r, lo, hi).closePath()
-      .fill({ color: 0xffe6a5, alpha: dragging ? .48 : .26 })
-      .stroke({ color: 0x403521, alpha: .58, width: 1.8 })
+    const lo = -ELEVATION.max * RAD,
+      hi = -ELEVATION.min * RAD
+    g.moveTo(0, 0)
+      .arc(0, 0, r, lo, hi)
+      .closePath()
+      .fill({ color: 0xffe6a5, alpha: dragging ? 0.48 : 0.26 })
+      .stroke({ color: 0x403521, alpha: 0.58, width: 1.8 })
     if (-angle < hi) {
-      g.moveTo(0, 0).arc(0, 0, r - 1, -angle, hi).closePath()
-        .fill({ color: 0x33ee45, alpha: dragging ? .75 : .57 })
+      g.moveTo(0, 0)
+        .arc(0, 0, r - 1, -angle, hi)
+        .closePath()
+        .fill({ color: 0x33ee45, alpha: dragging ? 0.75 : 0.57 })
     }
-    const c = Math.cos(angle), s = Math.sin(angle)
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
     const k = Math.min(camera.zoom, 1.5)
-    const w = Math.min(3.5 * k, r * .065)
+    const w = Math.min(3.5 * k, r * 0.065)
     const neck = r - 6 * w
     const point = (along: number, across: number) => [c * along + s * across, -s * along + c * across]
-    g.poly([...point(0, -w), ...point(neck, -w), ...point(neck - w, -2.5 * w),
-      ...point(r + 2, 0), ...point(neck - w, 2.5 * w), ...point(neck, w), ...point(0, w)])
-      .fill(0xff361d).stroke({ width: 2, color: 0x771511, join: 'round' })
-    g.moveTo(0, 0).lineTo(neck * c, -neck * s).stroke({ color: 0xffcb85, width: 1.7 })
-    g.circle(0, 0, 6 * k).fill(0xffca31).stroke({ width: 2, color: ink })
-      .circle(0, 0, 2.3 * k).fill(0x8b3128)
+    g.poly([
+      ...point(0, -w),
+      ...point(neck, -w),
+      ...point(neck - w, -2.5 * w),
+      ...point(r + 2, 0),
+      ...point(neck - w, 2.5 * w),
+      ...point(neck, w),
+      ...point(0, w),
+    ])
+      .fill(0xff361d)
+      .stroke({ width: 2, color: 0x771511, join: 'round' })
+    g.moveTo(0, 0)
+      .lineTo(neck * c, -neck * s)
+      .stroke({ color: 0xffcb85, width: 1.7 })
+    g.circle(0, 0, 6 * k)
+      .fill(0xffca31)
+      .stroke({ width: 2, color: ink })
+      .circle(0, 0, 2.3 * k)
+      .fill(0x8b3128)
   }
 
   draw(game: Match, camera: Camera, dragging: boolean, showAim: boolean) {
@@ -103,7 +122,7 @@ export class Shots {
     const size = weapon === 'super' ? 1.4 : 1
     const t = game.ticks * STEP
     this.hazards(game, t)
-    if (game.healed && game.phase === 'aim' && t < .9) this.healthBurst(game, t, true)
+    if (game.healed && game.phase === 'aim' && t < 0.9) this.healthBurst(game, t, true)
     if (!showAim && (game.phase === 'aim' || game.phase === 'charge')) return
     if (game.item === 'swap' && game.phase !== 'finished' && !(game.phase === 'impact' && game.volley?.ambush)) {
       this.gates(game, t)
@@ -125,8 +144,8 @@ export class Shots {
     if (priorOrigin) this.source(priorOrigin, kind, t)
     const age = v.ticks * STEP + (game.phase === 'flight' ? 0 : t)
     const sinceLaunch = age - v.latest.tick * STEP
-    if (!v.ambush && sinceLaunch < .28) this.launch(v.latest.muzzle, kind, size, sinceLaunch, game)
-    if (game.itemHP && age < .9) this.healthBurst(game, age)
+    if (!v.ambush && sinceLaunch < 0.28) this.launch(v.latest.muzzle, kind, size, sinceLaunch, game)
+    if (game.itemHP && age < 0.9) this.healthBurst(game, age)
     const rock = this.art.debris[game.terrain.id]
     const event = game.contact
     if (v.exit && age - v.exit.tick * STEP < UNDERCUT_FADE) {
@@ -137,14 +156,20 @@ export class Shots {
     for (const s of v.shots) {
       const { weapon } = s.launch
       const count = s.launch === v.latest ? latestCount : v.shots.length - latestCount
-      const scale = kind === 'Ruckus' ? (weapon === 'super' ? .59 : .67)
-        : kind === 'Sirocco' && weapon === 'signature' ? .61
-        : (count > 1 ? .8 : 1) * (weapon === 'bolt' ? .8 : size)
+      const scale =
+        kind === 'Ruckus'
+          ? weapon === 'super'
+            ? 0.59
+            : 0.67
+          : kind === 'Sirocco' && weapon === 'signature'
+            ? 0.61
+            : (count > 1 ? 0.8 : 1) * (weapon === 'bolt' ? 0.8 : size)
       if (v.item === 'power' || v.item === 'blood' || v.item === 'dig' || v.item === 'spark') {
-        const color = v.item === 'power' ? 0xffaa00 : v.item === 'blood' ? 0xff174e : v.item === 'dig' ? 0xffe37a : 0x6affff
+        const color =
+          v.item === 'power' ? 0xffaa00 : v.item === 'blood' ? 0xff174e : v.item === 'dig' ? 0xffe37a : 0x6affff
         const r = scale * (29 + Math.sin(age * 23) * 3)
-        this.stamp(this.art.glow, s.x, s.y, r * 3.7, 0, .8, color)
-        this.g.circle(s.x, s.y, r).stroke({ color, width: 3, alpha: .9 })
+        this.stamp(this.art.glow, s.x, s.y, r * 3.7, 0, 0.8, color)
+        this.g.circle(s.x, s.y, r).stroke({ color, width: 3, alpha: 0.9 })
       }
       if (s.tunnel) {
         this.tunnel(s, 1, rock)
@@ -157,16 +182,29 @@ export class Shots {
       const left = (fuse.tick - v.ticks) * STEP
       if ('from' in fuse) {
         const ring = 13 + Math.sin(age * 21) * 4
-        this.g.ellipse(x, y, ring, ring * .42).stroke({ color: palette[kind].outer, width: 4 })
-          .ellipse(x, y, ring, ring * .42).stroke({ color: 0xffffff, width: 1.8 })
-        if (!fuse.weather && !origin && !priorOrigin && fuse.kind !== 'lightning' && (!sourceShown || kind !== 'Helio')) {
+        this.g
+          .ellipse(x, y, ring, ring * 0.42)
+          .stroke({ color: palette[kind].outer, width: 4 })
+          .ellipse(x, y, ring, ring * 0.42)
+          .stroke({ color: 0xffffff, width: 1.8 })
+        if (
+          !fuse.weather &&
+          !origin &&
+          !priorOrigin &&
+          fuse.kind !== 'lightning' &&
+          (!sourceShown || kind !== 'Helio')
+        ) {
           const prior = kind === 'Helio' ? v.blasts.findLast(b => b.effect === 'laser') : undefined
           if (prior?.from) {
             const u = clamp((v.ticks - prior.tick) / (fuse.tick - prior.tick), 0, 1)
-            this.source({
-              x: prior.from.x + (fuse.from.x - prior.from.x) * u,
-              y: prior.from.y + (fuse.from.y - prior.from.y) * u,
-            }, kind, age)
+            this.source(
+              {
+                x: prior.from.x + (fuse.from.x - prior.from.x) * u,
+                y: prior.from.y + (fuse.from.y - prior.from.y) * u,
+              },
+              kind,
+              age,
+            )
           } else this.source(fuse.from, kind, age)
           sourceShown = true
         }
@@ -176,14 +214,20 @@ export class Shots {
     }
     for (const b of v.blasts) {
       const since = age - b.tick * STEP
-      if (since > .95) continue
+      if (since > 0.95) continue
       const type = b.effect === 'mine' ? 'Tinker' : kind
       if (b.from && b.effect === 'lightning') this.lightning(b.from, b, since)
       if (b.from && b.effect === 'laser') this.beam(b.from, b, b.weather ? 'Beacon' : type, since)
-      if (b.effect === 'pull' || b.effect === 'push' || b.effect === 'field' ||
-        b.effect === 'dispel' || b.effect === 'frost') this.field(b, since)
+      if (
+        b.effect === 'pull' ||
+        b.effect === 'push' ||
+        b.effect === 'field' ||
+        b.effect === 'dispel' ||
+        b.effect === 'frost'
+      )
+        this.field(b, since)
       if (b.effect === 'drain') {
-        if (since < .24) this.stamp(this.art.glint, b.x, b.y, 79 * fade(since / .24), since * 4)
+        if (since < 0.24) this.stamp(this.art.glint, b.x, b.y, 79 * fade(since / 0.24), since * 4)
         continue
       }
       this.impact(b, type, Math.min(1.34, b.radius / 108), since, rock)
@@ -193,38 +237,44 @@ export class Shots {
   private gates(game: Match, t: number) {
     const entering = game.phase === 'flight'
     const exiting = game.phase === 'impact'
-    const progress = entering ? game.ticks / SWAP_TICKS : exiting ? fade(t / .47) : 0
+    const progress = entering ? game.ticks / SWAP_TICKS : exiting ? fade(t / 0.47) : 0
     if (exiting && !progress) return
     const spin = (exiting ? SWAP_TICKS * STEP + t : t) * 6
     for (const unit of game.units) {
-      const x = unit.x, y = game.terrain.layer(unit.onArch).floor(x)
+      const x = unit.x,
+        y = game.terrain.layer(unit.onArch).floor(x)
       const color = x === Math.min(game.active.x, game.target.x) ? 0x47edff : 0xff79e6
-      const alpha = exiting ? progress : .8
+      const alpha = exiting ? progress : 0.8
       const lift = 125 * progress
-      this.stamp(this.art.glow, x, y - lift * .5, 225, 0, progress, color)
+      this.stamp(this.art.glow, x, y - lift * 0.5, 225, 0, progress, color)
       for (const h of lift ? [0, lift] : [0]) {
-        this.g.ellipse(x, y - h, 82, 17).stroke({ color: 0x342072, width: 9, alpha })
-          .ellipse(x, y - h, 82, 17).stroke({ color, width: 5, alpha })
+        this.g
+          .ellipse(x, y - h, 82, 17)
+          .stroke({ color: 0x342072, width: 9, alpha })
+          .ellipse(x, y - h, 82, 17)
+          .stroke({ color, width: 5, alpha })
       }
       for (let i = 0; i < 10; i++) {
-        const a = i * tau / 10 + spin
-        this.g.star(x + 82 * Math.cos(a), y - lift * (i % 4) / 3 + 17 * Math.sin(a), 4,
-          7, 2.6, a).fill({ color: 0xffffff, alpha })
+        const a = (i * tau) / 10 + spin
+        this.g
+          .star(x + 82 * Math.cos(a), y - (lift * (i % 4)) / 3 + 17 * Math.sin(a), 4, 7, 2.6, a)
+          .fill({ color: 0xffffff, alpha })
       }
     }
   }
 
   private healthBurst(game: Match, age: number, heal = game.itemHP > 0) {
-    const x = game.active.x, y = game.feet(game.side)
-    const f = fade(age / .9)
+    const x = game.active.x,
+      y = game.feet(game.side)
+    const f = fade(age / 0.9)
     const color = heal ? 0x62ff96 : 0xff3059
-    this.stamp(this.art.glow, x, y - 54, 250, 0, f * .68, color)
+    this.stamp(this.art.glow, x, y - 54, 250, 0, f * 0.68, color)
     for (let i = 0; i < 6; i++) {
       const px = x + Math.cos(i * 2.4) * 84
       const py = y - (1 - f) * 125 - 27 * (i % 3)
       const r = f * 12
-      this.g.rect(px - r, py - r * .34, 2 * r, r * .68).fill({ color, alpha: f })
-      if (heal) this.g.rect(px - r * .34, py - r, r * .68, 2 * r).fill({ color, alpha: f })
+      this.g.rect(px - r, py - r * 0.34, 2 * r, r * 0.68).fill({ color, alpha: f })
+      if (heal) this.g.rect(px - r * 0.34, py - r, r * 0.68, 2 * r).fill({ color, alpha: f })
     }
   }
 
@@ -236,21 +286,25 @@ export class Shots {
       const y = ground.floor(m.x) - 11
       const light = m.owner === 0 ? 0x2efff6 : 0xff4266
       const rate = Math.abs(m.x - game.units[1 - m.owner].x) < 215 ? 21 : 7
-      const pulse = .7 + Math.sin(t * rate) * .3
-      const mine = this.stamp(this.payloads.Tinker.signature, m.x, y, 40, .12 * Math.sin(t * rate))
+      const pulse = 0.7 + Math.sin(t * rate) * 0.3
+      const mine = this.stamp(this.payloads.Tinker.signature, m.x, y, 40, 0.12 * Math.sin(t * rate))
       if (game.units[1 - m.owner].x < m.x) mine.scale.x *= -1
       this.stamp(this.art.glow, m.x, y - 15, 29, 0, pulse, light)
-      g.circle(m.x, y - 18, 4).fill(light).stroke({ color: ink, width: 1.5 })
+      g.circle(m.x, y - 18, 4)
+        .fill(light)
+        .stroke({ color: ink, width: 1.5 })
     }
     game.units.forEach((u, i) => {
       if (game.dropTime[i] || !u.hp) return
       const y = game.feet(i) - game.fall[i] - 59
       if (u.shield) {
-        g.ellipse(u.x, y, 75, 73).fill({ color: 0x6cfbff, alpha: .065 })
-          .stroke({ color: 0x96ffff, width: 2.4, alpha: .63 })
+        g.ellipse(u.x, y, 75, 73)
+          .fill({ color: 0x6cfbff, alpha: 0.065 })
+          .stroke({ color: 0x96ffff, width: 2.4, alpha: 0.63 })
         const a = t * 1.7
-        g.moveTo(u.x + 73 * Math.cos(a), y + 73 * Math.sin(a)).arc(u.x, y, 73, a, a + 1)
-          .stroke({ color: 0xf1ffff, width: 4, alpha: .83 })
+        g.moveTo(u.x + 73 * Math.cos(a), y + 73 * Math.sin(a))
+          .arc(u.x, y, 73, a, a + 1)
+          .stroke({ color: 0xf1ffff, width: 4, alpha: 0.83 })
       }
       for (let j = 0; j < u.frost; j++) {
         this.stamp(this.payloads.Floe.super, u.x + (j - (u.frost - 1) / 2) * 22, y + 45, 25, t + j)
@@ -263,44 +317,54 @@ export class Shots {
     const tint = palette[kind]
     const pulse = Math.sin(t * 6)
     const size = 56 + 3 * pulse
-    this.stamp(this.art.glow, x, y, size * 2, 0, .7, tint.outer)
+    this.stamp(this.art.glow, x, y, size * 2, 0, 0.7, tint.outer)
     if (kind === 'Sabre') {
-      this.stamp(this.payloads.Sabre.signature, x, y, size, 1.65 + .15 * pulse)
+      this.stamp(this.payloads.Sabre.signature, x, y, size, 1.65 + 0.15 * pulse)
     } else if (kind === 'Flare') {
       this.stamp(this.payloads.Flare.bolt, x, y, 42, Math.PI / 2)
     } else {
       this.stamp(kind === 'Helio' ? this.payloads.Helio.bolt : this.payloads.Beacon.super, x, y, size)
-      this.g.ellipse(x, y, size * .63, size * .26).stroke({ width: 4, color: tint.outer })
-        .ellipse(x, y, size * .63, size * .26).stroke({ width: 2, color: tint.core })
+      this.g
+        .ellipse(x, y, size * 0.63, size * 0.26)
+        .stroke({ width: 4, color: tint.outer })
+        .ellipse(x, y, size * 0.63, size * 0.26)
+        .stroke({ width: 2, color: tint.core })
     }
   }
 
   private beam(from: Point, to: Point, kind: Mobile, age: number) {
-    if (age >= .29) return
-    const f = fade(age / .29)
+    if (age >= 0.29) return
+    const f = fade(age / 0.29)
     const { outer, core } = palette[kind]
-    for (const [width, color] of [[22, outer], [11, core], [5, 0xffffff]]) {
-      this.effects.moveTo(from.x, from.y).lineTo(to.x, to.y)
-        .stroke({ width: width * Math.sqrt(f), color, alpha: f * (width > 16 ? .65 : 1) })
+    for (const [width, color] of [
+      [22, outer],
+      [11, core],
+      [5, 0xffffff],
+    ]) {
+      this.effects
+        .moveTo(from.x, from.y)
+        .lineTo(to.x, to.y)
+        .stroke({ width: width * Math.sqrt(f), color, alpha: f * (width > 16 ? 0.65 : 1) })
     }
     this.stamp(this.art.glow, from.x, from.y, 106 * f, 0, f, core)
   }
 
   private field(b: Blast, t: number) {
     const { x, y, effect } = b
-    const span = effect === 'field' ? .64 : .51
+    const span = effect === 'field' ? 0.64 : 0.51
     if (t >= span) return
     const g = this.g
     const f = fade(t / span)
     const hue = effect === 'pull' ? 0x75edff : effect === 'push' ? 0xb1fc60 : effect === 'dispel' ? 0xff8aec : 0xa6faff
     const r = effect === 'dispel' ? 190 : b.radius
     const k = effect === 'pull' ? f : 1 - f
-    g.circle(x, y, r).stroke({ color: hue, width: 3, alpha: f * .8 })
+    g.circle(x, y, r).stroke({ color: hue, width: 3, alpha: f * 0.8 })
     g.circle(x, y, r * k).stroke({ color: hue, width: 9 * f, alpha: f })
     const count = effect === 'frost' ? 6 : 12
     for (let i = 0; i < count; i++) {
-      const a = tau * i / count + (effect === 'pull' ? t * 6 : -t * 2)
-      const px = x + r * k * Math.cos(a), py = y + r * k * Math.sin(a)
+      const a = (tau * i) / count + (effect === 'pull' ? t * 6 : -t * 2)
+      const px = x + r * k * Math.cos(a),
+        py = y + r * k * Math.sin(a)
       if (effect === 'frost') this.stamp(this.payloads.Floe.super, px, py, 44, a, f)
       else g.star(px, py, 4, 14 * f, 4 * f, a).fill({ color: 0xfaffff, alpha: f })
     }
@@ -310,15 +374,23 @@ export class Shots {
     const { x, y } = s
     const superShot = weapon === 'super'
     const ammo = this.payloads[mobile]
-    let texture = ammo[weapon], rotation = angle, size = 47 * scale
+    let texture = ammo[weapon],
+      rotation = angle,
+      size = 47 * scale
     if (s.strike) {
       texture = s.strike.kind === 'dive' ? this.payloads.Flare.bolt : this.payloads.Sabre.signature
       size = s.strike.kind === 'dive' ? 46 : 53
     } else if (mobile === 'Tinker') {
-      rotation = weapon === 'bolt' ? t * 15 : s.groundedAt ? .17 * Math.sin(t * 30) : .14 * Math.sin(t * 7)
+      rotation = weapon === 'bolt' ? t * 15 : s.groundedAt ? 0.17 * Math.sin(t * 30) : 0.14 * Math.sin(t * 7)
     } else if (mobile === 'Bastion') {
-      if (superShot && !s.triggered) { texture = ammo.bolt; size *= .68 }
-      if (weapon === 'signature' && s.triggered) { texture = ammo.bolt; size *= .74 }
+      if (superShot && !s.triggered) {
+        texture = ammo.bolt
+        size *= 0.68
+      }
+      if (weapon === 'signature' && s.triggered) {
+        texture = ammo.bolt
+        size *= 0.74
+      }
     } else if (mobile === 'Sirocco') {
       if (superShot && !s.triggered) texture = ammo.bolt
       rotation = t * 17
@@ -328,90 +400,128 @@ export class Shots {
       size *= 1.3
     } else if (mobile === 'Rill' && superShot && s.triggered) {
       texture = ammo.bolt
-      size *= .77
-    } else if (mobile === 'Floe' && superShot || mobile === 'Flux' || mobile === 'Tumbler' ||
-      mobile === 'Quarry' && !superShot || mobile === 'Ruckus' && weapon === 'signature') {
+      size *= 0.77
+    } else if (
+      (mobile === 'Floe' && superShot) ||
+      mobile === 'Flux' ||
+      mobile === 'Tumbler' ||
+      (mobile === 'Quarry' && !superShot) ||
+      (mobile === 'Ruckus' && weapon === 'signature')
+    ) {
       rotation = t * (mobile === 'Tumbler' && s.vx < 0 ? -8 : 8)
-    } else if (mobile === 'Beacon' || mobile === 'Squall' || mobile === 'Pip' && !superShot || mobile === 'Helio') {
-      rotation = .17 * Math.sin(t * 8)
+    } else if (mobile === 'Beacon' || mobile === 'Squall' || (mobile === 'Pip' && !superShot) || mobile === 'Helio') {
+      rotation = 0.17 * Math.sin(t * 8)
     }
     if (s.groundedAt) {
-      const remaining = fade((s.ticks - s.groundedAt) * STEP / (mobile === 'Tinker' ? 2.35 : superShot ? 2.1 : 1.55))
-      this.effects.moveTo(x, y - size * .5).arc(x, y, size * .5, -Math.PI / 2, tau * remaining - Math.PI / 2)
-        .stroke({ color: remaining < .3 ? 0xff4438 : 0xffeb6a, width: 3 })
+      const remaining = fade(((s.ticks - s.groundedAt) * STEP) / (mobile === 'Tinker' ? 2.35 : superShot ? 2.1 : 1.55))
+      this.effects
+        .moveTo(x, y - size * 0.5)
+        .arc(x, y, size * 0.5, -Math.PI / 2, tau * remaining - Math.PI / 2)
+        .stroke({ color: remaining < 0.3 ? 0xff4438 : 0xffeb6a, width: 3 })
     }
     if (superShot && s.triggered && (mobile === 'Bastion' || mobile === 'Sirocco')) {
-      this.stamp(this.art.glow, x, y, size * 2, 0, .9, 0xffd42f)
-      this.g.star(x, y, 8, size * .74, size * .39, t * 6).fill({ color: 0xffdf48, alpha: .78 })
+      this.stamp(this.art.glow, x, y, size * 2, 0, 0.9, 0xffd42f)
+      this.g.star(x, y, 8, size * 0.74, size * 0.39, t * 6).fill({ color: 0xffdf48, alpha: 0.78 })
     }
     const sprite = this.stamp(texture, x, y, size, rotation)
     if (mobile === 'Tinker' && weapon !== 'bolt' && s.vx < 0) sprite.scale.x *= -1
   }
 
   private lightning(from: Point, to: Point, t: number) {
-    if (t >= .34) return
-    const alpha = fade(t / .34)
-    const dx = to.x - from.x, dy = to.y - from.y
+    if (t >= 0.34) return
+    const alpha = fade(t / 0.34)
+    const dx = to.x - from.x,
+      dy = to.y - from.y
     const length = Math.max(1, Math.hypot(dx, dy))
     const parts = Math.max(5, Math.floor(length / 13))
     for (const width of [16, 8, 3]) {
       this.effects.moveTo(from.x, from.y)
       for (let i = 1; i < parts; i++) {
         const offset = Math.sin(i * 46 + Math.floor(t * 28)) * 17
-        this.effects.lineTo(from.x + dx * i / parts - offset * dy / length, from.y + dy * i / parts + offset * dx / length)
+        this.effects.lineTo(
+          from.x + (dx * i) / parts - (offset * dy) / length,
+          from.y + (dy * i) / parts + (offset * dx) / length,
+        )
       }
-      this.effects.lineTo(to.x, to.y).stroke({ width, color: width === 16 ? 0x8138f8 : width === 8 ? 0x58fdff : 0xffffff, alpha })
+      this.effects
+        .lineTo(to.x, to.y)
+        .stroke({ width, color: width === 16 ? 0x8138f8 : width === 8 ? 0x58fdff : 0xffffff, alpha })
     }
-    for (const p of [from, to]) this.stamp(this.art.glow, p.x, p.y, 104, 0, .7 * alpha, 0x60dfff)
+    for (const p of [from, to]) this.stamp(this.art.glow, p.x, p.y, 104, 0, 0.7 * alpha, 0x60dfff)
   }
 
   private charge({ x, y }: Point, kind: Mobile, size: number, power: number, t: number) {
     const { core, outer } = palette[kind]
     const r = (8 + power * 13 + 1.2 * Math.sin(t * 23)) * size
-    this.stamp(this.art.glow, x, y, 5 * r, 0, .8, outer)
-    this.stamp(this.art.glow, x, y, 2.6 * r, 0, .95, core)
+    this.stamp(this.art.glow, x, y, 5 * r, 0, 0.8, outer)
+    this.stamp(this.art.glow, x, y, 2.6 * r, 0, 0.95, core)
     for (let i = 0; i < 8; i++) {
       const f = (i / 8 + t * 1.65) % 1
       const a = i * 2.4 + t * 2
       const d = r + (1 - f) * 32
-      this.stamp(this.art.glint, x + d * Math.cos(a), y + d * Math.sin(a),
-        (6 + 9 * power) * Math.sin(f * Math.PI), a, .95, i % 2 ? core : 0xffffff)
+      this.stamp(
+        this.art.glint,
+        x + d * Math.cos(a),
+        y + d * Math.sin(a),
+        (6 + 9 * power) * Math.sin(f * Math.PI),
+        a,
+        0.95,
+        i % 2 ? core : 0xffffff,
+      )
     }
-    this.g.circle(x, y, r).stroke({ color: core, width: 2, alpha: .88 })
+    this.g.circle(x, y, r).stroke({ color: core, width: 2, alpha: 0.88 })
     if (size > 1) this.g.circle(x, y, r + 6).stroke({ color: 0xffed8b, width: 2 })
   }
 
   private launch({ x, y }: Point, kind: Mobile, size: number, t: number, game: Match) {
     const { outer, core } = palette[kind]
     const a = game.active.angle * RAD
-    const dx = game.facing * Math.cos(a), dy = -Math.sin(a)
-    const f = fade(t / .28)
+    const dx = game.facing * Math.cos(a),
+      dy = -Math.sin(a)
+    const f = fade(t / 0.28)
     const r = (27 + 20 * game.power) * size
     this.stamp(this.art.glow, x, y, 4 * r * f, 0, f, core)
     this.g.circle(x, y, r * (1.2 - f * f)).stroke({ color: outer, width: 7 * f, alpha: f })
     this.g.circle(x, y, r * (1.2 - f * f)).stroke({ color: 0xfffbe4, width: 3 * f, alpha: f })
     for (let i = -3; i <= 3; i++) {
-      const d = r * (1.7 - .36 * Math.abs(i)) * (1 - f * .5)
-      const offset = r * i * .36 * (1 - f)
-      this.g.poly([x - dy * 9 * f, y + dx * 9 * f, x + d * dx - offset * dy, y + d * dy + offset * dx,
-        x + dy * 9 * f, y - dx * 9 * f]).fill({ color: i % 2 ? core : 0xffffff, alpha: f })
+      const d = r * (1.7 - 0.36 * Math.abs(i)) * (1 - f * 0.5)
+      const offset = r * i * 0.36 * (1 - f)
+      this.g
+        .poly([
+          x - dy * 9 * f,
+          y + dx * 9 * f,
+          x + d * dx - offset * dy,
+          y + d * dy + offset * dx,
+          x + dy * 9 * f,
+          y - dx * 9 * f,
+        ])
+        .fill({ color: i % 2 ? core : 0xffffff, alpha: f })
     }
   }
 
   private contact(point: NonNullable<Match['contact']>, kind: Mobile, size: number, t: number, rock: Texture) {
-    if (t >= .45) return
+    if (t >= 0.45) return
     const { x, y } = point
     const { core, outer, fragment } = palette[kind]
     const debris = fragment === 'rock' ? rock : this.art[fragment]
-    const f = fade(t / .45)
+    const f = fade(t / 0.45)
     const r = size * (12 + 62 * (1 - f * f))
-    this.g.ellipse(x, y, r, r * .22).stroke({ color: outer, width: 8 * f, alpha: f })
-      .ellipse(x, y, r, r * .22).stroke({ color: 0xffffff, width: 3 * f, alpha: f })
+    this.g
+      .ellipse(x, y, r, r * 0.22)
+      .stroke({ color: outer, width: 8 * f, alpha: f })
+      .ellipse(x, y, r, r * 0.22)
+      .stroke({ color: 0xffffff, width: 3 * f, alpha: f })
     this.stamp(this.art.glow, x, y, 125 * size, 0, f, core)
     for (let i = -4; i <= 4; i++) {
-      const v = 155 + (i * i * 53) % 155
-      this.stamp(debris, x + i * t * 52 * size, y + (405 * t - v) * t * size,
-        (18 + (i + 4) % 3 * 6) * f * size, i * (.2 + t), f)
+      const v = 155 + ((i * i * 53) % 155)
+      this.stamp(
+        debris,
+        x + i * t * 52 * size,
+        y + (405 * t - v) * t * size,
+        (18 + ((i + 4) % 3) * 6) * f * size,
+        i * (0.2 + t),
+        f,
+      )
     }
   }
 
@@ -420,7 +530,9 @@ export class Shots {
     if (!opacity || !trail.length) return
     const g = this.g
     for (const [width, color, alpha] of [
-      [23, 0x21102e, .82], [16, 0x6624ae, .85], [7, 0xc385ff, .95],
+      [23, 0x21102e, 0.82],
+      [16, 0x6624ae, 0.85],
+      [7, 0xc385ff, 0.95],
     ]) {
       g.moveTo(trail[0].x, trail[0].y)
       for (let i = 3; i < trail.length; i += 3) g.lineTo(trail[i].x, trail[i].y)
@@ -430,12 +542,13 @@ export class Shots {
     for (let i = 0; i < trail.length; i += 4) {
       const p = trail[i]
       const age = (trail.length - i) * STEP
-      const f = fade(age / .6)
+      const f = fade(age / 0.6)
       if (!f) continue
       this.stamp(this.art.glow, p.x, p.y, 16 + 29 * f, 0, f * opacity, 0xed9bff)
       const a = i * 1.7
       const r = 14 + 32 * age
-      const px = p.x + Math.cos(a) * r, py = p.y + Math.sin(a) * r + 76 * age * age
+      const px = p.x + Math.cos(a) * r,
+        py = p.y + Math.sin(a) * r + 76 * age * age
       const chip = i % 8 === 0
       this.stamp(chip ? rock : this.art.glint, px, py, (chip ? 16 : 12) * f, a + age * 9, f * opacity)
     }
@@ -443,26 +556,30 @@ export class Shots {
 
   private drill({ x, y, vx, vy, ticks }: Shot) {
     const angle = Math.atan2(vy, vx)
-    const pulse = Math.sin(ticks * .31)
+    const pulse = Math.sin(ticks * 0.31)
     this.stamp(this.art.glow, x, y, 106 + 8 * pulse, 0, 1, 0xeea3ff)
     this.stamp(this.art.glow, x, y, 75, 0, 1, 0xffffff)
     // The tip of the spiral shell points down and left in the sprite sheet.
     this.stamp(this.payloads.Quarry.signature, x, y, 55, angle - 140 * RAD)
-    const tipX = x + 27 * Math.cos(angle), tipY = y + 27 * Math.sin(angle)
-    this.stamp(this.art.glint, tipX, tipY, 23 + 6 * pulse, angle, .96)
+    const tipX = x + 27 * Math.cos(angle),
+      tipY = y + 27 * Math.sin(angle)
+    this.stamp(this.art.glint, tipX, tipY, 23 + 6 * pulse, angle, 0.96)
   }
 
   private fly(shot: Shot, kind: Mobile, size: number, count: number) {
     const { x, y, vx, vy } = shot
-    const { outer, core } = shot.charged ? { outer: 0x825aff, core: 0xc9ffff }
-      : shot.force ? { outer: 0xff9817, core: 0xffff83 } : palette[kind]
+    const { outer, core } = shot.charged
+      ? { outer: 0x825aff, core: 0xc9ffff }
+      : shot.force
+        ? { outer: 0xff9817, core: 0xffff83 }
+        : palette[kind]
     const t = shot.ticks * STEP
     if (shot.force || shot.charged) {
       const radius = (29 + Math.sin(t * 20) * 2 + 12 * shot.force) * size
-      this.stamp(this.art.glow, x, y, radius * 4.6, 0, .84, outer)
-      this.g.circle(x, y, radius).stroke({ color: core, width: 3.5, alpha: .9 })
+      this.stamp(this.art.glow, x, y, radius * 4.6, 0, 0.84, outer)
+      this.g.circle(x, y, radius).stroke({ color: core, width: 3.5, alpha: 0.9 })
       for (let i = 0; i < 3; i++) {
-        const a = t * 11 + i * tau / 3
+        const a = t * 11 + (i * tau) / 3
         this.g.star(x + Math.cos(a) * radius, y + Math.sin(a) * radius, 4, 8, 2.7, a).fill(0xffffff)
       }
     }
@@ -473,20 +590,25 @@ export class Shots {
       const p = trail[i]
       const f = (i + 1) / 22
       const width = 22 * f * size
-      this.g.moveTo(prior.x, prior.y).lineTo(p.x, p.y)
-        .stroke({ color: outer, width, alpha: .76 * f, cap: 'round' })
-      this.g.moveTo(prior.x, prior.y).lineTo(p.x, p.y)
-        .stroke({ color: core, width: width * .58, alpha: .95 * f, cap: 'round' })
+      this.g
+        .moveTo(prior.x, prior.y)
+        .lineTo(p.x, p.y)
+        .stroke({ color: outer, width, alpha: 0.76 * f, cap: 'round' })
+      this.g
+        .moveTo(prior.x, prior.y)
+        .lineTo(p.x, p.y)
+        .stroke({ color: core, width: width * 0.58, alpha: 0.95 * f, cap: 'round' })
       const a = (shot.ticks - trail.length + i) * 1.76
       const spread = (1 - f) * 21 * size
-      const sx = p.x + spread * Math.cos(a), sy = p.y + spread * Math.sin(a)
+      const sx = p.x + spread * Math.cos(a),
+        sy = p.y + spread * Math.sin(a)
       this.g.circle(sx, sy, 3.3 * f * size).fill(i % 3 ? core : 0xffffbb)
       prior = p
     }
-    this.stamp(this.art.glow, x, y, 79 * size, 0, .68, outer)
+    this.stamp(this.art.glow, x, y, 79 * size, 0, 0.68, outer)
     if (size > 1 && count === 1) {
       for (let i = 0; i < 3; i++) {
-        const a = t * 9 + i * tau / 3
+        const a = t * 9 + (i * tau) / 3
         this.stamp(this.art.glint, x + Math.cos(a) * 34, y + Math.sin(a) * 34, 22, a)
       }
     }
@@ -496,92 +618,113 @@ export class Shots {
   private splash(x: number, y: number, r: number, wave: number) {
     const g = this.g
     for (let i = -4; i <= 4; i++) {
-      const reach = r * (1.06 + .25 * Math.sin(12 + 3.6 * i))
-      const dx = i * reach * .26
-      const dy = -reach * (1.35 - .23 * Math.abs(i))
-      const bend = dx * .48
-      const w = r * .24 * wave
-      const base = y + r * .25
-      g.moveTo(x - w, base).quadraticCurveTo(x + bend - w, y + dy * .86, x + dx, y + dy)
-        .quadraticCurveTo(x + bend + w, y + dy * .46, x + w, base)
+      const reach = r * (1.06 + 0.25 * Math.sin(12 + 3.6 * i))
+      const dx = i * reach * 0.26
+      const dy = -reach * (1.35 - 0.23 * Math.abs(i))
+      const bend = dx * 0.48
+      const w = r * 0.24 * wave
+      const base = y + r * 0.25
+      g.moveTo(x - w, base)
+        .quadraticCurveTo(x + bend - w, y + dy * 0.86, x + dx, y + dy)
+        .quadraticCurveTo(x + bend + w, y + dy * 0.46, x + w, base)
         .fill({ color: i % 2 ? 0x029cfa : 0x47faff, alpha: wave })
-      g.circle(x + dx, y + dy, w * .39).fill({ color: 0xbaffff, alpha: wave })
+      g.circle(x + dx, y + dy, w * 0.39).fill({ color: 0xbaffff, alpha: wave })
     }
-    g.ellipse(x, y + 5, r * 1.15, r * .29).stroke({ color: 0x1bcfee, width: 11 * wave, alpha: wave })
-      .ellipse(x, y + 3, r * 1.15, r * .29).stroke({ color: 0xffffff, width: 4 * wave, alpha: wave })
+    g.ellipse(x, y + 5, r * 1.15, r * 0.29)
+      .stroke({ color: 0x1bcfee, width: 11 * wave, alpha: wave })
+      .ellipse(x, y + 3, r * 1.15, r * 0.29)
+      .stroke({ color: 0xffffff, width: 4 * wave, alpha: wave })
   }
 
   private eruption(x: number, y: number, r: number, wave: number) {
     const g = this.g
     const expansion = 1 - wave
-    for (const [color, width] of [[0x532132, .47], [0xf34215, .41], [0xffae19, .32], [0xfff5a0, .23]]) {
+    for (const [color, width] of [
+      [0x532132, 0.47],
+      [0xf34215, 0.41],
+      [0xffae19, 0.32],
+      [0xfff5a0, 0.23],
+    ]) {
       for (let i = 0; i < 9; i++) {
-        const a = i * tau / 9
-        const d = r * (.34 + .23 * Math.sin(i * 5 + expansion) + expansion * .38) * (width + .54)
-        const radius = r * width * (1 + .36 * Math.cos(i * 2.3)) * Math.sqrt(wave)
-        g.circle(x + d * Math.cos(a), y + d * Math.sin(a) - (20 + 8 * (i % 4)) * expansion, radius)
-          .fill({ color, alpha: Math.min(1, wave * (width > .42 ? 1.55 : 1.25)) })
+        const a = (i * tau) / 9
+        const d = r * (0.34 + 0.23 * Math.sin(i * 5 + expansion) + expansion * 0.38) * (width + 0.54)
+        const radius = r * width * (1 + 0.36 * Math.cos(i * 2.3)) * Math.sqrt(wave)
+        g.circle(x + d * Math.cos(a), y + d * Math.sin(a) - (20 + 8 * (i % 4)) * expansion, radius).fill({
+          color,
+          alpha: Math.min(1, wave * (width > 0.42 ? 1.55 : 1.25)),
+        })
       }
     }
-    g.star(x, y, 9, 1.5 * r * wave, .43 * r * wave, -.3).fill({ color: 0xfff4ad, alpha: wave })
+    g.star(x, y, 9, 1.5 * r * wave, 0.43 * r * wave, -0.3).fill({ color: 0xfff4ad, alpha: wave })
   }
 
   private impact({ x, y }: Point, kind: Mobile, size: number, t: number, rock: Texture) {
-    if (t > .95) return
+    if (t > 0.95) return
     const { outer, core, fragment } = palette[kind]
     const debris = fragment === 'rock' ? rock : this.art[fragment]
     const water = kind === 'Rill'
     const radius = 108 * size
-    const flash = fade(t / .26)
-    const wave = fade(t / .49)
-    const r = radius * (1 - .86 * wave ** 3)
+    const flash = fade(t / 0.26)
+    const wave = fade(t / 0.49)
+    const r = radius * (1 - 0.86 * wave ** 3)
     const g = this.g
     if (wave > 0) {
       if (water) this.splash(x, y, r, wave)
-      else if (['Flare', 'Bastion', 'Tinker', 'Ruckus'].includes(kind))
-        this.eruption(x, y, r, wave)
+      else if (['Flare', 'Bastion', 'Tinker', 'Ruckus'].includes(kind)) this.eruption(x, y, r, wave)
       else {
-        g.circle(x, y, r).fill({ color: outer, alpha: .36 * wave }).stroke({ color: core, width: 7 * wave, alpha: wave })
+        g.circle(x, y, r)
+          .fill({ color: outer, alpha: 0.36 * wave })
+          .stroke({ color: core, width: 7 * wave, alpha: wave })
         for (let i = 0; i < 8; i++) {
-          const a = i * tau / 8 + t
-          const range = r * (.6 + .22 * Math.sin(5 * i))
-          const px = x + Math.cos(a) * range, py = y + Math.sin(a) * range
+          const a = (i * tau) / 8 + t
+          const range = r * (0.6 + 0.22 * Math.sin(5 * i))
+          const px = x + Math.cos(a) * range,
+            py = y + Math.sin(a) * range
           if (kind === 'Pip') {
-            g.circle(px, py, r * .26 * wave).fill({ color: i % 2 ? core : outer, alpha: wave })
-              .circle(px - r * .06, py - r * .08, r * .07 * wave).fill({ color: 0xffffff, alpha: wave })
+            g.circle(px, py, r * 0.26 * wave)
+              .fill({ color: i % 2 ? core : outer, alpha: wave })
+              .circle(px - r * 0.06, py - r * 0.08, r * 0.07 * wave)
+              .fill({ color: 0xffffff, alpha: wave })
           } else g.star(px, py, 4, 26 * wave, 6 * wave, a).fill(i % 2 ? core : 0xffffff)
         }
       }
       if (size > 1) {
         g.circle(x, y, r).stroke({ color: core, width: 5 * wave, alpha: wave })
-        g.circle(x, y, r * .9).stroke({ color: 0xffffff, width: 2 * wave, alpha: wave })
+        g.circle(x, y, r * 0.9).stroke({ color: 0xffffff, width: 2 * wave, alpha: wave })
       }
       for (let i = 0; i < 11; i++) {
-        const a = i * tau / 11
-        const c = Math.cos(a), s = Math.sin(a)
+        const a = (i * tau) / 11
+        const c = Math.cos(a),
+          s = Math.sin(a)
         const inner = r * (1 - wave)
-        const tip = r * (.91 + .46 * Math.sin(i * 4.3))
-        const w = radius * wave * .072
-        g.poly([x + inner * c - w * s, y + inner * s + w * c, x + tip * c, y + tip * s,
-          x + inner * c + w * s, y + inner * s - w * c]).fill({ color: i % 2 ? core : 0xfffee6, alpha: wave })
+        const tip = r * (0.91 + 0.46 * Math.sin(i * 4.3))
+        const w = radius * wave * 0.072
+        g.poly([
+          x + inner * c - w * s,
+          y + inner * s + w * c,
+          x + tip * c,
+          y + tip * s,
+          x + inner * c + w * s,
+          y + inner * s - w * c,
+        ]).fill({ color: i % 2 ? core : 0xfffee6, alpha: wave })
       }
     }
     if (flash > 0) {
       this.stamp(this.art.glow, x, y, radius * 2.5, 0, flash, core)
-      g.circle(x, y, radius * flash * .54).fill({ color: 0xfffbd7, alpha: flash })
+      g.circle(x, y, radius * flash * 0.54).fill({ color: 0xfffbd7, alpha: flash })
       this.stamp(this.art.glint, x, y, radius * 1.7 * flash, 0, flash)
     }
     // Fixed launch angles and velocities keep debris stable across frame rates.
-    for (let i = 0; i < (size > 1 ? 24 : size < .9 ? 9 : 16); i++) {
-      const f = t / (.48 + .11 * (i % 5))
+    for (let i = 0; i < (size > 1 ? 24 : size < 0.9 ? 9 : 16); i++) {
+      const f = t / (0.48 + 0.11 * (i % 5))
       if (f >= 1) continue
       const a = i * 2.4
-      const speed = radius * (2.35 + 1.25 * Math.sin(i * 4.78 + .84))
-      const distance = radius * (.18 + .11 * Math.cos(i * 1.4)) + speed * t
+      const speed = radius * (2.35 + 1.25 * Math.sin(i * 4.78 + 0.84))
+      const distance = radius * (0.18 + 0.11 * Math.cos(i * 1.4)) + speed * t
       const px = x + Math.cos(a) * distance
-      const py = y + Math.sin(a) * distance * .64 + (490 * t - radius * 1.5) * t
-      const scale = size * (9 + i % 4 * 4) * (1 - f * f)
-      this.stamp(debris, px, py, scale, water ? Math.cos(a) * (1 - f) : a + t * 6, fade((f - .6) / .4))
+      const py = y + Math.sin(a) * distance * 0.64 + (490 * t - radius * 1.5) * t
+      const scale = size * (9 + (i % 4) * 4) * (1 - f * f)
+      this.stamp(debris, px, py, scale, water ? Math.cos(a) * (1 - f) : a + t * 6, fade((f - 0.6) / 0.4))
     }
   }
 }

@@ -15,7 +15,9 @@ test('wins a seeded solo game with two salvos and a super, then starts a clean r
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
   await page.goto(game)
   await ready(page)
-  await page.evaluate(() => { Math.random = () => 187 / 2 ** 32 })
+  await page.evaluate(() => {
+    Math.random = () => 187 / 2 ** 32
+  })
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
   await expect(page.locator('#weather')).toHaveAccessibleName('Wind 1 left')
@@ -195,10 +197,11 @@ test('turns with F, the on-screen control and movement, and mirrors the aim dial
   await ready(page)
   await expect(page.locator('#fuel-value')).toHaveText('Unlimited')
   const turn = page.locator('#turn')
-  const direction = () => page.locator('#degrees').evaluate(el => {
-    const pilot = document.querySelector<HTMLElement>('.marker.pilot')!
-    return Math.sign(parseFloat(el.style.left) - parseFloat(pilot.style.left))
-  })
+  const direction = () =>
+    page.locator('#degrees').evaluate(el => {
+      const pilot = document.querySelector<HTMLElement>('.marker.pilot')!
+      return Math.sign(parseFloat(el.style.left) - parseFloat(pilot.style.left))
+    })
   await expect.poll(direction).toBe(1)
   await expect(page.locator('#zoom')).toHaveText('100%')
   for (let i = 0; i < 7; i++) await page.keyboard.press('Equal')
@@ -243,7 +246,9 @@ test('packs both players, previews wind, and spends a two-slot swap only on rele
   await pick('Equip items')
   await page.reload()
   await ready(page)
-  await page.evaluate(() => { Math.random = () => 42 / 2 ** 32 })
+  await page.evaluate(() => {
+    Math.random = () => 42 / 2 ** 32
+  })
   await click('Local duel')
   await click('Start')
   await expect(page.locator('#fuel-value')).toHaveText('160 / 160')

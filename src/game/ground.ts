@@ -4,8 +4,12 @@ import { clamp, distance, type Terrain, WIDTH } from './terrain'
 
 export function onMine(terrain: Terrain, m: Mine, x: number, onArch: boolean) {
   const ground = terrain.beneath(m.x, m.y)
-  return ground === terrain.layer(onArch) && ground.hasGround(m.x) && ground.hasGround(x)
-    && distance(x - m.x, ground.floor(x) - 40 - (ground.floor(m.x) - 12)) < 49
+  return (
+    ground === terrain.layer(onArch) &&
+    ground.hasGround(m.x) &&
+    ground.hasGround(x) &&
+    distance(x - m.x, ground.floor(x) - 40 - (ground.floor(m.x) - 12)) < 49
+  )
 }
 
 export function plant(v: Volley, p: Payload) {
@@ -18,7 +22,8 @@ export function plant(v: Volley, p: Payload) {
   v.planted++
   v.mines.push(mine)
   v.mark(mine, 'stick')
-  if (onMine(v.terrain, mine, v.positions[1 - mine.owner], v.onArch[1 - mine.owner])) explode(v, v.mines.length - 1, p.launch)
+  if (onMine(v.terrain, mine, v.positions[1 - mine.owner], v.onArch[1 - mine.owner]))
+    explode(v, v.mines.length - 1, p.launch)
 }
 
 function explode(v: Volley, index: number, launch = v.latest) {
@@ -36,7 +41,7 @@ export function advanceMines(v: Volley) {
     }
     const x = v.positions[1 - m.owner]
     const dx = x - m.x
-    if (!v.ambush && v.ticks - v.latest.tick <= .4 * HZ && Math.abs(dx) < 215) {
+    if (!v.ambush && v.ticks - v.latest.tick <= 0.4 * HZ && Math.abs(dx) < 215) {
       const next = m.x + Math.sign(dx) * Math.min(Math.abs(dx), 135 * STEP)
       if (ground.hasGround(next) && ground.floor(next) > ground.floor(m.x) - 8) m.x = next
     }
@@ -52,7 +57,8 @@ export function magnet(v: Volley, p: Payload) {
     if (d >= reach) return
     const dx = p.x - v.positions[i]
     const strength = 1 - Math.max(0, d - 40) / (reach - 40)
-    v.pull[i] = v.burst ? -(Math.sign(dx) || (i === v.owner ? v.facing : -v.facing)) * 188 * strength
+    v.pull[i] = v.burst
+      ? -(Math.sign(dx) || (i === v.owner ? v.facing : -v.facing)) * 188 * strength
       : Math.sign(dx) * Math.min(Math.abs(dx), strength * 182)
   })
   v.blast(p, v.burst ? 42 : 27, reach, v.burst ? 71 : 42, { effect: v.burst ? 'push' : 'pull' })
@@ -61,7 +67,8 @@ export function magnet(v: Volley, p: Payload) {
 // Sample the whole slide so even a two-pixel hole can catch a passing rider.
 export function slideRiders(v: Volley) {
   for (let i = 0; i < 2; i++) {
-    const x = v.positions[i], other = v.positions[1 - i]
+    const x = v.positions[i],
+      other = v.positions[1 - i]
     if (!v.pull[i] || !v.ground(i).hasGround(x)) {
       v.pull[i] = 0
       continue
@@ -115,22 +122,22 @@ export function roll(v: Volley, s: Shot) {
   const ground = v.terrain.beneath(s.x, s.y)
   if (!s.groundedAt) {
     s.groundedAt = s.ticks
-    s.vx = clamp(s.vx * .55, -190, 190)
+    s.vx = clamp(s.vx * 0.55, -190, 190)
   }
   if (ground === v.terrain.arch && s.vy < 0 && s.y >= ground.floor(s.x)) {
     s.y = ground.bottom(s.x) + 1
-    s.vy *= -.36
+    s.vy *= -0.36
   } else if (ground.hasGround(s.x) && s.y >= ground.floor(s.x) - 13) {
     s.y = ground.floor(s.x) - 12
     const slope = (ground.floor(s.x + 6) - ground.floor(s.x - 6)) / 12
     if (s.hops < 2 && s.vy > 66) {
       s.hops++
-      s.vy *= -.36
-      s.vx *= .82
+      s.vy *= -0.36
+      s.vx *= 0.82
       v.mark(s, 'skip')
     } else {
       s.vy = 0
-      s.vx = clamp((s.vx + clamp(slope, -1, 1) * 485 * STEP) * .991, -260, 260)
+      s.vx = clamp((s.vx + clamp(slope, -1, 1) * 485 * STEP) * 0.991, -260, 260)
     }
   }
   const hit = v.direct(s)

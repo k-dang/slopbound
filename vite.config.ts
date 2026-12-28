@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { cloudflare } from '@cloudflare/vite-plugin'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, lazyPlugins } from 'vite-plus'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // Keep the library and font licenses with the page, even when shared as a single file.
@@ -30,11 +30,21 @@ export default defineConfig(({ mode }) => {
   const guide = mode === 'guide'
   const online = !['offline', 'guide', 'test'].includes(mode)
   return {
+    test: { dir: 'src' },
+    fmt: { singleQuote: true, semi: false, arrowParens: 'avoid', printWidth: 120 },
+    lint: {
+      rules: {
+        'vite-plus/prefer-vite-plus-imports': 'error',
+        'vite-plus/vitest-matcher-types': 'error',
+      },
+      jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+      options: { typeAware: true, typeCheck: true },
+    },
     define: { ONLINE: JSON.stringify(online) },
-    plugins: [
+    plugins: lazyPlugins(() => [
       online ? cloudflare({ persistState: mode !== 'e2e', remoteBindings: false }) : viteSingleFile(),
       notices(guide),
-    ],
+    ]),
     build: {
       license: true,
       write: !guide,

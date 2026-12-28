@@ -2,7 +2,16 @@ import { decodeRider } from '../game/riders'
 import { arenaIds, arenas } from '../game/terrain'
 import { RoomClient } from '../online/client'
 import { Duel } from '../online/duel'
-import { alphabet, CODE_LENGTH, type Listing, type Loadout, type MapChoice, type RoomView, type Settings, type Update } from '../online/protocol'
+import {
+  alphabet,
+  CODE_LENGTH,
+  type Listing,
+  type Loadout,
+  type MapChoice,
+  type RoomView,
+  type Settings,
+  type Update,
+} from '../online/protocol'
 import type { Sound } from '../sound'
 import { paintArena } from '../view/island'
 import type { World } from '../view/world'
@@ -12,7 +21,7 @@ import { chooseMap, close, content, panel } from './panels'
 
 declare const ONLINE: boolean
 const enabled = typeof ONLINE !== 'undefined' && ONLINE
-const mapName = (map: MapChoice) => map === 'random' ? 'Random map' : arenas[map].name
+const mapName = (map: MapChoice) => (map === 'random' ? 'Random map' : arenas[map].name)
 const nickname = byId('nickname') as HTMLInputElement
 const code = byId('room-code') as HTMLInputElement
 const showAll = byId('show-all') as HTMLInputElement
@@ -45,25 +54,31 @@ export class Multiplayer {
     this.sound = sound
     this.change = change
     this.loadout = loadout
-    this.client = new RoomClient(message => {
-      if (message.type === 'move') {
-        this.finishReplay()
-        this.duel?.move(message)
-      } else this.receive(message)
-    }, (message, lost) => {
-      if (lost) this.browse()
-      if (this.duel) {
-        clearTimeout(this.pending?.timer)
-        this.pending = undefined
-        this.duel.disconnected = true
-      }
-      this.busy(!lost)
-      text(status, message)
-    })
+    this.client = new RoomClient(
+      message => {
+        if (message.type === 'move') {
+          this.finishReplay()
+          this.duel?.move(message)
+        } else this.receive(message)
+      },
+      (message, lost) => {
+        if (lost) this.browse()
+        if (this.duel) {
+          clearTimeout(this.pending?.timer)
+          this.pending = undefined
+          this.duel.disconnected = true
+        }
+        this.busy(!lost)
+        text(status, message)
+      },
+    )
     byId('multiplayer').hidden = !enabled
     byId('multiplayer').onclick = () => this.browse()
     byId('back-home').onclick = () => this.home()
-    byId('leave-room').onclick = () => { this.client.leave(); this.browse() }
+    byId('leave-room').onclick = () => {
+      this.client.leave()
+      this.browse()
+    }
     byId('create-room').onclick = () => this.create()
     byId('refresh').onclick = () => void this.list()
     byId('quick-join').onclick = async () => {
@@ -99,13 +114,19 @@ export class Multiplayer {
     nickname.value = read('slopbound.name') ?? ''
   }
 
-  get visible() { return !screen.hidden }
-  get inLobby() { return this.visible && !lobby.hidden }
+  get visible() {
+    return !screen.hidden
+  }
+  get inLobby() {
+    return this.visible && !lobby.hidden
+  }
   get arena() {
     const map = this.room?.map
     return !map || map === 'random' ? 'bay' : map
   }
-  get editable() { return this.inLobby && this.client.connected && !(this.you === 1 && this.room?.ready) }
+  get editable() {
+    return this.inLobby && this.client.connected && !(this.you === 1 && this.room?.ready)
+  }
 
   openInvite(invite: string) {
     if (!enabled) return
@@ -142,13 +163,17 @@ export class Multiplayer {
     this.change()
     clearInterval(this.refresh)
     void this.list()
-    this.refresh = window.setInterval(() => { if (!document.hidden) void this.list() }, 5000)
+    this.refresh = window.setInterval(() => {
+      if (!document.hidden) void this.list()
+    }, 5000)
   }
 
   private busy(busy: boolean) {
     this.joining = busy
-    browser.querySelectorAll<HTMLButtonElement>('button:not(#back-home)').forEach(b => b.disabled = busy || b.dataset.full === 'true')
-    lobby.querySelectorAll<HTMLButtonElement>('button:not(#leave-room)').forEach(b => b.disabled = busy)
+    browser
+      .querySelectorAll<HTMLButtonElement>('button:not(#back-home)')
+      .forEach(b => (b.disabled = busy || b.dataset.full === 'true'))
+    lobby.querySelectorAll<HTMLButtonElement>('button:not(#leave-room)').forEach(b => (b.disabled = busy))
   }
 
   private async list() {
@@ -178,7 +203,8 @@ export class Multiplayer {
       const row = document.createElement('button')
       row.className = 'listing'
       row.dataset.code = room.code
-      row.innerHTML = '<canvas width="184" height="104"></canvas><span><strong></strong><small></small></span><span></span><b></b>'
+      row.innerHTML =
+        '<canvas width="184" height="104"></canvas><span><strong></strong><small></small></span><span></span><b></b>'
       const canvas = row.querySelector('canvas')!
       const preview = this.thumbnails.get(room.map)
       if (preview) canvas.getContext('2d')!.drawImage(preview, 0, 0)
@@ -189,7 +215,8 @@ export class Multiplayer {
       row.querySelector('strong')!.textContent = room.name
       row.querySelector('small')!.textContent = 'Host · ' + room.host
       row.querySelectorAll('span')[1].textContent = mapName(room.map)
-      row.querySelector('b')!.textContent = room.status === 'open' ? '1/2 · Join' : room.status === 'full' ? '2/2 · Full' : '2/2 · Playing'
+      row.querySelector('b')!.textContent =
+        room.status === 'open' ? '1/2 · Join' : room.status === 'full' ? '2/2 · Full' : '2/2 · Playing'
       row.dataset.full = String(room.status !== 'open')
       row.disabled = this.joining || room.status !== 'open'
       row.onclick = () => this.connect(room.code)
@@ -198,8 +225,14 @@ export class Multiplayer {
     }
     const empty = byId('no-rooms')
     empty.hidden = !!entries.length
-    empty.querySelector('strong')!.textContent = !this.directory ? 'Room service unavailable' : showAll.checked ? 'No public rooms' : 'No open rooms'
-    empty.querySelector('span')!.textContent = this.directory ? 'Create one and invite a friend.' : 'Check your connection and refresh.'
+    empty.querySelector('strong')!.textContent = !this.directory
+      ? 'Room service unavailable'
+      : showAll.checked
+        ? 'No public rooms'
+        : 'No open rooms'
+    empty.querySelector('span')!.textContent = this.directory
+      ? 'Create one and invite a friend.'
+      : 'Check your connection and refresh.'
   }
 
   private name() {
@@ -214,7 +247,7 @@ export class Multiplayer {
   private connect(id: string, settings?: Settings) {
     const name = this.name()
     if (!name || this.joining) return
-    if (!settings && (id.length !== CODE_LENGTH || [...id].some(c => !alphabet.includes(c)))) {
+    if (!settings && (id.length !== CODE_LENGTH || Array.from(id).some(c => !alphabet.includes(c)))) {
       text(status, 'Enter a ' + CODE_LENGTH + '-character room code.')
       code.focus()
       return
@@ -225,24 +258,35 @@ export class Multiplayer {
   private create() {
     const name = this.name()
     if (!name) return
-    content('create-room', `${close}<h2 id="panel-title">Create room</h2>
+    content(
+      'create-room',
+      `${close}<h2 id="panel-title">Create room</h2>
       <form>
         <label>Room name<input name="room" required maxlength="32" autocomplete="off"></label>
-        <label class="room-map">Map<select name="map">${[...arenaIds, 'random' as const].map(id =>
-          `<option value="${id}">${mapName(id)}</option>`).join('')}</select><i data-lucide="chevron-down"></i></label>
+        <label class="room-map">Map<select name="map">${[...arenaIds, 'random' as const]
+          .map(id => `<option value="${id}">${mapName(id)}</option>`)
+          .join('')}</select><i data-lucide="chevron-down"></i></label>
         <label class="privacy"><input type="checkbox" name="private">Private room</label>
         <small>Private rooms are only accessible by code or invite.</small>
         <button type="submit" class="button primary">Create room</button>
-      </form>`)
+      </form>`,
+    )
     const form = panel.querySelector('form')!
     const title = form.querySelector('input')!
     title.value = name + '’s room'
     form.onsubmit = event => {
       event.preventDefault()
-      if (!title.value.trim()) { title.select(); return }
+      if (!title.value.trim()) {
+        title.select()
+        return
+      }
       const values = new FormData(form)
       panel.close()
-      this.connect('new', { name: title.value.trim(), private: values.has('private'), map: values.get('map') as MapChoice })
+      this.connect('new', {
+        name: title.value.trim(),
+        private: values.has('private'),
+        map: values.get('map') as MapChoice,
+      })
     }
     title.select()
   }
@@ -260,7 +304,11 @@ export class Multiplayer {
     const replay = update.replay
     if (replay && this.duel) {
       this.sound.play(this.duel.replay(replay.action), this.duel.game)
-      this.pending = { update, received: performance.now(), timer: window.setTimeout(() => this.finishReplay(), replay.duration) }
+      this.pending = {
+        update,
+        received: performance.now(),
+        timer: window.setTimeout(() => this.finishReplay(), replay.duration),
+      }
     } else this.apply(update)
   }
 
@@ -302,8 +350,18 @@ export class Multiplayer {
       seat.classList.toggle('empty', !player)
       seat.classList.toggle('ready', i === 1 && room.ready)
       text(seat.querySelector('strong')!, player ? player.name + (i === you ? ' (You)' : '') : 'Open seat')
-      text(seat.querySelector('small')!, !player ? 'Waiting' : player.awayUntil ? 'Disconnected'
-        : i === 0 ? 'Room Master' : room.ready ? 'Ready' : 'Preparing')
+      text(
+        seat.querySelector('small')!,
+        !player
+          ? 'Waiting'
+          : player.awayUntil
+            ? 'Disconnected'
+            : i === 0
+              ? 'Room Master'
+              : room.ready
+                ? 'Ready'
+                : 'Preparing',
+      )
       text(seat.querySelector('.chassis')!, player ? this.outfits[i].mobile : '')
     })
     const map = room.map
@@ -314,10 +372,21 @@ export class Multiplayer {
     text(ready, you === 0 ? 'Start match' : room.ready ? 'Unready' : 'Ready')
     ready.disabled = !!away || (you === 0 && !room.ready)
     byId('online-items').innerHTML = room.players[you].pack.map(itemIcon).join('')
-    lobby.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b => b.disabled = !this.editable)
-    text(status, notice || (away ? 'Waiting for ' + away.name + ' to reconnect…' : room.result?.message ||
-      (!guest ? 'Waiting for an opponent…' : you === 0 && !room.ready ? 'Waiting for ' + guest.name + ' to ready up' :
-        you === 1 && room.ready ? 'Waiting for the host to start' : '')))
+    lobby.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b => (b.disabled = !this.editable))
+    text(
+      status,
+      notice ||
+        (away
+          ? 'Waiting for ' + away.name + ' to reconnect…'
+          : room.result?.message ||
+            (!guest
+              ? 'Waiting for an opponent…'
+              : you === 0 && !room.ready
+                ? 'Waiting for ' + guest.name + ' to ready up'
+                : you === 1 && room.ready
+                  ? 'Waiting for the host to start'
+                  : '')),
+    )
     if (entering) this.change()
   }
 

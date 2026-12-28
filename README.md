@@ -6,7 +6,7 @@ A turn-based artillery game built with TypeScript and PixiJS. Play solo, practic
 
 ## Run locally
 
-Install [Node.js](https://nodejs.org/) 24 LTS and [pnpm](https://pnpm.io/installation) 11.10.0, then run these commands in the project root.
+Install [Node.js](https://nodejs.org/) 24 LTS (24.11.0 or newer) and [pnpm](https://pnpm.io/installation) 11.10.0, then run these commands in the project root.
 
 ```sh
 pnpm install --frozen-lockfile

@@ -47,14 +47,22 @@ async function start() {
   let accumulator = 0
   const online = new Multiplayer(world, sound, () => ({ rider: riderId(looks[0]), pack: packs[0] }), changeOnline)
   const canControl = () => !online.duel || online.duel.canAct
-  const inputs = new Controls(world.canvas, camera, sound, () => panel.open || !canControl() ? undefined : game,
-    event => world.pointer(event))
+  const inputs = new Controls(
+    world.canvas,
+    camera,
+    sound,
+    () => (panel.open || !canControl() ? undefined : game),
+    event => world.pointer(event),
+  )
 
   function updateSettings() {
     const settings = [
       ['sound', sound.enabled ? 'volume-2' : 'volume-x', sound.enabled ? 'Mute sound' : 'Enable sound'],
-      ['fullscreen', document.fullscreenElement ? 'minimize' : 'maximize',
-        document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen'],
+      [
+        'fullscreen',
+        document.fullscreenElement ? 'minimize' : 'maximize',
+        document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen',
+      ],
     ]
     for (const [action, icon, label] of settings) {
       document.querySelectorAll<HTMLButtonElement>('[data-action="' + action + '"]').forEach(b => {
@@ -129,7 +137,10 @@ async function start() {
     const name = arenas[game?.terrain.id ?? arena].name
     text(byId('battle-map'), name)
     document.title = 'Slopbound · ' + (online.visible ? 'Multiplayer' : name)
-    world.canvas.setAttribute('aria-label', online.visible ? 'Multiplayer' : name + ' battlefield. Drag the red needle or use W and S to aim.')
+    world.canvas.setAttribute(
+      'aria-label',
+      online.visible ? 'Multiplayer' : name + ' battlefield. Drag the red needle or use W and S to aim.',
+    )
   }
 
   function selectMap(id: ArenaId) {
@@ -197,7 +208,8 @@ async function start() {
 
   function act(action: string) {
     switch (action) {
-      case 'next': case 'previous': {
+      case 'next':
+      case 'previous': {
         const idx = mobiles.indexOf(looks[0].mobile)
         looks[0].mobile = mobiles[(idx + (action === 'next' ? 1 : mobiles.length - 1)) % mobiles.length]
         setLook()
@@ -237,14 +249,20 @@ async function start() {
         }
         inputs.clear(game)
         hud.notify('', 0)
-        itemMenu(packs, game, next => {
-          packs = next
-          packs.forEach((pack, i) => save(packKeys[i], JSON.stringify(pack)))
-          showHomeItems(packs[0])
-          online.equip()
-        }, online.visible || !!online.duel)
+        itemMenu(
+          packs,
+          game,
+          next => {
+            packs = next
+            packs.forEach((pack, i) => save(packKeys[i], JSON.stringify(pack)))
+            showHomeItems(packs[0])
+            online.equip()
+          },
+          online.visible || !!online.duel,
+        )
         break
-      case 'shop': case 'roster': {
+      case 'shop':
+      case 'roster': {
         if (online.duel || (game && !game.ready) || (online.visible && !online.editable)) return
         inputs.clear(game)
         const side = game?.side ?? 0
@@ -259,14 +277,31 @@ async function start() {
         pausedForHelp = !!game
         help(world.art)
         break
-      case 'menu': openPause(); break
-      case 'home': enter(); break
-      case 'restart': if (game && !online.duel) enter(game.mode); break
-      case 'surrender': online.surrender(); panel.close(); break
-      case 'close': close(); break
-      case 'zoom-in': camera.adjust(.1); break
-      case 'zoom-out': camera.adjust(-.1); break
-      case 'full-map': camera.requested = FULL_MAP; break
+      case 'menu':
+        openPause()
+        break
+      case 'home':
+        enter()
+        break
+      case 'restart':
+        if (game && !online.duel) enter(game.mode)
+        break
+      case 'surrender':
+        online.surrender()
+        panel.close()
+        break
+      case 'close':
+        close()
+        break
+      case 'zoom-in':
+        camera.adjust(0.1)
+        break
+      case 'zoom-out':
+        camera.adjust(-0.1)
+        break
+      case 'full-map':
+        camera.requested = FULL_MAP
+        break
     }
   }
 
@@ -287,47 +322,87 @@ async function start() {
     }
     sound.play('click')
   })
-  panel.addEventListener('cancel', event => { event.preventDefault(); close() })
+  panel.addEventListener('cancel', event => {
+    event.preventDefault()
+    close()
+  })
   window.addEventListener('keydown', e => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
     sound.unlock()
-    if (e.code === 'KeyM') { act('sound'); return }
+    if (e.code === 'KeyM') {
+      act('sound')
+      return
+    }
     if (panel.open) {
       if (e.code === 'KeyR' && game?.phase === 'finished') act('restart')
       else if (e.code === 'KeyG' && panel.classList.contains('weather-menu')) close()
       else if (e.code === 'KeyI' && panel.classList.contains('item-menu')) close()
-      else if (e.code === 'KeyP' || ((e.code === 'KeyC' || e.code === 'KeyV') && panel.classList.contains('shop'))) close()
+      else if (e.code === 'KeyP' || ((e.code === 'KeyC' || e.code === 'KeyV') && panel.classList.contains('shop')))
+        close()
       return
     }
     if (online.visible && !online.inLobby) {
       if (e.code === 'Escape') online.home()
       return
     }
-    if (e.code === 'KeyI') { act('items'); return }
-    if (e.code === 'KeyC') { act('shop'); return }
-    if (e.code === 'KeyV') { act('roster'); return }
+    if (e.code === 'KeyI') {
+      act('items')
+      return
+    }
+    if (e.code === 'KeyC') {
+      act('shop')
+      return
+    }
+    if (e.code === 'KeyV') {
+      act('roster')
+      return
+    }
     if (online.visible) return
     if (!game) {
       if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') act(e.code === 'ArrowRight' ? 'next' : 'previous')
       return
     }
     if (!canControl() && /^Digit[1-9]$/.test(e.code)) return
-    if (/^Digit[4-9]$/.test(e.code)) { useSlot(Number(e.code.slice(-1)) - 4); return }
+    if (/^Digit[4-9]$/.test(e.code)) {
+      useSlot(Number(e.code.slice(-1)) - 4)
+      return
+    }
     switch (e.code) {
-      case 'Escape': case 'KeyP': e.preventDefault(); openPause(); break
-      case 'KeyR': act('restart'); break
-      case 'KeyG': act('weather'); break
-      case 'KeyF': act('turn'); break
-      case 'Digit1': game.select('bolt'); break
-      case 'Digit2': game.select('signature'); break
+      case 'Escape':
+      case 'KeyP':
+        e.preventDefault()
+        openPause()
+        break
+      case 'KeyR':
+        act('restart')
+        break
+      case 'KeyG':
+        act('weather')
+        break
+      case 'KeyF':
+        act('turn')
+        break
+      case 'Digit1':
+        game.select('bolt')
+        break
+      case 'Digit2':
+        game.select('signature')
+        break
       case 'Digit3':
-        if (game.ready && !game.superReady) hud.notify('Fire ' + (2 - game.active.energy) + ' more to charge your super')
+        if (game.ready && !game.superReady)
+          hud.notify('Fire ' + (2 - game.active.energy) + ' more to charge your super')
         game.select('super')
         break
-      case 'Digit0': act('full-map'); break
-      case 'Minus': act('zoom-out'); break
-      case 'Equal': act('zoom-in'); break
+      case 'Digit0':
+        act('full-map')
+        break
+      case 'Minus':
+        act('zoom-out')
+        break
+      case 'Equal':
+        act('zoom-in')
+        break
     }
   })
   window.addEventListener('blur', () => {
@@ -351,7 +426,7 @@ async function start() {
   })
 
   function frame(now: number) {
-    const elapsed = Math.max(0, Math.min(.1, (now - previous) / 1000))
+    const elapsed = Math.max(0, Math.min(0.1, (now - previous) / 1000))
     previous = now
     if (!panel.open || online.duel) {
       time += elapsed
@@ -381,7 +456,8 @@ async function start() {
   const weapon = request.get('weapon')
   if (trial && game) {
     if (weapon === 'bolt' || weapon === 'super') game.select(weapon)
-    const angle = Number(request.get('angle')), wind = Number(request.get('wind'))
+    const angle = Number(request.get('angle')),
+      wind = Number(request.get('wind'))
     if (request.has('angle') && Number.isInteger(angle)) game.aim(angle)
     if (request.has('wind') && Number.isInteger(wind) && Math.abs(wind) <= 8) game.wind = wind
   }

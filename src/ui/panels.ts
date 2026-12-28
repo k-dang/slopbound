@@ -8,14 +8,16 @@ import { byId, icons } from './dom'
 
 export const panel = byId('panel') as HTMLDialogElement
 
-export const close = '<button class="disc close" data-action="close" aria-label="Close"><i data-lucide="x"></i></button>'
+export const close =
+  '<button class="disc close" data-action="close" aria-label="Close"><i data-lucide="x"></i></button>'
 const home = '<button class="button" data-action="home"><i data-lucide="house"></i>Home</button>'
 
 const thumb = '<canvas class="thumb" aria-hidden="true" width="184" height="112"></canvas>'
 
 function paintRoster(art: Art) {
-  panel.querySelectorAll<HTMLCanvasElement>('.thumb').forEach((canvas, i) =>
-    paintTile(canvas, art.cast.mounts[mobiles[i]].texture))
+  panel
+    .querySelectorAll<HTMLCanvasElement>('.thumb')
+    .forEach((canvas, i) => paintTile(canvas, art.cast.mounts[mobiles[i]].texture))
 }
 
 export function content(name: string, html: string) {
@@ -28,15 +30,21 @@ export function content(name: string, html: string) {
 
 export function chooseMap(art: Art, current: ArenaId | 'random', select: (id: ArenaId) => void, random?: () => void) {
   const maps = random ? [...arenaIds, 'random' as const] : arenaIds
-  content('map-picker', `${close}<h2 id="panel-title">Choose a map</h2>
-    <div class="map-list">${maps.map(id => {
-      const { name, tip } = id === 'random' ? { name: 'Random map', tip: 'Pick a map at random when the match starts.' } : arenas[id]
-      return `<button class="choice" aria-label="${name}" aria-pressed="${current === id}" aria-describedby="tip-${id}">
+  content(
+    'map-picker',
+    `${close}<h2 id="panel-title">Choose a map</h2>
+    <div class="map-list">${maps
+      .map(id => {
+        const { name, tip } =
+          id === 'random' ? { name: 'Random map', tip: 'Pick a map at random when the match starts.' } : arenas[id]
+        return `<button class="choice" aria-label="${name}" aria-pressed="${current === id}" aria-describedby="tip-${id}">
         <canvas width="800" height="450" aria-hidden="true"></canvas>
         <strong>${name}</strong>
         <span id="tip-${id}">${tip}</span>
       </button>`
-    }).join('')}</div>`)
+      })
+      .join('')}</div>`,
+  )
   panel.querySelectorAll<HTMLButtonElement>('.map-list button').forEach((button, i) => {
     const id = maps[i]
     paintArena(button.querySelector('canvas')!, art, id)
@@ -51,20 +59,32 @@ export function chooseMap(art: Art, current: ArenaId | 'random', select: (id: Ar
 const portrait = '<canvas class="portrait" width="512" height="512"></canvas>'
 
 const categories = {
-  collections: 'Collections', hat: 'Hats', coat: 'Outfits',
-  eyes: 'Glasses', wings: 'Back accessories', mobile: 'Mobiles',
+  collections: 'Collections',
+  hat: 'Hats',
+  coat: 'Outfits',
+  eyes: 'Glasses',
+  wings: 'Back accessories',
+  mobile: 'Mobiles',
 }
 type Category = keyof typeof categories
 type Slot = keyof Outfit
 const cosmetics = Object.keys(gear) as (keyof typeof gear)[]
 
-export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 'roster', equip: (look: Outfit) => void) {
+export function shop(
+  equipped: Outfit,
+  art: Art,
+  arena: ArenaId,
+  open: 'shop' | 'roster',
+  equip: (look: Outfit) => void,
+) {
   const look = { ...equipped }
   const { heads, coats, glasses, wings, mounts } = art.cast
   const pieces = { hat: heads, coat: coats, eyes: [null, ...glasses], wings: [null, ...wings] }
   let category: Category = open === 'shop' ? 'collections' : 'mobile'
 
-  content('shop', `<div class="shop-screen">
+  content(
+    'shop',
+    `<div class="shop-screen">
     <header>
       <button class="button" data-action="close"><i data-lucide="chevron-left"></i>Back</button>
       <h2 id="panel-title">Avatar Shop</h2>
@@ -76,13 +96,14 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
         <div id="gear-list"></div>
         <div id="ability" hidden>
           <div id="limits"></div><div id="ratings"></div>
-          <div class="readout">${['Basic','Signature','Super'].map(label => '<button class="button"><canvas width="96" height="96" aria-hidden="true"></canvas>' + label + '</button>').join('')}</div>
+          <div class="readout">${['Basic', 'Signature', 'Super'].map(label => '<button class="button"><canvas width="96" height="96" aria-hidden="true"></canvas>' + label + '</button>').join('')}</div>
           <div aria-live="polite"><strong></strong> <span></span></div>
         </div>
       </section>
       <section class="catalog frame">
-        <nav aria-label="Shop categories">${Object.entries(categories).map(([key, label]) =>
-          `<button class="button" data-category="${key}">${label}</button>`).join('')}</nav>
+        <nav aria-label="Shop categories">${Object.entries(categories)
+          .map(([key, label]) => `<button class="button" data-category="${key}">${label}</button>`)
+          .join('')}</nav>
         <div id="shelf"></div>
       </section>
     </div>
@@ -91,7 +112,8 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
       <span id="shop-tip"></span>
       <button class="button primary" id="equip">Equip look</button>
     </footer>
-  </div>`)
+  </div>`,
+  )
   for (const container of [panel, panel.querySelector('.stage')!]) {
     const sky = (art.maps[arena].sky.source.resource as HTMLImageElement).cloneNode() as HTMLImageElement
     sky.className = 'shop-sky'
@@ -105,7 +127,7 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
   const tabs = panel.querySelectorAll<HTMLButtonElement>('[data-category]')
   const attacks = ability.querySelectorAll('button')
   const preview = panel.querySelector<HTMLCanvasElement>('.portrait')!
-  const selected = (slot: Slot) => slot === 'mobile' ? mobiles.indexOf(look.mobile) : look[slot]
+  const selected = (slot: Slot) => (slot === 'mobile' ? mobiles.indexOf(look.mobile) : look[slot])
 
   function tile(width: number, height = width) {
     const canvas = document.createElement('canvas')
@@ -115,7 +137,7 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
     return canvas
   }
 
-  function collectionCard({ name, color, look: outfit }: typeof collections[number]) {
+  function collectionCard({ name, color, look: outfit }: (typeof collections)[number]) {
     const button = document.createElement('button')
     button.className = 'choice pick'
     button.style.setProperty('--tint', color)
@@ -230,8 +252,12 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
     refresh()
   }
 
-  tabs.forEach(b => { b.onclick = () => browse(b.dataset.category as Category) })
-  attacks.forEach((b, i) => { b.onclick = () => describe(i) })
+  tabs.forEach(b => {
+    b.onclick = () => browse(b.dataset.category as Category)
+  })
+  attacks.forEach((b, i) => {
+    b.onclick = () => describe(i)
+  })
   byId('mount-name').onclick = () => browse('mobile')
   byId('reset-look').onclick = () => {
     Object.assign(look, equipped)
@@ -241,12 +267,17 @@ export function shop(equipped: Outfit, art: Art, arena: ArenaId, open: 'shop' | 
     for (const slot of cosmetics) look[slot] = Math.floor(Math.random() * gear[slot].length)
     refresh()
   }
-  byId('equip').onclick = () => { equip(look); panel.close() }
+  byId('equip').onclick = () => {
+    equip(look)
+    panel.close()
+  }
   browse(category)
 }
 
 export function help(art: Art) {
-  content('help', `${close}<h2 id="panel-title">How to play</h2>
+  content(
+    'help',
+    `${close}<h2 id="panel-title">How to play</h2>
     <nav aria-label="Help topics">
       <button class="button" aria-controls="controls-guide" aria-pressed="true">Controls</button>
       <button class="button" aria-controls="rules-guide" aria-pressed="false">Battle rules</button>
@@ -283,47 +314,73 @@ export function help(art: Art) {
       </dl>
     </section>
     <section id="shots-guide" tabindex="0" hidden>
-      <div class="specials">${mobiles.map(name => `<div>${thumb}<div><strong>${name}</strong>
+      <div class="specials">${mobiles
+        .map(
+          name => `<div>${thumb}<div><strong>${name}</strong>
         <b>${kits[name].signature.name} · ${kits[name].signature.delay} delay</b>
-        <p>${kits[name].signature.tip}</p></div></div>`).join('')}</div>
+        <p>${kits[name].signature.tip}</p></div></div>`,
+        )
+        .join('')}</div>
     </section>
-    <button class="button primary" data-action="close">Got it</button>`)
+    <button class="button primary" data-action="close">Got it</button>`,
+  )
   const topics = panel.querySelectorAll<HTMLButtonElement>('nav button')
   topics.forEach(button => {
-    button.onclick = () => topics.forEach(topic => {
-      topic.setAttribute('aria-pressed', String(topic === button))
-      byId(topic.getAttribute('aria-controls')!).hidden = topic !== button
-    })
+    button.onclick = () =>
+      topics.forEach(topic => {
+        topic.setAttribute('aria-pressed', String(topic === button))
+        byId(topic.getAttribute('aria-controls')!).hidden = topic !== button
+      })
   })
   paintRoster(art)
 }
 
 export function pause(online = false) {
-  content('pause', `${close}<h2 id="panel-title">${online ? 'Online duel' : 'Paused'}</h2>
+  content(
+    'pause',
+    `${close}<h2 id="panel-title">${online ? 'Online duel' : 'Paused'}</h2>
     ${online ? '<p>The turn clock keeps running.</p>' : ''}
     <div class="pause-actions">
       <button class="button primary" autofocus data-action="close"><i data-lucide="play"></i>Resume</button>
-      ${online ? '<button class="button danger" data-action="surrender"><i data-lucide="flag"></i>Surrender</button>' : `
+      ${
+        online
+          ? '<button class="button danger" data-action="surrender"><i data-lucide="flag"></i>Surrender</button>'
+          : `
       <button class="button" data-action="restart"><i data-lucide="refresh-cw"></i>Restart match</button>
       <button class="button" data-action="help"><i data-lucide="circle-help"></i>How to play</button>
-      ${home}`}
+      ${home}`
+      }
     </div>
-    <div class="settings"><button class="disc" data-action="sound"></button><button class="disc" data-action="fullscreen"></button></div>`)
+    <div class="settings"><button class="disc" data-action="sound"></button><button class="disc" data-action="fullscreen"></button></div>`,
+  )
 }
 
 export function finish(game: Match, art: Art) {
   const [left, right] = game.units
   const draw = !left.hp && !right.hp
   const solo = game.mode === 'solo'
-  const outcome = draw ? 'Draw' : solo ? left.hp ? 'Victory!' : 'Defeat' : left.hp ? 'Player 1 wins!' : 'Player 2 wins!'
+  const outcome = draw
+    ? 'Draw'
+    : solo
+      ? left.hp
+        ? 'Victory!'
+        : 'Defeat'
+      : left.hp
+        ? 'Player 1 wins!'
+        : 'Player 2 wins!'
   const riders = draw ? [left, right] : [left.hp ? left : right]
-  content('finish', `<div class="result-art">${portrait.repeat(riders.length)}</div>
+  content(
+    'finish',
+    `<div class="result-art">${portrait.repeat(riders.length)}</div>
     <h2 id="panel-title">${outcome}</h2>
     <p>Round ${game.round}${game.dropTime.some(Boolean) ? ' · Ring out!' : ''}</p>
     <div class="two result-score">
       <b class="pilot">${solo ? 'You' : 'Player 1'} <strong>${left.hp} HP</strong></b>
       <b class="rival">${solo ? 'CPU' : 'Player 2'} <strong>${right.hp} HP</strong></b>
     </div>
-    <div class="two">${home}<button class="button primary" autofocus data-action="restart"><i data-lucide="refresh-cw"></i>Rematch</button></div>`)
-  panel.querySelectorAll<HTMLCanvasElement>('canvas').forEach((canvas, i) => paintPortrait(canvas, riders[i].loadout, art))
+    <div class="two">${home}<button class="button primary" autofocus data-action="restart"><i data-lucide="refresh-cw"></i>Rematch</button></div>`,
+  )
+  panel
+    .querySelectorAll<HTMLCanvasElement>('canvas')
+    .forEach((canvas, i) => paintPortrait(canvas, riders[i].loadout, art))
 }

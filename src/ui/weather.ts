@@ -49,7 +49,7 @@ function turns(n: number) {
 function location(cell: Cell) {
   if (cell.gust) return cell.gust < 0 ? 'Wind 8 left' : 'Wind 8 right'
   if (!halfWidth(cell.kind) && cell.kind !== 'orbit') return 'Both riders'
-  return cell.x < WIDTH * .45 ? 'Left' : cell.x > WIDTH * .55 ? 'Right' : 'Center'
+  return cell.x < WIDTH * 0.45 ? 'Left' : cell.x > WIDTH * 0.55 ? 'Right' : 'Center'
 }
 
 export function paintForecast(game: Match) {
@@ -57,7 +57,7 @@ export function paintForecast(game: Match) {
   const { kind } = game.weather
   const practice = game.mode === 'practice'
   const { name, tip } = skies[kind]
-  const left = turns(2 - game.turn % 2)
+  const left = turns(2 - (game.turn % 2))
   const future = game.forecast.slice(1)
   const next = future.map(cell => skies[cell.kind].name + ' · ' + location(cell)).join(' → ')
   button.dataset.sky = kind
@@ -65,29 +65,37 @@ export function paintForecast(game: Match) {
   button.setAttribute('aria-description', button.title)
   button.innerHTML = `<span class="sky-now">${icon(kind)}
       <span><strong>${name}</strong><small>${practice ? 'Practice' : left}</small></span></span>
-    <span class="sky-next">${practice ? '<strong>Weather</strong><kbd>G</kbd> ▾'
-      : '<small>Next</small>' + future.map(c => icon(c.kind)).join('')}</span>`
+    <span class="sky-next">${
+      practice
+        ? '<strong>Weather</strong><kbd>G</kbd> ▾'
+        : '<small>Next</small>' + future.map(c => icon(c.kind)).join('')
+    }</span>`
 }
 
 export function weatherMenu(game: Match) {
   const practice = game.mode === 'practice'
-  const kinds = practice ? Object.keys(skies) as Weather[] : game.forecast.map(c => c.kind)
-  const remaining = 2 - game.turn % 2
+  const kinds = practice ? (Object.keys(skies) as Weather[]) : game.forecast.map(c => c.kind)
+  const remaining = 2 - (game.turn % 2)
   const tag = practice ? 'button' : 'div'
   const title = practice ? 'Practice weather' : 'Weather forecast'
-  const note = practice ? 'Pick an effect to keep for every shot.'
+  const note = practice
+    ? 'Pick an effect to keep for every shot.'
     : 'Weather changes every two turns, including extra turns.'
-  content('weather-menu', `${close}<h2 id="panel-title">${title}</h2><p>${note}</p>
-    <div class="sky-list ${practice ? 'pick-sky' : ''}">${kinds.map((kind, i) => {
-      const { name, tip } = skies[kind]
-      const active = kind === game.weather.kind
-      const when = i === 0 ? 'Now · ' + turns(remaining) + ' left' : 'In ' + turns(remaining + (i - 1) * 2)
-      const detail = practice ? ''
-        : '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
-      return `<${tag} class="choice sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
+  content(
+    'weather-menu',
+    `${close}<h2 id="panel-title">${title}</h2><p>${note}</p>
+    <div class="sky-list ${practice ? 'pick-sky' : ''}">${kinds
+      .map((kind, i) => {
+        const { name, tip } = skies[kind]
+        const active = kind === game.weather.kind
+        const when = i === 0 ? 'Now · ' + turns(remaining) + ' left' : 'In ' + turns(remaining + (i - 1) * 2)
+        const detail = practice ? '' : '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
+        return `<${tag} class="choice sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
         ${icon(kind)}<span><strong>${name}</strong>${detail}<span id="sky-${i}">${practice && kind === 'moon' ? 'Heals 5 HP per turn, 10 for creatures. Practice refills HP.' : tip}</span></span></${tag}>`
-    }).join('')}</div>
-    ${practice ? '' : '<button class="button primary" data-action="close">Back to battle</button>'}`)
+      })
+      .join('')}</div>
+    ${practice ? '' : '<button class="button primary" data-action="close">Back to battle</button>'}`,
+  )
   panel.querySelectorAll<HTMLButtonElement>('.sky-option[aria-pressed]').forEach((b, i) => {
     b.onclick = () => {
       game.setWeather(kinds[i])

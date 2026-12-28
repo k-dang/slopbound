@@ -3,8 +3,19 @@ import { HZ, Match } from '../game/match'
 import { decodeRider, riderId } from '../game/riders'
 import { arenaIds } from '../game/terrain'
 import {
-  play, RECONNECT_MS, TURN_MS, type Action, type Command, type Join, type Listing, type Loadout,
-  type MapChoice, type Move, type Profile, type RoomView, type Update,
+  play,
+  RECONNECT_MS,
+  TURN_MS,
+  type Action,
+  type Command,
+  type Join,
+  type Listing,
+  type Loadout,
+  type MapChoice,
+  type Move,
+  type Profile,
+  type RoomView,
+  type Update,
 } from './protocol'
 
 // Only the view is broadcast. Tokens stay with the room and their individual owners.
@@ -34,7 +45,12 @@ function player(profile: Profile) {
   return { name: profile.name.trim(), rider: profile.rider, pack: profile.pack }
 }
 
-export function join(data: RoomData | undefined, code: string, request: Join, now: number): { data: RoomData; token: string } | string {
+export function join(
+  data: RoomData | undefined,
+  code: string,
+  request: Join,
+  now: number,
+): { data: RoomData; token: string } | string {
   if (request.type === 'resume') {
     const index = data?.tokens.indexOf(request.token) ?? -1
     if (!data || index < 0) return 'Your seat has expired.'
@@ -69,7 +85,10 @@ export function join(data: RoomData | undefined, code: string, request: Join, no
 export function listing(view: RoomView): Listing | undefined {
   if (view.private || !view.players.length || view.players[0].awayUntil) return
   return {
-    name: view.name, code: view.code, host: view.players[0].name, map: view.battle?.board.map ?? view.map,
+    name: view.name,
+    code: view.code,
+    host: view.players[0].name,
+    map: view.battle?.board.map ?? view.map,
     status: view.battle ? 'playing' : view.players.length === 2 ? 'full' : 'open',
   }
 }
@@ -101,7 +120,10 @@ export function disconnect(data: RoomData, side: number, now: number) {
 
 export function nextDeadline(data: RoomData) {
   const { players, battle } = data.view
-  return Math.min(...players.map(p => p.awayUntil ?? Infinity), data.pausedAt === undefined && battle ? battle.deadline : Infinity)
+  return Math.min(
+    ...players.map(p => p.awayUntil ?? Infinity),
+    data.pausedAt === undefined && battle ? battle.deadline : Infinity,
+  )
 }
 
 export function expire(data: RoomData, now: number): Change | undefined {
@@ -133,12 +155,25 @@ function start(data: RoomData, now: number) {
   const [host, guest] = view.players
   const map = view.map === 'random' ? arenaIds[Math.floor(Math.random() * arenaIds.length)] : view.map
   data.first = data.first === undefined ? Math.floor(Math.random() * 2) : 1 - data.first
-  const game = new Match('local', crypto.getRandomValues(new Uint32Array(1))[0], decodeRider(host.rider),
-    decodeRider(guest.rider), [host.pack, guest.pack], map, data.first)
+  const game = new Match(
+    'local',
+    crypto.getRandomValues(new Uint32Array(1))[0],
+    decodeRider(host.rider),
+    decodeRider(guest.rider),
+    [host.pack, guest.pack],
+    map,
+    data.first,
+  )
   data.spent = 0
   view.ready = false
   delete view.result
-  view.battle = { id: crypto.randomUUID(), board: game.checkpoint(), opens: now, deadline: now + TURN_MS, misses: [0, 0] }
+  view.battle = {
+    id: crypto.randomUUID(),
+    board: game.checkpoint(),
+    opens: now,
+    deadline: now + TURN_MS,
+    misses: [0, 0],
+  }
 }
 
 export function command(data: RoomData, side: number, input: Command, now: number): Change | string {
@@ -157,7 +192,13 @@ export function command(data: RoomData, side: number, input: Command, now: numbe
       players[side].pack = input.loadout.pack
     } else if (input.type === 'ready' && side === 1 && typeof input.ready === 'boolean' && input.map === view.map) {
       view.ready = input.ready
-    } else if (input.type === 'start' && side === 0 && view.ready && players.length === 2 && !players.some(p => p.awayUntil)) {
+    } else if (
+      input.type === 'start' &&
+      side === 0 &&
+      view.ready &&
+      players.length === 2 &&
+      !players.some(p => p.awayUntil)
+    ) {
       start(data, now)
     } else return 'Room settings changed. Check the lobby.'
     return {}
@@ -167,16 +208,24 @@ export function command(data: RoomData, side: number, input: Command, now: numbe
     finish(data, 1 - side, 'Surrender')
     return {}
   }
-  if ((input.type !== 'move' && input.type !== 'fire') || data.pausedAt !== undefined || now < battle.opens || now >= battle.deadline ||
-      input.turn !== battle.board.turn || side !== battle.board.side) return 'Wait for your turn.'
+  if (
+    (input.type !== 'move' && input.type !== 'fire') ||
+    data.pausedAt !== undefined ||
+    now < battle.opens ||
+    now >= battle.deadline ||
+    input.turn !== battle.board.turn ||
+    side !== battle.board.side
+  )
+    return 'Wait for your turn.'
   const game = Match.restore(battle.board)
-  const action: Action = input.type === 'move'
-    ? { type: 'move', facing: input.facing, steps: input.steps }
-    : { type: 'fire', angle: input.angle, weapon: input.weapon, slot: input.slot, charge: input.charge }
+  const action: Action =
+    input.type === 'move'
+      ? { type: 'move', facing: input.facing, steps: input.steps }
+      : { type: 'fire', angle: input.angle, weapon: input.weapon, slot: input.slot, charge: input.charge }
   if (!Number.isInteger(action.type === 'move' ? action.steps : action.charge)) return 'Invalid action.'
   const ticks = action.type === 'move' ? Math.abs(action.steps) : action.charge
   // Allow a short burst of batched input, but never more than the elapsed turn budget.
-  if (data.spent + ticks > (now - battle.opens + 200) * HZ / 1000 || !play(game, action)) return 'Invalid action.'
+  if (data.spent + ticks > ((now - battle.opens + 200) * HZ) / 1000 || !play(game, action)) return 'Invalid action.'
   data.spent += ticks
   const duration = game.resolveAction()
   battle.board = game.checkpoint()

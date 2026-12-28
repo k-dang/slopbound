@@ -5,8 +5,15 @@ import type { Duel } from './online/duel'
 
 type Hold = 'left' | 'right' | 'down' | 'up' | 'fire'
 const keys: Record<string, Hold> = {
-  KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'fire',
+  KeyA: 'left',
+  ArrowLeft: 'left',
+  KeyD: 'right',
+  ArrowRight: 'right',
+  KeyW: 'up',
+  ArrowUp: 'up',
+  KeyS: 'down',
+  ArrowDown: 'down',
+  Space: 'fire',
 }
 
 export class Controls {
@@ -14,10 +21,17 @@ export class Controls {
   private readonly held = new Map<string, Hold>()
   private repeat = 0
   private drag?: number
-  get dragging() { return this.drag !== undefined }
+  get dragging() {
+    return this.drag !== undefined
+  }
 
-  constructor(canvas: HTMLCanvasElement, camera: Camera, sound: Sound, current: () => Match | undefined,
-    cursor: (event: PointerEvent) => { x: number; y: number }) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    camera: Camera,
+    sound: Sound,
+    current: () => Match | undefined,
+    cursor: (event: PointerEvent) => { x: number; y: number },
+  ) {
     const begin = (id: string, key: Hold) => {
       const game = current()
       if (!game || this.held.has(id) || this.holding(key)) return
@@ -103,12 +117,16 @@ export class Controls {
       canvas.style.cursor = angle === undefined ? 'default' : this.dragging ? 'grabbing' : 'grab'
       if (angle !== undefined && this.drag === e.pointerId) game.aim(angle)
     })
-    canvas.addEventListener('wheel', e => {
-      if (current() && !e.ctrlKey) {
-        e.preventDefault()
-        camera.adjust(-Math.sign(e.deltaY) * .1)
-      }
-    }, { passive: false })
+    canvas.addEventListener(
+      'wheel',
+      e => {
+        if (current() && !e.ctrlKey) {
+          e.preventDefault()
+          camera.adjust(-Math.sign(e.deltaY) * 0.1)
+        }
+      },
+      { passive: false },
+    )
   }
 
   private holding(key: Hold) {

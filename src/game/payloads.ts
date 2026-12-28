@@ -18,33 +18,51 @@ export function deploy(v: Volley, origin: Shot) {
   const heavy = mobile === 'Quarry' || mobile === 'Pip'
   const speed = Math.hypot(origin.vx, origin.vy) * (heavy ? 1.07 : 1)
   const aim = Math.atan2(origin.vy, origin.vx * v.facing)
-  let count = 1, spread = 0, scatter = 0
+  let count = 1,
+    spread = 0,
+    scatter = 0
   switch (mobile) {
     case 'Tinker':
       count = basic ? 3 : burst ? 1 : 2
-      if (!basic) scatter = .062
+      if (!basic) scatter = 0.062
       break
     case 'Ruckus':
       count = basic ? 4 : burst ? 9 : 6
       spread = basic ? 3.2 : burst ? 2.65 : 3.8
-      scatter = basic ? .022 : burst ? .014 : .021
+      scatter = basic ? 0.022 : burst ? 0.014 : 0.021
       break
     case 'Flare':
-      if (weapon === 'signature') { count = 4; spread = 4; scatter = .026 }
+      if (weapon === 'signature') {
+        count = 4
+        spread = 4
+        scatter = 0.026
+      }
       break
     case 'Sirocco':
-      if (weapon === 'signature') { count = 4; spread = .54; scatter = .007 }
+      if (weapon === 'signature') {
+        count = 4
+        spread = 0.54
+        scatter = 0.007
+      }
       break
     case 'Tumbler':
-      if (weapon === 'signature') { count = 4; spread = 1.5; scatter = .023 }
+      if (weapon === 'signature') {
+        count = 4
+        spread = 1.5
+        scatter = 0.023
+      }
       break
     case 'Beacon':
-      if (weapon === 'signature') { count = 3; scatter = .035 }
+      if (weapon === 'signature') {
+        count = 3
+        scatter = 0.035
+      }
       break
     case 'Pip':
       if (weapon === 'signature') count = 3
       break
-    case 'Rune': case 'Rill':
+    case 'Rune':
+    case 'Rill':
       if (weapon === 'signature') count = 2
   }
   for (let i = 0; i < count; i++) {
@@ -60,9 +78,10 @@ export function deploy(v: Volley, origin: Shot) {
 // Displace the path incrementally. A strand can hit rock while its partner keeps flying.
 function weave(v: Volley, s: Shot) {
   const t = s.ticks * STEP
-  let x = 0, y = 0
+  let x = 0,
+    y = 0
   if (v.mobile === 'Tinker') {
-    const a = t * 10 + s.lane * Math.PI * 2 / 3
+    const a = t * 10 + (s.lane * Math.PI * 2) / 3
     const r = 30 * Math.min(1, t * 5)
     x = Math.cos(a) * r
     y = Math.sin(a) * r
@@ -73,7 +92,7 @@ function weave(v: Volley, s: Shot) {
   } else {
     const radius = v.mobile === 'Rill' ? 46 * clamp((2.4 - t) / 1.35, 0, 1) : 33
     y = s.lane * 2 * radius * Math.sin(t * 8)
-    x = y * .42
+    x = y * 0.42
   }
   s.x += v.facing * (x - s.offsetX)
   s.y += y - s.offset
@@ -83,10 +102,12 @@ function weave(v: Volley, s: Shot) {
 
 function undercut(v: Volley, s: Shot, fromX: number, fromY: number) {
   // Check the path between ticks so a fast shot can't skip a narrow hole or ledge.
-  const dx = s.x - fromX, dy = s.y - fromY
+  const dx = s.x - fromX,
+    dy = s.y - fromY
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))))
   for (let i = 1; i <= steps; i++) {
-    const x = fromX + dx * i / steps, y = fromY + dy * i / steps
+    const x = fromX + (dx * i) / steps,
+      y = fromY + (dy * i) / steps
     if (x < 0 || x >= WIDTH || y > HEIGHT) return true
     const solid = !!v.terrain.solidAt(x, y)
     if (solid === s.tunnel) continue
@@ -102,8 +123,8 @@ function undercut(v: Volley, s: Shot, fromX: number, fromY: number) {
     // Keep the entry height and direction when shooting up through a bank.
     s.tunnel = true
     s.trail.length = 0
-    s.vy = clamp(s.vy * .67, -365, 365)
-    s.vx *= .81
+    s.vy = clamp(s.vy * 0.67, -365, 365)
+    s.vx *= 0.81
     v.mark(s, 'dig')
     return false
   }
@@ -127,7 +148,7 @@ function scan(v: Volley, s: Shot) {
   v.game.units.forEach((unit, i) => {
     const mask = 1 << i
     const inside = v.separation(s, unit) < 42
-    if (inside && !(s.inside & mask) && (i !== v.owner || s.ticks > .32 * HZ)) {
+    if (inside && !(s.inside & mask) && (i !== v.owner || s.ticks > 0.32 * HZ)) {
       weatherImpact(v, s)
       support(v, s)
     }
@@ -149,8 +170,11 @@ export function advancePayload(v: Volley, s: Shot) {
     const drift = mobile === 'Sirocco' ? 3.8 : mobile === 'Flare' ? 1.65 : 1
     const heavy = mobile === 'Quarry' || mobile === 'Pip'
     s.integrate(s.groundedAt ? 0 : v.game.wind * 4.8 * drift, heavy ? 1.22 : 1)
-    if ((mobile === 'Tinker' && basic) ||
-      (weapon === 'signature' && (mobile === 'Pip' || mobile === 'Rune' || mobile === 'Rill'))) weave(v, s)
+    if (
+      (mobile === 'Tinker' && basic) ||
+      (weapon === 'signature' && (mobile === 'Pip' || mobile === 'Rune' || mobile === 'Rill'))
+    )
+      weave(v, s)
     crossWeather(v.game.weather, s, x)
   }
   if (mobile === 'Quarry' && weapon === 'signature') return undercut(v, s, x, y)
@@ -192,8 +216,8 @@ export function advancePayload(v: Volley, s: Shot) {
     v.blast(s, 19, 94, 58)
     s.triggered = true
     s.impactTick = s.ticks
-    s.vx *= .72
-    s.vy *= .72
+    s.vx *= 0.72
+    s.vy *= 0.72
     v.mark(s, 'split')
     return false
   }
@@ -224,14 +248,17 @@ function impact(v: Volley, s: Shot, basic: boolean) {
     case 'Quarry':
       v.blast(s, burst ? 61 : 33, burst ? 133 : 99, burst ? 78 : 64)
       break
-    case 'Beacon': case 'Flux':
+    case 'Beacon':
+    case 'Flux':
       if (basic) {
         v.blast(s, mobile === 'Beacon' ? 20 : 18, 99, 49)
         v.schedule(s, 'echo', 25)
       } else if (mobile === 'Flux') magnet(v, s)
       else support(v, s)
       break
-    case 'Squall': case 'Helio': case 'Sabre':
+    case 'Squall':
+    case 'Helio':
+    case 'Sabre':
       support(v, s)
       break
     case 'Rune':

@@ -28,7 +28,7 @@ export function* weatherSequence(seed: number, spawn: readonly [number, number])
   let kind = opening[(seed >>> 0) % opening.length]
   let remaining = cycle.filter(k => k !== kind)
   while (true) {
-    const fraction = .25 + roll(3) * .25
+    const fraction = 0.25 + roll(3) * 0.25
     const x = Math.round(spawn[0] + (spawn[1] - spawn[0]) * fraction)
     yield { kind, x, gust: kind === 'meteor' ? (roll(2) ? 8 : -8) : undefined }
     if (!remaining.length) remaining = [...cycle]
@@ -59,7 +59,7 @@ export function crossWeather(cell: Cell, s: Shot, previousX: number) {
       s.reflections++
     }
   } else if (Math.abs(s.x - cell.x) <= half) {
-    if (cell.kind === 'force') s.force = Math.min(.4, s.force + .8 / HZ)
+    if (cell.kind === 'force') s.force = Math.min(0.4, s.force + 0.8 / HZ)
     else s.charged = true
   }
 }

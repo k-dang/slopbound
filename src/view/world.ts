@@ -26,8 +26,14 @@ export class World {
   static async create(canvas: HTMLCanvasElement) {
     const app = new Application()
     await app.init({
-      canvas, width: VIEW_WIDTH, height: 900, preference: 'webgl', autoStart: false,
-      antialias: true, background: 0x323059, powerPreference: 'low-power',
+      canvas,
+      width: VIEW_WIDTH,
+      height: 900,
+      preference: 'webgl',
+      autoStart: false,
+      antialias: true,
+      background: 0x323059,
+      powerPreference: 'low-power',
     })
     return new World(app, await loadArt())
   }
@@ -37,7 +43,7 @@ export class World {
     this.app = app
     this.canvas = app.canvas
     this.sky = new Sprite(art.maps.bay.sky)
-    this.sky.anchor.set(.5, 0)
+    this.sky.anchor.set(0.5, 0)
     this.island = new Island(art, app.renderer.type === RendererType.CANVAS)
     this.riders = [new Rider(art), new Rider(art)]
     this.shots = new Shots(art)
@@ -53,26 +59,37 @@ export class World {
     const height = Math.round(bounds.height * scale)
     this.camera.height = height
     this.camera.bottom = (hudTop.getBoundingClientRect().top - bounds.top) * scale - 15
-    this.app.renderer.resize(VIEW_WIDTH, height, clamp(devicePixelRatio / scale, .65, 1.8))
+    this.app.renderer.resize(VIEW_WIDTH, height, clamp(devicePixelRatio / scale, 0.65, 1.8))
     this.platforms.clear()
     this.seats = seats.map((seat, i) => {
       const box = seat.getBoundingClientRect()
       const x = (box.left + box.width / 2 - bounds.left) * scale
-      const size = Math.min(box.width, box.height) * scale * .91
-      const y = (box.top + box.height / 2 - bounds.top) * scale + size * .4
-      const rx = size * .51, ry = size * .085
-      this.platforms.ellipse(x, y + ry * .45, rx, ry).fill(0x061746)
-        .ellipse(x, y + ry * .28, rx, ry).fill(i ? 0xad3522 : 0x164bb3)
-        .ellipse(x, y, rx, ry).fill(0xf0fcff).stroke({ color: 0x061746, width: size * .009 })
-        .ellipse(x, y, rx * .96, ry * .86).fill(i ? 0xff8951 : 0x54c6ff)
-        .ellipse(x, y, rx * .86, ry * .68).fill(i ? 0xffddae : 0xcfedff)
+      const size = Math.min(box.width, box.height) * scale * 0.91
+      const y = (box.top + box.height / 2 - bounds.top) * scale + size * 0.4
+      const rx = size * 0.51,
+        ry = size * 0.085
+      this.platforms
+        .ellipse(x, y + ry * 0.45, rx, ry)
+        .fill(0x061746)
+        .ellipse(x, y + ry * 0.28, rx, ry)
+        .fill(i ? 0xad3522 : 0x164bb3)
+        .ellipse(x, y, rx, ry)
+        .fill(0xf0fcff)
+        .stroke({ color: 0x061746, width: size * 0.009 })
+        .ellipse(x, y, rx * 0.96, ry * 0.86)
+        .fill(i ? 0xff8951 : 0x54c6ff)
+        .ellipse(x, y, rx * 0.86, ry * 0.68)
+        .fill(i ? 0xffddae : 0xcfedff)
       return { x, y, size }
     })
   }
 
   pointer(event: PointerEvent) {
     const rect = this.canvas.getBoundingClientRect()
-    return { x: (event.clientX - rect.left) * VIEW_WIDTH / rect.width, y: (event.clientY - rect.top) * VIEW_WIDTH / rect.width }
+    return {
+      x: ((event.clientX - rect.left) * VIEW_WIDTH) / rect.width,
+      y: ((event.clientY - rect.top) * VIEW_WIDTH) / rect.width,
+    }
   }
 
   private backdrop(id: ArenaId, drift: number, lift: number) {
@@ -82,7 +99,7 @@ export class World {
     const width = Math.max(VIEW_WIDTH + 144, (h - Math.min(0, lift)) * ratio)
     this.sky.setSize(width, width / ratio)
     // Keep the main landmark in the portrait crop.
-    const focus = id === 'sunspire' || id === 'shoals' ? .18 : id === 'moonwake' ? -.18 : 0
+    const focus = id === 'sunspire' || id === 'shoals' ? 0.18 : id === 'moonwake' ? -0.18 : 0
     const offset = Math.max(0, width - VIEW_WIDTH * 1.2) * focus
     this.sky.position.set(VIEW_WIDTH / 2 + drift + offset, Math.min(0, lift))
   }
@@ -106,7 +123,7 @@ export class World {
     const camera = this.camera
     this.platforms.visible = false
     this.island.root.visible = this.riders[0].root.visible = true
-    this.backdrop(match.terrain.id, (WIDTH / 2 - camera.center) * FULL_MAP * .18, camera.lift * .24)
+    this.backdrop(match.terrain.id, (WIDTH / 2 - camera.center) * FULL_MAP * 0.18, camera.lift * 0.24)
     this.ground.position.set(camera.x(0), camera.y(0))
     this.ground.scale.set(camera.zoom)
     this.atmosphere.draw(match, camera, time, this.sky)

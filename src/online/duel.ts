@@ -27,8 +27,12 @@ export class Duel {
     this.send = send
   }
 
-  private get now() { return performance.now() + this.offset }
-  get mine() { return this.battle.board.side === this.you }
+  private get now() {
+    return performance.now() + this.offset
+  }
+  get mine() {
+    return this.battle.board.side === this.you
+  }
   get seconds() {
     const until = this.awayUntil ?? this.battle.deadline
     return Math.max(0, Math.ceil(Math.min(this.awayUntil ? Infinity : TURN_MS, until - this.now) / 1000))
@@ -37,7 +41,9 @@ export class Duel {
     return this.disconnected ? 'Reconnecting…' : this.awayUntil ? 'Waiting for opponent · ' + this.seconds + 's' : ''
   }
   get canAct() {
-    return this.mine && !this.waiting && !this.connection && this.now >= this.battle.opens && this.now < this.battle.deadline
+    return (
+      this.mine && !this.waiting && !this.connection && this.now >= this.battle.opens && this.now < this.battle.deadline
+    )
   }
 
   private submit(action: Action) {
@@ -67,7 +73,8 @@ export class Duel {
     const x = this.game.active.x
     const cue = this.game.tick(move)
     if (x !== this.game.active.x || this.game.phase === 'impact') this.steps += move
-    if (Math.abs(this.steps) >= MOVE_TICKS || !move || !this.game.ready || this.facing !== this.game.facing) this.flush()
+    if (Math.abs(this.steps) >= MOVE_TICKS || !move || !this.game.ready || this.facing !== this.game.facing)
+      this.flush()
     if (!this.game.ready && this.game.phase !== 'charge') this.waiting = true
     return cue
   }
@@ -76,7 +83,10 @@ export class Duel {
     if (!this.canAct || this.game.phase !== 'charge') return
     this.flush()
     this.submit({
-      type: 'fire', angle: this.game.active.angle, weapon: this.game.weapon, slot: this.game.armed?.slot,
+      type: 'fire',
+      angle: this.game.active.angle,
+      weapon: this.game.weapon,
+      slot: this.game.armed?.slot,
       charge: Math.min(this.game.ticks, FULL_CHARGE),
     })
     this.waiting = true

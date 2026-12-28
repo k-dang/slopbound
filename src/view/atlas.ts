@@ -35,7 +35,11 @@ function steeringColumn() {
   canvas.height = 156
   const ctx = canvas.getContext('2d')!
   ctx.lineCap = ctx.lineJoin = 'round'
-  for (const [width, color] of [[26, '#31162c'], [15, '#75463a'], [7, '#ffbc4c']] as const) {
+  for (const [width, color] of [
+    [26, '#31162c'],
+    [15, '#75463a'],
+    [7, '#ffbc4c'],
+  ] as const) {
     ctx.strokeStyle = color
     ctx.lineWidth = width
     ctx.beginPath()
@@ -45,7 +49,7 @@ function steeringColumn() {
     ctx.lineTo(101, 15)
     ctx.stroke()
   }
-  return part(Texture.from(canvas), 0, 0, 112, 156, 0, 138, .5)
+  return part(Texture.from(canvas), 0, 0, 112, 156, 0, 138, 0.5)
 }
 
 function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Texture) {
@@ -67,40 +71,40 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
   }
   // Two rows each of heads, bodies and accessories. The monocle occupies the last cell.
   const piece = (i: number, px: number, py: number, scale: number) =>
-    part(collections, i % 5 * 336, Math.floor(i / 5) * 336, 336, 336, px, py, scale)
+    part(collections, (i % 5) * 336, Math.floor(i / 5) * 336, 336, 336, px, py, scale)
   return {
     column: steeringColumn(),
     mounts,
     coats: [
-      part(riders, 0, 406, 409, 391, 180, 253, .445),
-      part(riders, 409, 406, 437, 391, 205, 253, .445),
-      part(riders, 848, 406, 402, 391, 167, 253, .445),
-      ...Array.from({ length: 10 }, (_, i) => piece(10 + i, 151, 210, .58)),
+      part(riders, 0, 406, 409, 391, 180, 253, 0.445),
+      part(riders, 409, 406, 437, 391, 205, 253, 0.445),
+      part(riders, 848, 406, 402, 391, 167, 253, 0.445),
+      ...Array.from({ length: 10 }, (_, i) => piece(10 + i, 151, 210, 0.58)),
     ],
     heads: [
-      part(riders, 12, 0, 390, 387, 232, 353, .54),
-      part(riders, 402, 0, 445, 387, 253, 353, .54),
-      part(riders, 848, 0, 406, 387, 217, 353, .54),
-      ...Array.from({ length: 10 }, (_, i) => piece(i, 194, 280, .72)),
+      part(riders, 12, 0, 390, 387, 232, 353, 0.54),
+      part(riders, 402, 0, 445, 387, 253, 353, 0.54),
+      part(riders, 848, 0, 406, 387, 217, 353, 0.54),
+      ...Array.from({ length: 10 }, (_, i) => piece(i, 194, 280, 0.72)),
     ],
     wings: [
-      part(riders, 0, 807, 405, 425, 358, 330, .415),
-      part(riders, 409, 807, 431, 425, 365, 330, .415),
-      part(riders, 848, 807, 406, 425, 349, 330, .415),
-      piece(20, 266, 249, .55),
-      piece(21, 304, 249, .55),
-      piece(22, 303, 175, .42),
-      piece(23, 266, 249, .55),
-      piece(24, 304, 189, .55),
-      piece(25, 610, 412, .28),
-      piece(26, 266, 249, .55),
-      piece(27, 266, 249, .55),
-      piece(28, 266, 249, .55),
+      part(riders, 0, 807, 405, 425, 358, 330, 0.415),
+      part(riders, 409, 807, 431, 425, 365, 330, 0.415),
+      part(riders, 848, 807, 406, 425, 349, 330, 0.415),
+      piece(20, 266, 249, 0.55),
+      piece(21, 304, 249, 0.55),
+      piece(22, 303, 175, 0.42),
+      piece(23, 266, 249, 0.55),
+      piece(24, 304, 189, 0.55),
+      piece(25, 610, 412, 0.28),
+      piece(26, 266, 249, 0.55),
+      piece(27, 266, 249, 0.55),
+      piece(28, 266, 249, 0.55),
     ],
     glasses: [
-      part(gear, 64, 56, 176, 78, 86, 37, .63),
-      part(gear, 320, 56, 176, 78, 86, 37, .65),
-      piece(29, 292, 162, .19),
+      part(gear, 64, 56, 176, 78, 86, 37, 0.63),
+      part(gear, 320, 56, 176, 78, 86, 37, 0.65),
+      piece(29, 292, 162, 0.19),
     ],
   }
 }
@@ -120,13 +124,19 @@ export function riderLayers(art: Art, look: Outfit) {
   ]
 }
 
-export function paintPortrait(canvas: HTMLCanvasElement, look: Outfit, art: Art, crop: 'full' | 'face' | 'rider' = 'full') {
+export function paintPortrait(
+  canvas: HTMLCanvasElement,
+  look: Outfit,
+  art: Art,
+  crop: 'full' | 'face' | 'rider' = 'full',
+) {
   const ctx = canvas.getContext('2d')!
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.save()
   ctx.imageSmoothingQuality = 'high'
   const layers = riderLayers(art, look)
-  const hips = layers[2], head = layers[4]
+  const hips = layers[2],
+    head = layers[4]
   const extra = Math.max(0, head.part.py * head.part.scale - head.y + 8)
   const size = crop === 'face' ? 244 : crop === 'rider' ? 340 : 512 + extra
   ctx.scale(canvas.width / size, canvas.height / size)
@@ -138,8 +148,17 @@ export function paintPortrait(canvas: HTMLCanvasElement, look: Outfit, art: Art,
     if (!part) continue
     const { texture, px, py, scale } = part
     const f = texture.frame
-    ctx.drawImage(texture.source.resource, f.x, f.y, f.width, f.height,
-      x - px * scale, y - py * scale, f.width * scale, f.height * scale)
+    ctx.drawImage(
+      texture.source.resource,
+      f.x,
+      f.y,
+      f.width,
+      f.height,
+      x - px * scale,
+      y - py * scale,
+      f.width * scale,
+      f.height * scale,
+    )
   }
   ctx.restore()
 }
@@ -150,8 +169,17 @@ export function paintTile(canvas: HTMLCanvasElement, texture: Texture) {
   const k = Math.min(canvas.width / f.width, canvas.height / f.height)
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(texture.source.resource, f.x, f.y, f.width, f.height,
-    (canvas.width - f.width * k) / 2, (canvas.height - f.height * k) / 2, f.width * k, f.height * k)
+  ctx.drawImage(
+    texture.source.resource,
+    f.x,
+    f.y,
+    f.width,
+    f.height,
+    (canvas.width - f.width * k) / 2,
+    (canvas.height - f.height * k) / 2,
+    f.width * k,
+    f.height * k,
+  )
 }
 
 async function texture(url: string) {
@@ -182,20 +210,39 @@ function battlefield(id: 'sunspire' | 'shoals', strip: Texture, inset: Texture) 
   canvas.width = ART_WIDTH
   canvas.height = ART_HEIGHT
   const ctx = canvas.getContext('2d')!
-  const base = strip.frame, detail = inset.frame
+  const base = strip.frame,
+    detail = inset.frame
   const span = works ? ART_WIDTH / 2 : ART_WIDTH
   const width = works ? 204 : 360
   const left = (ART_WIDTH - width) / 2
   for (let x = 0; x < ART_WIDTH; x++) {
-    const i = Math.round(x * MAP_SCALE / 2)
+    const i = Math.round((x * MAP_SCALE) / 2)
     if (surface[i] >= bottom[i]) continue
     const y = !works && x >= left && x < left + width ? 670 : surface[i] / MAP_SCALE
     const thickness = Math.max(bottom[i] / MAP_SCALE - y, works ? 0 : 200)
-    ctx.drawImage(strip.source.resource, base.x + x % span * base.width / span, base.y,
-      base.width / span, base.height, x, y - 2, 1, thickness + 4)
+    ctx.drawImage(
+      strip.source.resource,
+      base.x + ((x % span) * base.width) / span,
+      base.y,
+      base.width / span,
+      base.height,
+      x,
+      y - 2,
+      1,
+      thickness + 4,
+    )
   }
-  ctx.drawImage(inset.source.resource, detail.x, detail.y, detail.width, detail.height,
-    left, works ? 622 : 417, width, works ? 214 : 270)
+  ctx.drawImage(
+    inset.source.resource,
+    detail.x,
+    detail.y,
+    detail.width,
+    detail.height,
+    left,
+    works ? 622 : 417,
+    width,
+    works ? 214 : 270,
+  )
   return Texture.from(canvas)
 }
 
@@ -205,7 +252,7 @@ function glowTexture() {
   const ctx = canvas.getContext('2d')!
   const light = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
   light.addColorStop(0, '#fff')
-  light.addColorStop(.36, '#ffffffaa')
+  light.addColorStop(0.36, '#ffffffaa')
   light.addColorStop(1, '#ffffff00')
   ctx.fillStyle = light
   ctx.fillRect(0, 0, 128, 128)
@@ -243,12 +290,29 @@ function silhouette(id: 'roost' | 'moonwake', sheet: Texture) {
   return Texture.from(canvas)
 }
 
-function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture, sea: Texture,
-  strata: Texture, decor: Texture, roost: Texture, wings: Texture, moon: Texture, ferry: Texture) {
+function landscapes(
+  bay: Texture,
+  cliff: Texture,
+  foliage: Texture,
+  sun: Texture,
+  sea: Texture,
+  strata: Texture,
+  decor: Texture,
+  roost: Texture,
+  wings: Texture,
+  moon: Texture,
+  ferry: Texture,
+) {
   const tile = (sheet: Texture, x: number, y: number, w: number, h: number) =>
     new Texture({ source: sheet.source, frame: new Rectangle(x, y, w, h) })
-  const prop = (texture: Texture, x: number, size: number, foot = .92, center = .5, sway = false) =>
-    ({ texture, x: x * MAP_SCALE, size: size * MAP_SCALE, foot, center, sway })
+  const prop = (texture: Texture, x: number, size: number, foot = 0.92, center = 0.5, sway = false) => ({
+    texture,
+    x: x * MAP_SCALE,
+    size: size * MAP_SCALE,
+    foot,
+    center,
+    sway,
+  })
   const palm = tile(foliage, 48, 0, 570, 669)
   const pinkPalm = tile(foliage, 664, 30, 546, 637)
   const hibiscus = tile(foliage, 30, 780, 570, 346)
@@ -262,38 +326,91 @@ function landscapes(bay: Texture, cliff: Texture, foliage: Texture, sun: Texture
   const conch = tile(decor, 1052, 624, 444, 336)
   return {
     bay: {
-      sky: bay, cliff, props: [
-        prop(palm, 115, 209, .89, .3, true), prop(pinkPalm, 1474, 201, .89, .7, true),
-        prop(hibiscus, 214, 112, .81), prop(hibiscus, 1509, 134, .81), prop(hibiscus, 83, 110, .81),
-        ...[34, 158, 330, 547, 597, 706, 994, 1030, 1278, 1330, 1465, 1562]
-          .map(x => prop(daisies, x, 42 + x % 35, .81)),
+      sky: bay,
+      cliff,
+      props: [
+        prop(palm, 115, 209, 0.89, 0.3, true),
+        prop(pinkPalm, 1474, 201, 0.89, 0.7, true),
+        prop(hibiscus, 214, 112, 0.81),
+        prop(hibiscus, 1509, 134, 0.81),
+        prop(hibiscus, 83, 110, 0.81),
+        ...[34, 158, 330, 547, 597, 706, 994, 1030, 1278, 1330, 1465, 1562].map(x =>
+          prop(daisies, x, 42 + (x % 35), 0.81),
+        ),
       ],
     },
     sunspire: {
-      sky: sun, cliff: battlefield('sunspire', deck, furnace), props: [
-        prop(hatch, 215, 62), prop(hatch, 577, 60), prop(hatch, 1023, 60), prop(hatch, 1385, 62),
-      ],
+      sky: sun,
+      cliff: battlefield('sunspire', deck, furnace),
+      props: [prop(hatch, 215, 62), prop(hatch, 577, 60), prop(hatch, 1023, 60), prop(hatch, 1385, 62)],
     },
     shoals: {
-      sky: sea, cliff: battlefield('shoals', shore, stone), props: [
-        prop(lighthouse, 42, 98), prop(conch, 336, 45), prop(conch, 493, 49),
-        prop(conch, 1134, 40), prop(conch, 1288, 49), prop(lighthouse, 1550, 97),
+      sky: sea,
+      cliff: battlefield('shoals', shore, stone),
+      props: [
+        prop(lighthouse, 42, 98),
+        prop(conch, 336, 45),
+        prop(conch, 493, 49),
+        prop(conch, 1134, 40),
+        prop(conch, 1288, 49),
+        prop(lighthouse, 1550, 97),
       ],
     },
     roost: {
-      sky: roost, cliff: silhouette('roost', wings), props: [],
+      sky: roost,
+      cliff: silhouette('roost', wings),
+      props: [],
     },
     moonwake: {
-      sky: moon, cliff: silhouette('moonwake', ferry), props: [],
+      sky: moon,
+      cliff: silhouette('moonwake', ferry),
+      props: [],
     },
   }
 }
 
 export async function loadArt() {
-  const [sky, cliff, gear, mounts, riders, collections, fragments, foliage, ordnance, arcana,
-    sun, sea, strata, decor, roost, wings, moon, ferry] = await Promise.all(
-    [skyURL, cliffURL, eyewearURL, vanguardURL, riderURL, collectionsURL, fragmentsURL, plantsURL, ordnanceURL, arcanaURL,
-      sunURL, seaURL, strataURL, decorURL, roostURL, wingsURL, moonURL, ferryURL].map(texture))
+  const [
+    sky,
+    cliff,
+    gear,
+    mounts,
+    riders,
+    collections,
+    fragments,
+    foliage,
+    ordnance,
+    arcana,
+    sun,
+    sea,
+    strata,
+    decor,
+    roost,
+    wings,
+    moon,
+    ferry,
+  ] = await Promise.all(
+    [
+      skyURL,
+      cliffURL,
+      eyewearURL,
+      vanguardURL,
+      riderURL,
+      collectionsURL,
+      fragmentsURL,
+      plantsURL,
+      ordnanceURL,
+      arcanaURL,
+      sunURL,
+      seaURL,
+      strataURL,
+      decorURL,
+      roostURL,
+      wingsURL,
+      moonURL,
+      ferryURL,
+    ].map(texture),
+  )
   for (const sheet of [gear, mounts, riders, collections, fragments, foliage, ordnance, arcana, decor]) {
     sheet.source.autoGenerateMipmaps = true
   }
@@ -304,11 +421,14 @@ export async function loadArt() {
   const shots = {
     glow: glowTexture(),
     debris: {
-      bay: rock, shoals: rock,
+      bay: rock,
+      shoals: rock,
       sunspire: new Texture({ source: decor.source, frame: new Rectangle(1119, 100, 346, 326) }),
-      roost: shard(wings, 487, 221), moonwake: shard(ferry, 357, 137),
+      roost: shard(wings, 487, 221),
+      moonwake: shard(ferry, 357, 137),
     },
-    drop: frame(108, 66, 285, 400), glint: frame(1124, 96, 309, 327),
+    drop: frame(108, 66, 285, 400),
+    glint: frame(1124, 96, 309, 327),
   }
   const layers = cast(mounts, riders, gear, collections)
   return { maps, shots, payloads: ammoSheets(ordnance, arcana), pieces: mountPieces(layers.mounts), cast: layers }

@@ -14,21 +14,40 @@ for (let row = 0; row < 2; row++) {
 }
 
 // The Canvas fallback and map picker sample the same texture interval as the mesh.
-function paintColumn(ctx: CanvasRenderingContext2D, rock: Texture, x: number, y: number,
-  height: number, top: number, bottom: number) {
+function paintColumn(
+  ctx: CanvasRenderingContext2D,
+  rock: Texture,
+  x: number,
+  y: number,
+  height: number,
+  top: number,
+  bottom: number,
+) {
   const f = rock.frame
-  ctx.drawImage(rock.source.resource, f.x + x * f.width / WIDTH, f.y + top * f.height,
-    2 * f.width / WIDTH, (bottom - top) * f.height, x, y, 2, height)
+  ctx.drawImage(
+    rock.source.resource,
+    f.x + (x * f.width) / WIDTH,
+    f.y + top * f.height,
+    (2 * f.width) / WIDTH,
+    (bottom - top) * f.height,
+    x,
+    y,
+    2,
+    height,
+  )
 }
 
 // Skip collinear samples so a long slope takes only one stroke segment.
 function bends(line: Float32Array, i: number) {
-  return Math.abs(line[i - 1] + line[i + 1] - 2 * line[i]) > .00025
+  return Math.abs(line[i - 1] + line[i + 1] - 2 * line[i]) > 0.00025
 }
 
 // Outline each surviving stretch independently so even a narrow hole stays visible.
 function outline(path: Graphics | CanvasRenderingContext2D, terrain: Surface) {
-  const { heights, base: { bottom } } = terrain
+  const {
+    heights,
+    base: { bottom },
+  } = terrain
   for (let i = 0; i < columns; i++) {
     if (heights[i] >= bottom[i]) continue
     const start = i
@@ -71,7 +90,9 @@ export class Island {
       this.cliff = new Sprite(Texture.from(canvas))
     } else {
       const geometry = new MeshGeometry({
-        positions: new Float32Array(columns * 8), uvs: new Float32Array(columns * 8), indices,
+        positions: new Float32Array(columns * 8),
+        uvs: new Float32Array(columns * 8),
+        indices,
       })
       this.cliff = new Mesh({ geometry, texture: art.maps.bay.cliff })
     }
@@ -83,7 +104,8 @@ export class Island {
     const rock = this.maps[terrain.id].cliff
     if (this.cliff instanceof Mesh) this.cliff.texture = rock
     const geometry = this.cliff instanceof Mesh ? this.cliff.geometry : undefined
-    const ctx: CanvasRenderingContext2D | undefined = geometry ? undefined
+    const ctx: CanvasRenderingContext2D | undefined = geometry
+      ? undefined
       : this.cliff.texture.source.resource.getContext('2d')
     const layers = terrain.arch ? [terrain, terrain.arch] : [terrain]
     if (ctx) {
@@ -118,7 +140,7 @@ export class Island {
     this.line.clear()
     if (world) {
       for (const layer of layers) outline(this.line, layer)
-      this.line.stroke({ width: 3.75, color: 0x1a132a, alpha: .92, join: 'round' })
+      this.line.stroke({ width: 3.75, color: 0x1a132a, alpha: 0.92, join: 'round' })
     }
     for (const { id, image, x, size } of this.props) {
       image.visible = id === terrain.id
@@ -135,9 +157,11 @@ export class Island {
     if (terrain !== this.lastTerrain || terrain.revision !== this.revision) this.rebuild(terrain)
     for (const { id, image, x, size, sway } of this.props) {
       if (id !== terrain.id) continue
-      image.visible = terrain.hasGround(x) && terrain.floor(x) < terrain.base.surface[Math.round(x / 2)] + 10
-        && !riders.some(u => Math.abs(image.x - u) < Math.max(60, size / 2))
-      if (sway) image.rotation = Math.sin(time * 1.35 + image.x) * .023
+      image.visible =
+        terrain.hasGround(x) &&
+        terrain.floor(x) < terrain.base.surface[Math.round(x / 2)] + 10 &&
+        !riders.some(u => Math.abs(image.x - u) < Math.max(60, size / 2))
+      if (sway) image.rotation = Math.sin(time * 1.35 + image.x) * 0.023
     }
   }
 }
@@ -156,14 +180,14 @@ export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId | 'r
     })
     ctx.fillStyle = '#06174655'
     ctx.fillRect(0, 0, width, height)
-    ctx.font = height * .77 + 'px "Lilita One", sans-serif'
+    ctx.font = height * 0.77 + 'px "Lilita One", sans-serif'
     ctx.textAlign = 'center'
     ctx.strokeStyle = '#061746'
-    ctx.lineWidth = height * .09
+    ctx.lineWidth = height * 0.09
     ctx.lineJoin = 'round'
-    ctx.strokeText('?', width / 2, height * .735)
+    ctx.strokeText('?', width / 2, height * 0.735)
     ctx.fillStyle = '#d8fa39'
-    ctx.fillText('?', width / 2, height * .735)
+    ctx.fillText('?', width / 2, height * 0.735)
     ctx.restore()
     return
   }
@@ -174,9 +198,18 @@ export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId | 'r
   ctx.drawImage(sky.source.resource, 0, 0, WIDTH, HEIGHT)
   for (const { texture, x, size, foot, center } of props) {
     const f = texture.frame
-    const h = size * f.height / f.width
-    ctx.drawImage(texture.source.resource, f.x, f.y, f.width, f.height, x - size * center,
-      terrain.floor(x) - foot * h, size, h)
+    const h = (size * f.height) / f.width
+    ctx.drawImage(
+      texture.source.resource,
+      f.x,
+      f.y,
+      f.width,
+      f.height,
+      x - size * center,
+      terrain.floor(x) - foot * h,
+      size,
+      h,
+    )
   }
   for (const layer of terrain.arch ? [terrain, terrain.arch] : [terrain]) {
     const { surface, depth, bottom } = layer.base

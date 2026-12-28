@@ -23,7 +23,8 @@ function marker(side: string) {
   const team = document.querySelector('.team.' + side)!
   const shell = document.createElement('div')
   shell.className = 'marker ' + side
-  shell.innerHTML = '<em></em><div><span></span><b></b><small></small></div><i><u></u><s></s></i><output hidden></output>'
+  shell.innerHTML =
+    '<em></em><div><span></span><b></b><small></small></div><i><u></u><s></s></i><output hidden></output>'
   if (side === 'rival') {
     const cheer = document.createElement('aside')
     cheer.textContent = 'Nice shot!'
@@ -32,9 +33,18 @@ function marker(side: string) {
   }
   byId('markers').appendChild(shell)
   return {
-    player: team.querySelector('span')!, score: team.querySelector('b')!, max: team.querySelector('small')!,
-    launchTick: 0, shell, tag: shell.querySelector('em')!, status: shell.querySelector('small')!, hp: shell.querySelector('b')!,
-    name: shell.querySelector('span')!, bar: shell.querySelector('u')!, shield: shell.querySelector('s')!, damage: shell.querySelector('output')!,
+    player: team.querySelector('span')!,
+    score: team.querySelector('b')!,
+    max: team.querySelector('small')!,
+    launchTick: 0,
+    shell,
+    tag: shell.querySelector('em')!,
+    status: shell.querySelector('small')!,
+    hp: shell.querySelector('b')!,
+    name: shell.querySelector('span')!,
+    bar: shell.querySelector('u')!,
+    shield: shell.querySelector('s')!,
+    damage: shell.querySelector('output')!,
   }
 }
 
@@ -55,7 +65,10 @@ export class BattleUI {
   private readonly orderTitle = byId('riders').querySelector<HTMLSpanElement>('header span')!
   private readonly shiftHeading = byId('riders').querySelector('small')!
   private readonly shifts = Array.from(document.querySelectorAll<HTMLElement>('#riders .shift'), row => ({
-    row, canvas: row.querySelector('canvas')!, name: row.querySelector('span')!, wait: row.querySelector('b')!,
+    row,
+    canvas: row.querySelector('canvas')!,
+    name: row.querySelector('span')!,
+    wait: row.querySelector('b')!,
   }))
   private readonly looks: Outfit[] = []
 
@@ -83,7 +96,7 @@ export class BattleUI {
       if (game.item === 'swap') return game.phase === 'impact' ? 'Places swapped!' : name + ' · Replaces shot'
       if (game.item === 'combo' || game.item === 'double') {
         const shot = kits[game.active.loadout.mobile][game.weapon].name
-        return name + ' · ' + shot + (game.phase === 'flight' ? game.secondShot ? '  2/2' : '  1/2' : '')
+        return name + ' · ' + shot + (game.phase === 'flight' ? (game.secondShot ? '  2/2' : '  1/2') : '')
       }
       if (game.phase !== 'impact') {
         if (game.itemHP) return name + ' · ' + (game.itemHP > 0 ? '+' : '') + game.itemHP + ' HP'
@@ -92,10 +105,11 @@ export class BattleUI {
     }
     if (game.phase === 'impact') {
       if (game.volley?.ambush) return 'Mine triggered!'
-      if (game.missed) return game.volley?.mobile === 'Beacon' && game.volley.burst ? 'No rider tagged' : 'Out of bounds'
+      if (game.missed)
+        return game.volley?.mobile === 'Beacon' && game.volley.burst ? 'No rider tagged' : 'Out of bounds'
       if (game.volley?.planted && !game.damage.some(Boolean)) return 'Walkers deployed'
       if (game.volley?.mobile === 'Floe' && game.active.weapon !== 'bolt' && game.damage[1 - game.side])
-        return 'Frost ×' + game.target.frost + '  ·  +' + (game.target.frost * 12) + '% physical damage'
+        return 'Frost ×' + game.target.frost + '  ·  +' + game.target.frost * 12 + '% physical damage'
       if (!game.damage.some(Boolean)) return 'Terrain hit'
       if (game.damage[game.side]) return 'Caught in the blast!'
       if (game.active.weapon !== 'bolt') {
@@ -111,12 +125,15 @@ export class BattleUI {
     if (!game.ready) return ''
     if (game.mode === 'practice') {
       if (game.volley?.item === 'swap') return 'Places swapped!'
-      if (!game.active.last) return game.terrain.arch
-        ? 'Tap the arch or deck to move your target'
-        : 'Tap the ground to move your target'
-      const result = game.missed ? 'Miss' : game.damage[1] ? game.damage[1] + ' damage'
-        : game.volley?.planted ? 'Walkers deployed'
-        : Math.abs(game.offset) + (game.offset < 0 ? ' short' : ' long')
+      if (!game.active.last)
+        return game.terrain.arch ? 'Tap the arch or deck to move your target' : 'Tap the ground to move your target'
+      const result = game.missed
+        ? 'Miss'
+        : game.damage[1]
+          ? game.damage[1] + ' damage'
+          : game.volley?.planted
+            ? 'Walkers deployed'
+            : Math.abs(game.offset) + (game.offset < 0 ? ' short' : ' long')
       return 'Last shot  ·  ' + game.active.last.angle + '°  ·  ' + percent(game.active.last.power) + '  ·  ' + result
     }
     if (this.duel) return this.duel.mine ? 'Your turn' : this.duel.names[game.side] + ' is aiming…'
@@ -134,8 +151,8 @@ export class BattleUI {
       shell.toggleAttribute('hidden', y > camera.height - 98 || x < -60 || x > VIEW_WIDTH + 60)
       const narrow = camera.height > 1450 && gap < 265 && i === 1
       const inset = camera.markerInset
-      shell.style.left = clamp(x, inset, VIEW_WIDTH - inset) / VIEW_WIDTH * 100 + '%'
-      shell.style.top = (y / camera.height * 100 - (narrow ? 6 : 0)) + '%'
+      shell.style.left = (clamp(x, inset, VIEW_WIDTH - inset) / VIEW_WIDTH) * 100 + '%'
+      shell.style.top = (y / camera.height) * 100 - (narrow ? 6 : 0) + '%'
       const { maxHp } = kits[unit.loadout.mobile]
       shell.classList.toggle('full', unit.hp === maxHp)
       shell.classList.toggle('active', i === game.side && game.phase !== 'finished')
@@ -151,9 +168,9 @@ export class BattleUI {
       // The shield follows the remaining health, or covers its end when the bar has no room left.
       shield.style.left = percent(Math.min(unit.hp, maxHp - unit.shield) / maxHp)
       shield.style.width = percent(unit.shield / maxHp)
-      bar.classList.toggle('low', unit.hp <= maxHp * .25)
+      bar.classList.toggle('low', unit.hp <= maxHp * 0.25)
       const hit = game.volley?.lastHit[i]
-      if (hit && game.hitAge(i) < .86) {
+      if (hit && game.hitAge(i) < 0.86) {
         // Count each launch separately, even if the first shot's fuses are still going off.
         if (!damage.hidden && marker.launchTick !== hit.launchTick) {
           for (const animation of damage.getAnimations()) animation.currentTime = 0
@@ -163,15 +180,27 @@ export class BattleUI {
         damage.removeAttribute('hidden')
       } else damage.toggleAttribute('hidden', true)
     })
-    const praise = game.mode === 'solo' && !game.cpu && game.phase === 'impact'
-      && game.damage[1] >= 25 && game.target.hp > 0 && gap > 355
+    const praise =
+      game.mode === 'solo' &&
+      !game.cpu &&
+      game.phase === 'impact' &&
+      game.damage[1] >= 25 &&
+      game.target.hp > 0 &&
+      gap > 355
     byId('cheer').toggleAttribute('hidden', !praise)
     const label = byId('degrees')
     const dial = camera.dial(game)
-    label.toggleAttribute('hidden', this.duel?.mine === false || game.item === 'swap' || !(game.phase === 'aim' || game.phase === 'charge') || gap < 192 || dial.radius < 40)
+    label.toggleAttribute(
+      'hidden',
+      this.duel?.mine === false ||
+        game.item === 'swap' ||
+        !(game.phase === 'aim' || game.phase === 'charge') ||
+        gap < 192 ||
+        dial.radius < 40,
+    )
     if (!label.hidden) {
-      label.style.left = (dial.x + dial.facing * dial.radius * .7) / VIEW_WIDTH * 100 + '%'
-      label.style.top = dial.y / camera.height * 100 + '%'
+      label.style.left = ((dial.x + dial.facing * dial.radius * 0.7) / VIEW_WIDTH) * 100 + '%'
+      label.style.top = (dial.y / camera.height) * 100 + '%'
       text(label, Math.round(game.active.angle) + '°')
     }
   }
@@ -247,8 +276,12 @@ export class BattleUI {
       turn.title = 'Turn ' + direction + ' (F)'
       turn.setAttribute('aria-label', 'Turn ' + direction)
     }
-    this.steering.forEach(button => button.toggleAttribute('disabled', button.id === 'forecast'
-      ? !game.ready : !enabled || (!!duel && button.id === 'change-rider')))
+    this.steering.forEach(button =>
+      button.toggleAttribute(
+        'disabled',
+        button.id === 'forecast' ? !game.ready : !enabled || (!!duel && button.id === 'change-rider'),
+      ),
+    )
     const superReady = duel ? p.energy === 2 : game.superReady
     this.buttons.forEach(button => {
       const weapon = button.dataset.weapon as Weapon
@@ -257,7 +290,8 @@ export class BattleUI {
       const selected = String(duel && !duel.mine ? p.weapon === weapon : game.item !== 'swap' && game.weapon === weapon)
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected)
       const attack = kits[mobile][weapon]
-      const tip = locked ? attack.name + ' · Fire ' + (2 - p.energy) + ' more to charge'
+      const tip = locked
+        ? attack.name + ' · Fire ' + (2 - p.energy) + ' more to charge'
         : attack.name + ' · ' + attack.delay + ' delay · ' + attack.tip
       if (button.title !== tip) {
         button.title = tip
@@ -292,8 +326,8 @@ export class BattleUI {
       text(last, percent(previous.power))
     }
     byId('power').style.width = power * 100 + '%'
-    byId('fuel').style.width = game.fuel / game.maxFuel * 100 + '%'
-    byId('fuel').classList.toggle('low', game.fuel < game.maxFuel * .2)
+    byId('fuel').style.width = (game.fuel / game.maxFuel) * 100 + '%'
+    byId('fuel').classList.toggle('low', game.fuel < game.maxFuel * 0.2)
     const fire = byId('fire') as HTMLButtonElement
     fire.toggleAttribute('disabled', game.cpu || (!charging && !enabled))
     if (duel && !enabled && game.phase === 'aim') {
@@ -323,9 +357,25 @@ export class BattleUI {
       text(byId('fire-hint'), 'Mines')
       return
     }
-    text(byId('fire-label'), impact ? total ? String(total) : 'Miss' : fire.disabled ? 'Wait'
-      : charging ? 'Release' : 'Fire')
-    text(byId('fire-hint'), impact ? total ? 'Damage' : game.missed ? 'Out of bounds' : 'Terrain'
-      : game.cpu ? 'CPU' : fire.disabled ? 'In flight' : charging ? 'Space' : 'Hold Space')
+    text(
+      byId('fire-label'),
+      impact ? (total ? String(total) : 'Miss') : fire.disabled ? 'Wait' : charging ? 'Release' : 'Fire',
+    )
+    text(
+      byId('fire-hint'),
+      impact
+        ? total
+          ? 'Damage'
+          : game.missed
+            ? 'Out of bounds'
+            : 'Terrain'
+        : game.cpu
+          ? 'CPU'
+          : fire.disabled
+            ? 'In flight'
+            : charging
+              ? 'Space'
+              : 'Hold Space',
+    )
   }
 }

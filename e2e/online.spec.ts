@@ -2,13 +2,20 @@ import { expect, test, type Page } from '@playwright/test'
 import { pilot, riderId } from '../src/game/riders'
 
 async function browse(page: Page, name: string) {
-  await page.addInitScript(id => localStorage.setItem('driftshot.rider', String(id)), riderId({ ...pilot, mobile: 'Flare' }))
+  await page.addInitScript(
+    id => localStorage.setItem('driftshot.rider', String(id)),
+    riderId({ ...pilot, mobile: 'Flare' }),
+  )
   await page.goto('/')
   await page.getByRole('button', { name: 'Multiplayer' }).click()
   await page.getByLabel('Display name').fill(name)
 }
 
-test('plays a public duel, reconnects, and alternates the opener for a ring-out rematch', async ({ page: host, browser, request }) => {
+test('plays a public duel, reconnects, and alternates the opener for a ring-out rematch', async ({
+  page: host,
+  browser,
+  request,
+}) => {
   test.setTimeout(100_000)
   const guest = await browser.newPage({ viewport: { width: 864, height: 486 } })
   try {
@@ -31,10 +38,12 @@ test('plays a public duel, reconnects, and alternates the opener for a ring-out 
     await expect(host.locator('.team span')).toHaveText(['You', 'Rival'])
     await expect(guest.locator('.team span')).toHaveText(['Rival', 'You'])
     const code = await host.locator('#invite-code').textContent()
-    await expect.poll(async () => (await request.get('/api/rooms')).json()).toContainEqual(
-      expect.objectContaining({ code, map: 'shoals', status: 'playing' }))
+    await expect
+      .poll(async () => (await request.get('/api/rooms')).json())
+      .toContainEqual(expect.objectContaining({ code, map: 'shoals', status: 'playing' }))
     await expect(host.locator('#feedback')).toHaveText(/Your turn|Moon is aiming/)
-    const [first, second] = await host.locator('#feedback').innerText() === 'Your turn' ? [host, guest] : [guest, host]
+    const [first, second] =
+      (await host.locator('#feedback').innerText()) === 'Your turn' ? [host, guest] : [guest, host]
     await expect(first.locator('#fire')).toBeEnabled()
     await expect(second.locator('#fire')).toBeDisabled()
     await expect(second.locator('#degrees')).toBeHidden()
@@ -81,7 +90,9 @@ test('keeps a private room out of discovery and accepts its copied invite', asyn
   await page.click('.create-room [type=submit]')
   await expect(page.locator('#lobby')).toBeVisible()
   await page.evaluate(() => {
-    navigator.clipboard.writeText = async value => { document.body.dataset.invite = value }
+    navigator.clipboard.writeText = async value => {
+      document.body.dataset.invite = value
+    }
   })
   await page.click('#invite')
   const invite = await page.evaluate(() => document.body.dataset.invite!)

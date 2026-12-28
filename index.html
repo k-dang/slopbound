@@ -1,229 +1,344 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#102a78" />
-  <title>Slopbound</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23d8fa39' stroke='%23061746' stroke-width='3' d='M24 3L31 16L46 19L35 30L38 45L24 38L10 45L13 30L2 19L17 16Z'/%3E%3C/svg%3E" />
-</head>
-<body>
-  <svg width="0" height="0" aria-hidden="true">
-    <defs><image id="item-atlas" width="1983" height="793"/></defs>
-  </svg>
-  <main id="game">
-    <canvas id="world" aria-label="Slopbound battlefield"></canvas>
-    <section id="home" aria-label="Home">
-      <header>
-        <h1 aria-label="Slopbound"><svg viewBox="0 0 60 50" aria-hidden="true">
-            <path d="M2 19H33L22 35H14Z" fill="white" stroke="#061746" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M5 27H25" stroke="#061746" stroke-width="3"/>
-            <path d="M34 2L41 16 57 18 45 29 48 45 34 37 20 45 23 29 11 18 27 16Z" fill="#d8fa39" stroke="#061746" stroke-width="4" stroke-linejoin="round"/>
-            <path d="M34 8L37 20 51 20 34 25 20 20 30 19Z" fill="#ffffbf"/>
-          </svg>Slop<span>bound</span></h1>
-        <button class="button" data-action="shop" aria-keyshortcuts="C"><i data-lucide="shirt"></i>Avatar Shop</button>
-        <button class="button" data-action="roster" aria-keyshortcuts="V"><i data-lucide="swords"></i>Mobiles</button>
-        <button class="button" data-action="help" aria-label="How to play"><i data-lucide="circle-help"></i><span>How to play</span></button>
-        <button class="disc" data-action="sound" aria-label="Mute sound"></button>
-        <button class="disc" data-action="fullscreen" aria-label="Enter fullscreen"></button>
-      </header>
-      <div class="frame home-panel fleet">
-        <h2>Select Mobile</h2>
-        <div id="fleet"></div>
-      </div>
-      <div id="showcase">
-        <div id="hero-slot"></div>
-        <div class="picker">
-          <button class="disc" data-action="previous" aria-label="Previous mobile"><i data-lucide="chevron-left"></i></button>
-          <button class="mobile-name" aria-keyshortcuts="V" data-action="roster" aria-label="Choose mobile" aria-live="polite">
-            <strong id="mobile-name"></strong><span id="mobile-shot"></span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a78" />
+    <title>Slopbound</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23d8fa39' stroke='%23061746' stroke-width='3' d='M24 3L31 16L46 19L35 30L38 45L24 38L10 45L13 30L2 19L17 16Z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true">
+      <defs><image id="item-atlas" width="1983" height="793" /></defs>
+    </svg>
+    <main id="game">
+      <canvas id="world" aria-label="Slopbound battlefield"></canvas>
+      <section id="home" aria-label="Home">
+        <header>
+          <h1 aria-label="Slopbound">
+            <svg viewBox="0 0 60 50" aria-hidden="true">
+              <path d="M2 19H33L22 35H14Z" fill="white" stroke="#061746" stroke-width="4" stroke-linejoin="round" />
+              <path d="M5 27H25" stroke="#061746" stroke-width="3" />
+              <path
+                d="M34 2L41 16 57 18 45 29 48 45 34 37 20 45 23 29 11 18 27 16Z"
+                fill="#d8fa39"
+                stroke="#061746"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <path d="M34 8L37 20 51 20 34 25 20 20 30 19Z" fill="#ffffbf" /></svg
+            >Slop<span>bound</span>
+          </h1>
+          <button class="button" data-action="shop" aria-keyshortcuts="C">
+            <i data-lucide="shirt"></i>Avatar Shop
           </button>
-          <button class="disc" data-action="next" aria-label="Next mobile"><i data-lucide="chevron-right"></i></button>
+          <button class="button" data-action="roster" aria-keyshortcuts="V"><i data-lucide="swords"></i>Mobiles</button>
+          <button class="button" data-action="help" aria-label="How to play">
+            <i data-lucide="circle-help"></i><span>How to play</span>
+          </button>
+          <button class="disc" data-action="sound" aria-label="Mute sound"></button>
+          <button class="disc" data-action="fullscreen" aria-label="Enter fullscreen"></button>
+        </header>
+        <div class="frame home-panel fleet">
+          <h2>Select Mobile</h2>
+          <div id="fleet"></div>
         </div>
-        <div id="mobile-stats">
-          <label for="hp-meter">HP</label><meter id="hp-meter"></meter><b id="home-hp"></b>
-          <label for="fuel-meter">Fuel</label><meter id="fuel-meter"></meter><b id="home-fuel"></b>
-          <span id="home-shield"><i data-lucide="shield"></i><b id="home-shield-value"></b></span>
+        <div id="showcase">
+          <div id="hero-slot"></div>
+          <div class="picker">
+            <button class="disc" data-action="previous" aria-label="Previous mobile">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <button
+              class="mobile-name"
+              aria-keyshortcuts="V"
+              data-action="roster"
+              aria-label="Choose mobile"
+              aria-live="polite"
+            >
+              <strong id="mobile-name"></strong><span id="mobile-shot"></span>
+            </button>
+            <button class="disc" data-action="next" aria-label="Next mobile">
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+          <div id="mobile-stats">
+            <label for="hp-meter">HP</label><meter id="hp-meter"></meter><b id="home-hp"></b>
+            <label for="fuel-meter">Fuel</label><meter id="fuel-meter"></meter><b id="home-fuel"></b>
+            <span id="home-shield"><i data-lucide="shield"></i><b id="home-shield-value"></b></span>
+          </div>
         </div>
-      </div>
-      <div class="frame home-panel setup">
-        <h2>Battle Setup</h2>
-        <button class="map-preview" data-action="maps" aria-label="Choose map" aria-describedby="home-map" aria-haspopup="dialog">
-          <canvas width="480" height="270" aria-hidden="true"></canvas>
-          <span><b id="home-map"></b><i data-lucide="chevron-down"></i></span>
+        <div class="frame home-panel setup">
+          <h2>Battle Setup</h2>
+          <button
+            class="map-preview"
+            data-action="maps"
+            aria-label="Choose map"
+            aria-describedby="home-map"
+            aria-haspopup="dialog"
+          >
+            <canvas width="480" height="270" aria-hidden="true"></canvas>
+            <span><b id="home-map"></b><i data-lucide="chevron-down"></i></span>
+          </button>
+          <small>Game mode</small>
+          <button class="button" data-mode="solo" aria-pressed="true"><i data-lucide="play"></i>Play solo</button>
+          <button class="button" data-mode="practice" aria-pressed="false">
+            <i data-lucide="crosshair"></i>Practice
+          </button>
+          <button class="button" data-mode="local" aria-pressed="false"><i data-lucide="users"></i>Local duel</button>
+          <button class="button" id="multiplayer" hidden>
+            <i data-lucide="globe"></i>Multiplayer<i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+        <button class="frame home-panel home-items" data-action="items" aria-label="Items" aria-keyshortcuts="I">
+          Items <span id="packed" aria-hidden="true"></span><span class="button">Change</span>
         </button>
-        <small>Game mode</small>
-        <button class="button" data-mode="solo" aria-pressed="true"><i data-lucide="play"></i>Play solo</button>
-        <button class="button" data-mode="practice" aria-pressed="false"><i data-lucide="crosshair"></i>Practice</button>
-        <button class="button" data-mode="local" aria-pressed="false"><i data-lucide="users"></i>Local duel</button>
-        <button class="button" id="multiplayer" hidden><i data-lucide="globe"></i>Multiplayer<i data-lucide="chevron-right"></i></button>
-      </div>
-      <button class="frame home-panel home-items" data-action="items" aria-label="Items" aria-keyshortcuts="I">
-        Items <span id="packed" aria-hidden="true"></span><span class="button">Change</span>
-      </button>
-      <button class="button primary" id="start-match" aria-label="Start">Start<i data-lucide="play"></i></button>
-    </section>
-    <section id="online" hidden aria-label="Multiplayer">
-      <div id="browser" hidden>
-        <header class="online-head">
-          <button class="button" id="back-home"><i data-lucide="chevron-left"></i>Back</button>
-          <h2>Multiplayer</h2>
-          <label class="name-box"><i data-lucide="user-round"></i><input id="nickname" placeholder="Your name" aria-label="Display name" maxlength="16" autocomplete="nickname" required></label>
-        </header>
-        <div class="browse-body">
-          <section class="directory frame">
-            <header>
-              <h3>Public rooms</h3>
-              <label><input type="checkbox" id="show-all"> Show full rooms</label>
-              <button class="disc" id="refresh" aria-label="Refresh rooms"><i data-lucide="refresh-cw"></i></button>
-            </header>
-            <div id="listings"></div>
-            <div id="no-rooms"><i data-lucide="swords"></i><strong>No open rooms</strong><span>Create one and invite a friend.</span></div>
-          </section>
-          <aside class="room-actions">
-            <button class="button" id="quick-join"><i data-lucide="zap"></i>Quick join</button>
-            <button class="button primary" id="create-room"><i data-lucide="plus"></i>Create room</button>
-            <form class="frame" id="join-room">
-              <label for="room-code">Have a room code?</label>
-              <input id="room-code" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-              <button class="button" type="submit">Join room<i data-lucide="chevron-right"></i></button>
-            </form>
-          </aside>
-        </div>
-      </div>
-      <div id="lobby" hidden>
-        <header class="online-head">
-          <button class="button" id="leave-room"><i data-lucide="chevron-left"></i>Leave</button>
-          <div class="room-heading"><h2 id="room-name"></h2><span id="visibility"></span></div>
-          <button class="button" id="invite"><i data-lucide="link"></i><span>Copy invite<b id="invite-code"></b></span></button>
-        </header>
-        <div class="duel-stage">
-          <section class="seat">
-            <div class="seat-label"><strong></strong><small></small></div>
-            <div class="platform"></div>
-            <div class="chassis"></div>
-          </section>
-          <div class="duel-settings">
-            <b>1 <span>VS</span> 1</b>
-            <button id="lobby-map" class="map-preview">
-              <canvas width="480" height="270" aria-hidden="true"></canvas>
-              <span><strong></strong><i data-lucide="chevron-down"></i></span>
-            </button>
-            <small>20s turns · Sudden ×2 in round 6</small>
-          </div>
-          <section class="seat guest">
-            <div class="seat-label"><strong></strong><small></small></div>
-            <div class="platform"><i data-lucide="user-round"></i></div>
-            <div class="chassis"></div>
-          </section>
-        </div>
-        <footer class="loadout frame">
-          <button class="button" data-action="roster"><i data-lucide="swords"></i>Mobiles</button>
-          <button class="button" data-action="shop"><i data-lucide="shirt"></i>Avatar Shop</button>
-          <button class="button" data-action="items"><i data-lucide="backpack"></i>Items<span id="online-items" aria-hidden="true"></span></button>
-          <button class="button primary" id="ready"></button>
-        </footer>
-      </div>
-      <div id="online-status" role="status"></div>
-    </section>
-    <section id="battle" hidden aria-label="Match">
-      <div class="location frame"><strong id="battle-map"></strong><span id="round"></span></div>
-      <button class="button" id="forecast" data-action="weather" aria-label="Weather" aria-keyshortcuts="G" aria-haspopup="dialog"></button>
-      <div id="weather" role="img">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs>
-            <linearGradient id="dial-rim" x2="0" y2="1">
-              <stop stop-color="#f1fdff"/><stop offset=".5" stop-color="#74cfff"/><stop offset="1" stop-color="#3476e4"/>
-            </linearGradient>
-            <linearGradient id="dial-face" x2="0" y2="1">
-              <stop stop-color="#498cf5"/><stop offset=".46" stop-color="#194aa7"/><stop offset=".5" stop-color="#0e2b76"/><stop offset="1" stop-color="#1351b7"/>
-            </linearGradient>
-          </defs>
-          <circle cx="50" cy="50" r="48" fill="url(#dial-rim)" stroke="#061746" stroke-width="3"/>
-          <circle cx="50" cy="50" r="42" fill="url(#dial-face)" stroke="#061746" stroke-width="2"/>
-          <circle cx="50" cy="50" r="37" fill="none" stroke="#9ae4ff" stroke-width="6" stroke-dasharray="2 17.37" transform="rotate(-1.55 50 50)"/>
-          <path d="M50 10V21M50 79V90" stroke="white" stroke-width="3"/>
-          <path class="needle" d="M72 45H79V36L98 50L79 64V55H72Z" fill="#d8fa39" stroke="#061746" stroke-linejoin="round" stroke-width="2.5"/>
-        </svg>
-        <strong id="wind"></strong>
-      </div>
-      <div class="clock frame" role="timer" aria-labelledby="clock-label"><strong id="time"></strong><small id="clock-label">Aim time</small></div>
-      <div id="markers"></div>
-      <span id="degrees"></span>
-      <div id="controls">
-        <div id="riders">
-          <header><span>Turn order</span><small>Delay</small></header>
-          <button id="change-rider" class="shift" data-action="shop" aria-label="Avatar Shop" aria-keyshortcuts="C">
-            <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><i data-lucide="shirt"></i><b></b>
-          </button>
-          <div id="opponent" class="shift">
-            <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><b></b>
+        <button class="button primary" id="start-match" aria-label="Start">Start<i data-lucide="play"></i></button>
+      </section>
+      <section id="online" hidden aria-label="Multiplayer">
+        <div id="browser" hidden>
+          <header class="online-head">
+            <button class="button" id="back-home"><i data-lucide="chevron-left"></i>Back</button>
+            <h2>Multiplayer</h2>
+            <label class="name-box"
+              ><i data-lucide="user-round"></i
+              ><input
+                id="nickname"
+                placeholder="Your name"
+                aria-label="Display name"
+                maxlength="16"
+                autocomplete="nickname"
+                required
+            /></label>
+          </header>
+          <div class="browse-body">
+            <section class="directory frame">
+              <header>
+                <h3>Public rooms</h3>
+                <label><input type="checkbox" id="show-all" /> Show full rooms</label>
+                <button class="disc" id="refresh" aria-label="Refresh rooms"><i data-lucide="refresh-cw"></i></button>
+              </header>
+              <div id="listings"></div>
+              <div id="no-rooms">
+                <i data-lucide="swords"></i><strong>No open rooms</strong><span>Create one and invite a friend.</span>
+              </div>
+            </section>
+            <aside class="room-actions">
+              <button class="button" id="quick-join"><i data-lucide="zap"></i>Quick join</button>
+              <button class="button primary" id="create-room"><i data-lucide="plus"></i>Create room</button>
+              <form class="frame" id="join-room">
+                <label for="room-code">Have a room code?</label>
+                <input
+                  id="room-code"
+                  placeholder="Room code"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  required
+                />
+                <button class="button" type="submit">Join room<i data-lucide="chevron-right"></i></button>
+              </form>
+            </aside>
           </div>
         </div>
-        <div id="feedback" role="status" hidden><span id="armed-item" aria-hidden="true"></span><span id="feedback-text"></span></div>
-
-        <div class="frame deck weapons">
-          <h3>Weapon</h3>
-          <div class="magazine">
-            <button data-weapon="bolt" aria-keyshortcuts="1">
-              <canvas width="128" height="112" aria-hidden="true"></canvas>
-              <kbd>1</kbd><span id="basic" class="attack-name"></span>
-            </button>
-            <button data-weapon="signature" aria-keyshortcuts="2">
-              <canvas width="128" height="112" aria-hidden="true"></canvas>
-              <kbd>2</kbd><span id="signature" class="attack-name"></span>
-            </button>
-            <button data-weapon="super" aria-keyshortcuts="3">
-              <canvas width="128" height="112" aria-hidden="true"></canvas>
-              <kbd>3</kbd><span id="energy"></span><span id="super-name" class="attack-name"></span>
-            </button>
-            <button class="button primary" id="fire" data-hold="fire" title="Hold to charge, release to fire (Space)" aria-keyshortcuts="Space"><span id="fire-label"></span><small id="fire-hint"></small></button>
-            <button class="button" id="turn" data-action="turn" aria-keyshortcuts="F"><i data-lucide="corner-up-left"></i>Turn <kbd>F</kbd></button>
-          </div>
-        </div>
-
-        <div class="frame deck instruments">
-          <div class="angle">
-            <button data-hold="down" aria-label="Lower angle">−</button>
-            <div>Last<b id="previous"></b></div><strong id="angle"></strong>
-            <button data-hold="up" aria-label="Raise angle">+</button>
-          </div>
-          <div id="item-bar"><div class="belt" id="quick-items" role="group" aria-label="Item slots"></div></div>
-          <div class="zoom">
-            <button data-action="items" aria-label="Items" aria-keyshortcuts="I" title="Battle items (I)"><i data-lucide="backpack"></i></button>
-            <button data-action="zoom-out" aria-label="Zoom out">−</button>
-            <button data-action="full-map" aria-label="Full map" title="Full map (0)" id="zoom"></button>
-            <button data-action="zoom-in" aria-label="Zoom in">+</button>
-            <button data-action="menu" aria-label="Menu" title="Menu (P)"><i data-lucide="menu"></i></button>
-          </div>
-          <div class="gauges">
-            <strong id="power-label">Power</strong>
-            <div class="track">
-              <div id="power"></div><span id="last-mark" hidden></span><b id="power-value"></b>
+        <div id="lobby" hidden>
+          <header class="online-head">
+            <button class="button" id="leave-room"><i data-lucide="chevron-left"></i>Leave</button>
+            <div class="room-heading">
+              <h2 id="room-name"></h2>
+              <span id="visibility"></span>
             </div>
-            <strong id="fuel-label">Move</strong>
-            <div class="tank">
-              <button data-hold="left" aria-label="Move left"><i data-lucide="chevron-left"></i></button>
-              <div class="fuel"><div id="fuel"></div><b id="fuel-value"></b></div>
-              <button data-hold="right" aria-label="Move right"><i data-lucide="chevron-right"></i></button>
+            <button class="button" id="invite">
+              <i data-lucide="link"></i><span>Copy invite<b id="invite-code"></b></span>
+            </button>
+          </header>
+          <div class="duel-stage">
+            <section class="seat">
+              <div class="seat-label"><strong></strong><small></small></div>
+              <div class="platform"></div>
+              <div class="chassis"></div>
+            </section>
+            <div class="duel-settings">
+              <b>1 <span>VS</span> 1</b>
+              <button id="lobby-map" class="map-preview">
+                <canvas width="480" height="270" aria-hidden="true"></canvas>
+                <span><strong></strong><i data-lucide="chevron-down"></i></span>
+              </button>
+              <small>20s turns · Sudden ×2 in round 6</small>
+            </div>
+            <section class="seat guest">
+              <div class="seat-label"><strong></strong><small></small></div>
+              <div class="platform"><i data-lucide="user-round"></i></div>
+              <div class="chassis"></div>
+            </section>
+          </div>
+          <footer class="loadout frame">
+            <button class="button" data-action="roster"><i data-lucide="swords"></i>Mobiles</button>
+            <button class="button" data-action="shop"><i data-lucide="shirt"></i>Avatar Shop</button>
+            <button class="button" data-action="items">
+              <i data-lucide="backpack"></i>Items<span id="online-items" aria-hidden="true"></span>
+            </button>
+            <button class="button primary" id="ready"></button>
+          </footer>
+        </div>
+        <div id="online-status" role="status"></div>
+      </section>
+      <section id="battle" hidden aria-label="Match">
+        <div class="location frame"><strong id="battle-map"></strong><span id="round"></span></div>
+        <button
+          class="button"
+          id="forecast"
+          data-action="weather"
+          aria-label="Weather"
+          aria-keyshortcuts="G"
+          aria-haspopup="dialog"
+        ></button>
+        <div id="weather" role="img">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="dial-rim" x2="0" y2="1">
+                <stop stop-color="#f1fdff" />
+                <stop offset=".5" stop-color="#74cfff" />
+                <stop offset="1" stop-color="#3476e4" />
+              </linearGradient>
+              <linearGradient id="dial-face" x2="0" y2="1">
+                <stop stop-color="#498cf5" />
+                <stop offset=".46" stop-color="#194aa7" />
+                <stop offset=".5" stop-color="#0e2b76" />
+                <stop offset="1" stop-color="#1351b7" />
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="48" fill="url(#dial-rim)" stroke="#061746" stroke-width="3" />
+            <circle cx="50" cy="50" r="42" fill="url(#dial-face)" stroke="#061746" stroke-width="2" />
+            <circle
+              cx="50"
+              cy="50"
+              r="37"
+              fill="none"
+              stroke="#9ae4ff"
+              stroke-width="6"
+              stroke-dasharray="2 17.37"
+              transform="rotate(-1.55 50 50)"
+            />
+            <path d="M50 10V21M50 79V90" stroke="white" stroke-width="3" />
+            <path
+              class="needle"
+              d="M72 45H79V36L98 50L79 64V55H72Z"
+              fill="#d8fa39"
+              stroke="#061746"
+              stroke-linejoin="round"
+              stroke-width="2.5"
+            />
+          </svg>
+          <strong id="wind"></strong>
+        </div>
+        <div class="clock frame" role="timer" aria-labelledby="clock-label">
+          <strong id="time"></strong><small id="clock-label">Aim time</small>
+        </div>
+        <div id="markers"></div>
+        <span id="degrees"></span>
+        <div id="controls">
+          <div id="riders">
+            <header><span>Turn order</span><small>Delay</small></header>
+            <button id="change-rider" class="shift" data-action="shop" aria-label="Avatar Shop" aria-keyshortcuts="C">
+              <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><i data-lucide="shirt"></i><b></b>
+            </button>
+            <div id="opponent" class="shift">
+              <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><b></b>
             </div>
           </div>
-        </div>
+          <div id="feedback" role="status" hidden>
+            <span id="armed-item" aria-hidden="true"></span><span id="feedback-text"></span>
+          </div>
 
-        <div class="frame deck score">
-          <h3>Score <small>HP</small></h3>
-          <div class="team pilot"><span></span><div><b></b><small></small></div></div>
-          <div class="team rival"><span></span><div><b></b><small></small></div></div>
-          <div class="forecast">
-            <i data-lucide="timer"></i>
-            <span id="initiative"></span>
+          <div class="frame deck weapons">
+            <h3>Weapon</h3>
+            <div class="magazine">
+              <button data-weapon="bolt" aria-keyshortcuts="1">
+                <canvas width="128" height="112" aria-hidden="true"></canvas>
+                <kbd>1</kbd><span id="basic" class="attack-name"></span>
+              </button>
+              <button data-weapon="signature" aria-keyshortcuts="2">
+                <canvas width="128" height="112" aria-hidden="true"></canvas>
+                <kbd>2</kbd><span id="signature" class="attack-name"></span>
+              </button>
+              <button data-weapon="super" aria-keyshortcuts="3">
+                <canvas width="128" height="112" aria-hidden="true"></canvas>
+                <kbd>3</kbd><span id="energy"></span><span id="super-name" class="attack-name"></span>
+              </button>
+              <button
+                class="button primary"
+                id="fire"
+                data-hold="fire"
+                title="Hold to charge, release to fire (Space)"
+                aria-keyshortcuts="Space"
+              >
+                <span id="fire-label"></span><small id="fire-hint"></small>
+              </button>
+              <button class="button" id="turn" data-action="turn" aria-keyshortcuts="F">
+                <i data-lucide="corner-up-left"></i>Turn <kbd>F</kbd>
+              </button>
+            </div>
+          </div>
+
+          <div class="frame deck instruments">
+            <div class="angle">
+              <button data-hold="down" aria-label="Lower angle">−</button>
+              <div>Last<b id="previous"></b></div>
+              <strong id="angle"></strong>
+              <button data-hold="up" aria-label="Raise angle">+</button>
+            </div>
+            <div id="item-bar"><div class="belt" id="quick-items" role="group" aria-label="Item slots"></div></div>
+            <div class="zoom">
+              <button data-action="items" aria-label="Items" aria-keyshortcuts="I" title="Battle items (I)">
+                <i data-lucide="backpack"></i>
+              </button>
+              <button data-action="zoom-out" aria-label="Zoom out">−</button>
+              <button data-action="full-map" aria-label="Full map" title="Full map (0)" id="zoom"></button>
+              <button data-action="zoom-in" aria-label="Zoom in">+</button>
+              <button data-action="menu" aria-label="Menu" title="Menu (P)"><i data-lucide="menu"></i></button>
+            </div>
+            <div class="gauges">
+              <strong id="power-label">Power</strong>
+              <div class="track">
+                <div id="power"></div>
+                <span id="last-mark" hidden></span><b id="power-value"></b>
+              </div>
+              <strong id="fuel-label">Move</strong>
+              <div class="tank">
+                <button data-hold="left" aria-label="Move left"><i data-lucide="chevron-left"></i></button>
+                <div class="fuel">
+                  <div id="fuel"></div>
+                  <b id="fuel-value"></b>
+                </div>
+                <button data-hold="right" aria-label="Move right"><i data-lucide="chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="frame deck score">
+            <h3>Score <small>HP</small></h3>
+            <div class="team pilot">
+              <span></span>
+              <div><b></b><small></small></div>
+            </div>
+            <div class="team rival">
+              <span></span>
+              <div><b></b><small></small></div>
+            </div>
+            <div class="forecast">
+              <i data-lucide="timer"></i>
+              <span id="initiative"></span>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-    <dialog id="panel" aria-labelledby="panel-title"></dialog>
-    <div id="loading" role="status">Preparing the battlefield…</div>
-  </main>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+      </section>
+      <dialog id="panel" aria-labelledby="panel-title"></dialog>
+      <div id="loading" role="status">Preparing the battlefield…</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

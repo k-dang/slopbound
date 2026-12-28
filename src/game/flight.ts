@@ -2,7 +2,18 @@ import type { Match, Cue, Unit } from './match'
 import type { Item } from './items'
 import { kits, type Mobile, type Weapon } from './riders'
 import { clamp, distance, MAP_SCALE, Terrain } from './terrain'
-import { HZ, RAD, Shot, type Point, type Blast, type Burst, type Mine, type Fuse, type Launch, type Payload } from './projectile'
+import {
+  HZ,
+  RAD,
+  Shot,
+  type Point,
+  type Blast,
+  type Burst,
+  type Mine,
+  type Fuse,
+  type Launch,
+  type Payload,
+} from './projectile'
 import { advancePayload, deploy, physical } from './payloads'
 import { resolveBeam } from './support'
 import { advanceMines, plant, slideRiders } from './ground'
@@ -11,10 +22,17 @@ export { HZ, STEP, RAD, Shot, type Point } from './projectile'
 export const SWAP_TICKS = 50
 const FOLLOW_UP_TICKS = HZ
 export type Contact = Point & { tick: number; kind: 'skip' | 'dig' | 'exit' | 'split' | 'stick' | 'bank' }
-type Battlefield = Pick<Match, 'units' | 'active' | 'target' | 'wind' | 'sudden' | 'terrain' | 'mines' | 'weather'>
-  & { item?: Item }
+type Battlefield = Pick<Match, 'units' | 'active' | 'target' | 'wind' | 'sudden' | 'terrain' | 'mines' | 'weather'> & {
+  item?: Item
+}
 
-export function muzzleFor(unit: Unit, terrain: Terrain, weapon: Weapon, position = unit.x, onArch = unit.onArch): Point {
+export function muzzleFor(
+  unit: Unit,
+  terrain: Terrain,
+  weapon: Weapon,
+  position = unit.x,
+  onArch = unit.onArch,
+): Point {
   const ground = terrain.layer(onArch)
   const x = position + unit.facing * 34
   const height = unit.loadout.mobile === 'Floe' ? (weapon === 'bolt' ? 65 : 20) : 32
@@ -75,7 +93,8 @@ export class Volley {
     this.frost = game.units.map(u => u.frost)
     this.burst = weapon === 'super'
     const speed = 215 + power * 865
-    const vx = this.facing * Math.cos(angle * RAD) * speed, vy = -Math.sin(angle * RAD) * speed
+    const vx = this.facing * Math.cos(angle * RAD) * speed,
+      vy = -Math.sin(angle * RAD) * speed
     this.latest = this.launch(weapon)
     this.last = new Shot(this.latest.muzzle, vx, vy, this.latest)
     if (!ambush && this.item !== 'swap') deploy(this, this.last)
@@ -86,18 +105,28 @@ export class Volley {
   }
 
   private launch(weapon: Weapon): Launch {
-    const muzzle = muzzleFor(this.game.active, this.terrain, weapon, this.positions[this.owner], this.onArch[this.owner])
+    const muzzle = muzzleFor(
+      this.game.active,
+      this.terrain,
+      weapon,
+      this.positions[this.owner],
+      this.onArch[this.owner],
+    )
     return { weapon, muzzle, tick: this.ticks, damage: [0, 0], weatherDamage: [0, 0] }
   }
 
-  get weapon() { return this.latest.weapon }
+  get weapon() {
+    return this.latest.weapon
+  }
   get latestCount() {
     let count = 0
     for (const s of this.shots) if (s.launch === this.latest) count++
     return count
   }
 
-  get focus() { return this.shots[0] ?? this.last }
+  get focus() {
+    return this.shots[0] ?? this.last
+  }
   get done() {
     if (this.item === 'swap' && this.ticks < SWAP_TICKS) return false
     return !this.followUp && this.settled && (!this.ambush || this.ticks > 0)
@@ -107,18 +136,23 @@ export class Volley {
     return !this.shots.length && !this.fuses.length && !this.pull[0] && !this.pull[1]
   }
 
-  ground(i: number) { return this.terrain.layer(this.onArch[i]) }
+  ground(i: number) {
+    return this.terrain.layer(this.onArch[i])
+  }
 
   separation(s: Point, unit: Unit) {
     const i = unit === this.game.units[0] ? 0 : 1
-    const x = this.positions[i], ground = this.ground(i)
+    const x = this.positions[i],
+      ground = this.ground(i)
     if (!ground.hasGround(x)) return Infinity
     return distance(s.x - x, s.y - ground.floor(x) + 40)
   }
 
   direct(s: Payload) {
-    return this.separation(s, this.game.target) < 39 ||
-      (this.ticks - s.launch.tick > .32 * HZ && this.separation(s, this.game.active) < 38)
+    return (
+      this.separation(s, this.game.target) < 39 ||
+      (this.ticks - s.launch.tick > 0.32 * HZ && this.separation(s, this.game.active) < 38)
+    )
   }
 
   mark(p: Point, kind: Contact['kind']) {
@@ -146,23 +180,30 @@ export class Volley {
         this.offset = Math.round((x - unit.x) * this.facing)
       }
       const strength = clamp((radius - d) / (radius - 39), 0, 1)
-      let armor = 1 - (kits[unit.loadout.mobile].armor - 3) * .04
-      if (this.frost[i] && (effect === 'mine' || physical(this.mobile, launch.weapon))) armor *= 1 + .12 * this.frost[i]
+      let armor = 1 - (kits[unit.loadout.mobile].armor - 3) * 0.04
+      if (this.frost[i] && (effect === 'mine' || physical(this.mobile, launch.weapon)))
+        armor *= 1 + 0.12 * this.frost[i]
       if (effect === 'frost' && strength > 0) this.frost[i] = Math.min(3, this.frost[i] + (this.burst ? 2 : 1))
       const stripped = effect === 'dispel' && d < 190 ? this.shields[i] : 0
       const multiplier = game.sudden ? 2 : 1
       // The first weather bolt must not eat into the rest of a volley’s damage allowance.
       const spent = burst.weather ? launch.weatherDamage[i] : launch.damage[i] - launch.weatherDamage[i]
       const cap = burst.weather ? 16 : Math.round((this.burst ? 65 : 50) * boost) + (this.striking ? 16 : 0)
-      const amount = Math.min(Math.max(0, cap * multiplier - spent),
-        stripped + Math.round(damage * strength * armor * boost * multiplier))
+      const amount = Math.min(
+        Math.max(0, cap * multiplier - spent),
+        stripped + Math.round(damage * strength * armor * boost * multiplier),
+      )
       this.shields[i] = Math.max(0, this.shields[i] - amount)
       if (burst.weather) launch.weatherDamage[i] += amount
       launch.damage[i] += amount
       this.damage[i] += amount
       if (amount) {
         if (this.live && unit.hp > 0) {
-          this.lastHit[i] = { tick: this.ticks, launchTick: launch.tick, otherDamage: this.damage[i] - launch.damage[i] }
+          this.lastHit[i] = {
+            tick: this.ticks,
+            launchTick: launch.tick,
+            otherDamage: this.damage[i] - launch.damage[i],
+          }
         }
         this.cue = 'hit'
       }
@@ -171,9 +212,10 @@ export class Volley {
       // Scale excavation with the rock layers. Rider hitboxes and splash range stay in world units.
       this.terrain.crater(x, y, crater * MAP_SCALE * (item === 'dig' ? 1.25 : 1))
       // Resolve the drop now so the next projectile in the volley can reach the deck.
-      if (this.terrain.arch) for (let i = 0; i < 2; i++) {
-        if (this.onArch[i] && !this.terrain.arch.hasGround(this.positions[i])) this.onArch[i] = false
-      }
+      if (this.terrain.arch)
+        for (let i = 0; i < 2; i++) {
+          if (this.onArch[i] && !this.terrain.arch.hasGround(this.positions[i])) this.onArch[i] = false
+        }
     }
   }
 
@@ -236,7 +278,15 @@ export class Volley {
     if (this.strike && !this.striking && this.settled) {
       const { x, y } = this.strike
       this.striking = true
-      this.fuses.push({ x, y, launch: this.latest, from: { x, y: y - 480 }, kind: 'lightning', damage: 16, tick: this.ticks + 24 })
+      this.fuses.push({
+        x,
+        y,
+        launch: this.latest,
+        from: { x, y: y - 480 },
+        kind: 'lightning',
+        damage: 16,
+        tick: this.ticks + 24,
+      })
     }
     // A short shot can settle or knock someone out before the next launch.
     const next = this.followUp

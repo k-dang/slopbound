@@ -1,123 +1,416 @@
-.item-icon { pointer-events: none; filter: drop-shadow(0 .1em .06em #15092966) }
+.item-icon {
+  pointer-events: none;
+  filter: drop-shadow(0 0.1em 0.06em #15092966);
+}
 
 /* Two-slot items stay one button wide enough to cover both hotkeys. */
-.belt { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: minmax(0,1fr); gap: .2em; height: 100% }
-.item-cell, .empty-cell {
-  position: relative; border-radius: .38em; min-width: 0; min-height: 0;
+.belt {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.2em;
+  height: 100%;
+}
+.item-cell,
+.empty-cell {
+  position: relative;
+  border-radius: 0.38em;
+  min-width: 0;
+  min-height: 0;
   background: var(--tile);
-  box-shadow: var(--tile-rim); border: .1em solid var(--ink);
+  box-shadow: var(--tile-rim);
+  border: 0.1em solid var(--ink);
 }
-.empty-cell { display: grid; place-content: center; color: var(--sky); box-shadow: var(--inset); background: var(--ink) }
+.empty-cell {
+  display: grid;
+  place-content: center;
+  color: var(--sky);
+  box-shadow: var(--inset);
+  background: var(--ink);
+}
 .item-cell small {
-  position: absolute; left: .14em; bottom: .07em; border-radius: .3em;
-  padding: .035em .23em; background: var(--ink); color: white; font: .83em/1.14 var(--display);
+  position: absolute;
+  left: 0.14em;
+  bottom: 0.07em;
+  border-radius: 0.3em;
+  padding: 0.035em 0.23em;
+  background: var(--ink);
+  color: white;
+  font: 0.83em/1.14 var(--display);
 }
-.item-cell .item-icon { width: 85%; height: 85%; max-width: 3.4em; align-self: center }
-.item-cell[aria-pressed=true] {
+.item-cell .item-icon {
+  width: 85%;
+  height: 85%;
+  max-width: 3.4em;
+  align-self: center;
+}
+.item-cell[aria-pressed='true'] {
   background: var(--lime);
-  outline: .12em solid var(--accent); z-index: 1; box-shadow: inset 0 .14em white, 0 0 .38em #d8fa3977;
+  outline: 0.12em solid var(--accent);
+  z-index: 1;
+  box-shadow:
+    inset 0 0.14em white,
+    0 0 0.38em #d8fa3977;
 }
-.item-cell[aria-pressed=true]::after {
-  content: ''; position: absolute; top: -.7em; left: 50%; translate: -50%;
-  border-inline: .42em solid transparent; border-top: .62em solid var(--accent); filter: drop-shadow(0 .1em var(--ink));
+.item-cell[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: -0.7em;
+  left: 50%;
+  translate: -50%;
+  border-inline: 0.42em solid transparent;
+  border-top: 0.62em solid var(--accent);
+  filter: drop-shadow(0 0.1em var(--ink));
 }
-.item-cell.blocked { filter: grayscale(.62) brightness(.82) }
-.item-cell.spent { filter: grayscale(.75) brightness(.66) }
-.item-cell.spent .item-icon { opacity: .3 }
+.item-cell.blocked {
+  filter: grayscale(0.62) brightness(0.82);
+}
+.item-cell.spent {
+  filter: grayscale(0.75) brightness(0.66);
+}
+.item-cell.spent .item-icon {
+  opacity: 0.3;
+}
 .item-cell.spent::after {
-  content: ''; height: .2em; width: 88%; background: var(--ink); position: absolute; rotate: -30deg;
+  content: '';
+  height: 0.2em;
+  width: 88%;
+  background: var(--ink);
+  position: absolute;
+  rotate: -30deg;
 }
 /* Item picker */
 dialog.item-menu {
-  --unit: min(1.47vw,2.16dvh,20px);
-  width: 64em; padding: 1.15em 1.4em 1.45em; text-align: left;
+  --unit: min(1.47vw, 2.16dvh, 20px);
+  width: 64em;
+  padding: 1.15em 1.4em 1.45em;
+  text-align: left;
 }
-dialog.item-menu[open] { display: flex; flex-direction: column }
-.item-menu > :not(.item-grid) { flex-shrink: 0 }
-.item-menu header, .pack-line, .item-menu footer, .pack-tabs { display: flex; align-items: center }
-.item-menu header { gap: 1.3em; margin-bottom: .94em }
-.item-menu h2 { font-size: 2.29em }
-.item-menu header > b { color: var(--pale) }
-.item-menu .close { top: .99em; right: 1.3em }
-.pack-tabs { gap: .45em }
-.pack-tabs .button { width: auto; white-space: nowrap; min-height: 2.2em; padding: .4em .88em; font-size: 1em }
-.pack-line { padding: .59em; gap: .9em; color: var(--pale); background: var(--ink); box-shadow: var(--inset); border-radius: .9em }
-#pack { flex: 1; height: 4.3em; gap: .42em }
-#pack .empty-cell { border: .12em dashed #689add; color: var(--sky); font-size: 1.2em }
-#pack .item-cell:not([aria-pressed]) small { top: .14em; bottom: auto; left: auto; right: .16em; font-size: 1.08em }
-#pack .item-cell[aria-pressed] small { top: .1em; bottom: auto }
-#pack .item-cell .item-icon { max-width: 4.2em }
-.pack-line > div:last-child { display: grid; gap: .37em; width: 8.5em; text-align: center; white-space: nowrap }
-#capacity { font: 1.26em/1.12 var(--display) }
-#clear-pack { font-size: 1em; min-height: 1.95em; padding: .2em }
-#pack-tip { margin: .55em .15em .69em; line-height: 1.25; color: var(--pale); text-align: center }
-.item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .46em .6em; padding: .2em; margin: -.2em; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--accent) var(--deep) }
+dialog.item-menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+.item-menu > :not(.item-grid) {
+  flex-shrink: 0;
+}
+.item-menu header,
+.pack-line,
+.item-menu footer,
+.pack-tabs {
+  display: flex;
+  align-items: center;
+}
+.item-menu header {
+  gap: 1.3em;
+  margin-bottom: 0.94em;
+}
+.item-menu h2 {
+  font-size: 2.29em;
+}
+.item-menu header > b {
+  color: var(--pale);
+}
+.item-menu .close {
+  top: 0.99em;
+  right: 1.3em;
+}
+.pack-tabs {
+  gap: 0.45em;
+}
+.pack-tabs .button {
+  width: auto;
+  white-space: nowrap;
+  min-height: 2.2em;
+  padding: 0.4em 0.88em;
+  font-size: 1em;
+}
+.pack-line {
+  padding: 0.59em;
+  gap: 0.9em;
+  color: var(--pale);
+  background: var(--ink);
+  box-shadow: var(--inset);
+  border-radius: 0.9em;
+}
+#pack {
+  flex: 1;
+  height: 4.3em;
+  gap: 0.42em;
+}
+#pack .empty-cell {
+  border: 0.12em dashed #689add;
+  color: var(--sky);
+  font-size: 1.2em;
+}
+#pack .item-cell:not([aria-pressed]) small {
+  top: 0.14em;
+  bottom: auto;
+  left: auto;
+  right: 0.16em;
+  font-size: 1.08em;
+}
+#pack .item-cell[aria-pressed] small {
+  top: 0.1em;
+  bottom: auto;
+}
+#pack .item-cell .item-icon {
+  max-width: 4.2em;
+}
+.pack-line > div:last-child {
+  display: grid;
+  gap: 0.37em;
+  width: 8.5em;
+  text-align: center;
+  white-space: nowrap;
+}
+#capacity {
+  font: 1.26em/1.12 var(--display);
+}
+#clear-pack {
+  font-size: 1em;
+  min-height: 1.95em;
+  padding: 0.2em;
+}
+#pack-tip {
+  margin: 0.55em 0.15em 0.69em;
+  line-height: 1.25;
+  color: var(--pale);
+  text-align: center;
+}
+.item-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.46em 0.6em;
+  padding: 0.2em;
+  margin: -0.2em;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--deep);
+}
 .item-card {
-  display: grid; grid-template-columns: 3.8em 1fr; gap: .63em; padding: .38em .62em .45em .44em;
-  background: linear-gradient(#f7fdff,#c8e8ff);
+  display: grid;
+  grid-template-columns: 3.8em 1fr;
+  gap: 0.63em;
+  padding: 0.38em 0.62em 0.45em 0.44em;
+  background: linear-gradient(#f7fdff, #c8e8ff);
   box-shadow: var(--tile-rim);
-  color: var(--ink); border-radius: .72em; text-align: left; min-height: 4.55em;
+  color: var(--ink);
+  border-radius: 0.72em;
+  text-align: left;
+  min-height: 4.55em;
 }
 .item-art {
-  display: grid; place-content: center; border-radius: .6em; aspect-ratio: 1;
-  background: var(--tile); box-shadow: inset 0 -.16em #3172bd33;
+  display: grid;
+  place-content: center;
+  border-radius: 0.6em;
+  aspect-ratio: 1;
+  background: var(--tile);
+  box-shadow: inset 0 -0.16em #3172bd33;
 }
-.item-art .item-icon { width: 3.35em; height: 3.35em }
-.item-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; row-gap: .15em }
-.item-info strong { font: 1000 1.12em/1.08 Nunito,sans-serif }
-.item-info small { color: #12447b; font: 900 .87em/1.1 Nunito,sans-serif }
-.item-info > span { width: 100%; font-size: .91em; line-height: 1.19 }
-.item-info b { color: #a72716 }
-.item-card:disabled { filter: saturate(.42); opacity: .74 }
-.item-card[aria-pressed=true] { background: var(--lime); box-shadow: var(--tile-rim) }
-.item-menu footer { justify-content: space-between; margin-top: .83em }
-.item-menu footer .button { width: auto; min-width: 7em; min-height: 2.09em; font-size: 1.2em }
-.item-menu footer .primary { min-width: 11em }
+.item-art .item-icon {
+  width: 3.35em;
+  height: 3.35em;
+}
+.item-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: 0.15em;
+}
+.item-info strong {
+  font:
+    1000 1.12em/1.08 Nunito,
+    sans-serif;
+}
+.item-info small {
+  color: #12447b;
+  font:
+    900 0.87em/1.1 Nunito,
+    sans-serif;
+}
+.item-info > span {
+  width: 100%;
+  font-size: 0.91em;
+  line-height: 1.19;
+}
+.item-info b {
+  color: #a72716;
+}
+.item-card:disabled {
+  filter: saturate(0.42);
+  opacity: 0.74;
+}
+.item-card[aria-pressed='true'] {
+  background: var(--lime);
+  box-shadow: var(--tile-rim);
+}
+.item-menu footer {
+  justify-content: space-between;
+  margin-top: 0.83em;
+}
+.item-menu footer .button {
+  width: auto;
+  min-width: 7em;
+  min-height: 2.09em;
+  font-size: 1.2em;
+}
+.item-menu footer .primary {
+  min-width: 11em;
+}
 @media (max-aspect-ratio: 4/5) {
-  dialog.item-menu { --unit: min(3.05vw,1.51dvh,19px); width: 36em; padding: .72em .85em .95em }
-  .item-menu header { gap: .75em }
-  .item-menu header > b { font-size: .95em }
-  .item-menu h2 { font-size: 1.68em }
-  .item-menu .close { top: .75em; right: .72em; width: 2em; height: 2em }
-  .pack-tabs .button { font-size: .93em; padding-inline: .55em }
-  .pack-line { gap: .6em; padding: .45em }
-  .pack-line > div:last-child { width: 6.08em }
-  #capacity { font-size: 1em }
-  #pack { gap: .22em; height: 3.65em }
-  #pack .item-cell:not([aria-pressed]) small { font-size: .92em; top: -.15em; right: -.1em; padding-inline: .18em }
-  #pack .item-icon { width: 82%; translate: -.14em .17em }
-  .item-grid { grid-template-columns: 1fr; gap: .4em }
-  .item-card { min-height: 4.1em; padding-block: .25em .3em }
-  .item-info > span { font-size: .96em }
-  #pack-tip { min-height: 2.5em; margin-block: .37em }
+  dialog.item-menu {
+    --unit: min(3.05vw, 1.51dvh, 19px);
+    width: 36em;
+    padding: 0.72em 0.85em 0.95em;
+  }
+  .item-menu header {
+    gap: 0.75em;
+  }
+  .item-menu header > b {
+    font-size: 0.95em;
+  }
+  .item-menu h2 {
+    font-size: 1.68em;
+  }
+  .item-menu .close {
+    top: 0.75em;
+    right: 0.72em;
+    width: 2em;
+    height: 2em;
+  }
+  .pack-tabs .button {
+    font-size: 0.93em;
+    padding-inline: 0.55em;
+  }
+  .pack-line {
+    gap: 0.6em;
+    padding: 0.45em;
+  }
+  .pack-line > div:last-child {
+    width: 6.08em;
+  }
+  #capacity {
+    font-size: 1em;
+  }
+  #pack {
+    gap: 0.22em;
+    height: 3.65em;
+  }
+  #pack .item-cell:not([aria-pressed]) small {
+    font-size: 0.92em;
+    top: -0.15em;
+    right: -0.1em;
+    padding-inline: 0.18em;
+  }
+  #pack .item-icon {
+    width: 82%;
+    translate: -0.14em 0.17em;
+  }
+  .item-grid {
+    grid-template-columns: 1fr;
+    gap: 0.4em;
+  }
+  .item-card {
+    min-height: 4.1em;
+    padding-block: 0.25em 0.3em;
+  }
+  .item-info > span {
+    font-size: 0.96em;
+  }
+  #pack-tip {
+    min-height: 2.5em;
+    margin-block: 0.37em;
+  }
 }
 @media (min-aspect-ratio: 11/10) and (max-height: 535px) {
-  dialog.item-menu { --unit: min(1.6vw,2.8dvh); width: 68em; padding: .57em .87em .8em }
-  .item-menu h2 { font-size: 1.84em }
-  .item-menu header { margin-bottom: .4em }
-  .item-menu .close { top: .53em; right: .83em }
-  .pack-tabs .button { padding-block: .36em }
-  #pack { height: 3.25em }
-  .pack-line { padding: .32em .48em }
-  #capacity { font-size: 1.04em }
-  #clear-pack { padding: .08em }
-  #pack-tip { margin-block: .32em }
-  .item-grid { gap: .33em .52em }
-  .item-card { padding: .22em .44em; min-height: 3.72em; grid-template-columns: 3.12em 1fr; column-gap: .44em }
-  .item-art .item-icon { width: 2.8em; height: 2.8em }
-  .item-info { row-gap: .05em }
-  .item-info strong { font-size: 1.1em }
-  .item-info > span { line-height: 1.13 }
-  .item-menu footer { margin-top: .45em }
-  .item-menu footer .button { font-size: 1.1em }
+  dialog.item-menu {
+    --unit: min(1.6vw, 2.8dvh);
+    width: 68em;
+    padding: 0.57em 0.87em 0.8em;
+  }
+  .item-menu h2 {
+    font-size: 1.84em;
+  }
+  .item-menu header {
+    margin-bottom: 0.4em;
+  }
+  .item-menu .close {
+    top: 0.53em;
+    right: 0.83em;
+  }
+  .pack-tabs .button {
+    padding-block: 0.36em;
+  }
+  #pack {
+    height: 3.25em;
+  }
+  .pack-line {
+    padding: 0.32em 0.48em;
+  }
+  #capacity {
+    font-size: 1.04em;
+  }
+  #clear-pack {
+    padding: 0.08em;
+  }
+  #pack-tip {
+    margin-block: 0.32em;
+  }
+  .item-grid {
+    gap: 0.33em 0.52em;
+  }
+  .item-card {
+    padding: 0.22em 0.44em;
+    min-height: 3.72em;
+    grid-template-columns: 3.12em 1fr;
+    column-gap: 0.44em;
+  }
+  .item-art .item-icon {
+    width: 2.8em;
+    height: 2.8em;
+  }
+  .item-info {
+    row-gap: 0.05em;
+  }
+  .item-info strong {
+    font-size: 1.1em;
+  }
+  .item-info > span {
+    line-height: 1.13;
+  }
+  .item-menu footer {
+    margin-top: 0.45em;
+  }
+  .item-menu footer .button {
+    font-size: 1.1em;
+  }
 }
 
 @media (max-aspect-ratio: 4/5) and (max-height: 640px) {
-  dialog.item-menu { --unit: min(3.05vw,1.62dvh) }
-  .item-menu header { margin-bottom: .5em }
-  .item-grid { row-gap: .31em }
-  .item-card { min-height: 3.86em; padding-block: .2em; grid-template-columns: 3.3em 1fr }
-  .item-art .item-icon { width: 2.85em; height: 2.85em }
-  .item-info > span { font-size: .94em; line-height: 1.1 }
-  .item-menu footer { margin-top: .5em }
+  dialog.item-menu {
+    --unit: min(3.05vw, 1.62dvh);
+  }
+  .item-menu header {
+    margin-bottom: 0.5em;
+  }
+  .item-grid {
+    row-gap: 0.31em;
+  }
+  .item-card {
+    min-height: 3.86em;
+    padding-block: 0.2em;
+    grid-template-columns: 3.3em 1fr;
+  }
+  .item-art .item-icon {
+    width: 2.85em;
+    height: 2.85em;
+  }
+  .item-info > span {
+    font-size: 0.94em;
+    line-height: 1.1;
+  }
+  .item-menu footer {
+    margin-top: 0.5em;
+  }
 }

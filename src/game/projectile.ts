@@ -23,10 +23,12 @@ export type Burst = {
   from?: Point
 }
 export type Blast = Point & Burst & { tick: number; radius: number }
-export type Fuse = Payload & {
-  tick: number
-  kind: 'echo' | 'chain' | 'plant'
-} | Beam
+export type Fuse =
+  | (Payload & {
+      tick: number
+      kind: 'echo' | 'chain' | 'plant'
+    })
+  | Beam
 
 export class Shot {
   x: number

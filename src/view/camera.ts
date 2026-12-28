@@ -7,7 +7,7 @@ export const RIDER_SIZE = 146
 export const VIEW_WIDTH = 1600
 export const FULL_MAP = VIEW_WIDTH / WIDTH
 const groundLine = 620 * MAP_SCALE
-export const UNDERCUT_FADE = .55
+export const UNDERCUT_FADE = 0.55
 
 export class Camera {
   zoom = FULL_MAP
@@ -17,10 +17,12 @@ export class Camera {
   height = 900
   bottom = 760
 
-  get markerInset() { return this.height > 1450 ? 168 : 88 }
+  get markerInset() {
+    return this.height > 1450 ? 168 : 88
+  }
 
   get horizon() {
-    return this.height < 1500 ? this.height * .57 : 855 + (this.height - 1500) * .39
+    return this.height < 1500 ? this.height * 0.57 : 855 + (this.height - 1500) * 0.39
   }
 
   reset(game: Match) {
@@ -30,9 +32,15 @@ export class Camera {
     this.lift = 0
   }
 
-  x(world: number) { return VIEW_WIDTH / 2 + (world - this.center) * this.zoom }
-  y(world: number) { return this.horizon + (world - groundLine) * this.zoom + this.lift }
-  worldX(x: number) { return this.center + (x - VIEW_WIDTH / 2) / this.zoom }
+  x(world: number) {
+    return VIEW_WIDTH / 2 + (world - this.center) * this.zoom
+  }
+  y(world: number) {
+    return this.horizon + (world - groundLine) * this.zoom + this.lift
+  }
+  worldX(x: number) {
+    return this.center + (x - VIEW_WIDTH / 2) / this.zoom
+  }
 
   adjust(delta: number) {
     // A long shot can limit the actual zoom. The first step back should still zoom out.
@@ -41,10 +49,14 @@ export class Camera {
   }
 
   follow(game: Match) {
-    const a = game.active.x, b = game.target.x
+    const a = game.active.x,
+      b = game.target.x
     const flight = game.phase === 'flight' ? game.volley : undefined
-    let high = Infinity, west = Infinity, east = -Infinity
-    let sourceY = game.item === 'swap' ? Infinity : emitter(game.active.loadout.mobile, game.weapon, game.muzzle)?.y ?? Infinity
+    let high = Infinity,
+      west = Infinity,
+      east = -Infinity
+    let sourceY =
+      game.item === 'swap' ? Infinity : (emitter(game.active.loadout.mobile, game.weapon, game.muzzle)?.y ?? Infinity)
     if (game.weather.kind === 'orbit') sourceY = Math.min(sourceY, orbitHeight)
     if (flight) {
       for (const targets of [flight.shots, flight.fuses]) {
@@ -60,7 +72,8 @@ export class Camera {
       }
     }
     // Reserve the header and active marker above the higher rider on short screens.
-    const surfaceA = game.feet(game.side), surfaceB = game.feet(1 - game.side)
+    const surfaceA = game.feet(game.side),
+      surfaceB = game.feet(1 - game.side)
     const head = Math.min(surfaceA, surfaceB) - RIDER_SIZE
     let feet = Math.max(surfaceA, surfaceB)
     let drilling = false
@@ -76,7 +89,8 @@ export class Camera {
       }
       if (flight) for (const s of flight.shots) if (s.launch.weapon === 'signature') include(s, true)
       const exit = game.volley.exit
-      if (exit && (game.volley.ticks - exit.tick + (flight ? 0 : game.ticks)) * STEP < UNDERCUT_FADE) include(exit.shot, false)
+      if (exit && (game.volley.ticks - exit.tick + (flight ? 0 : game.ticks)) * STEP < UNDERCUT_FADE)
+        include(exit.shot, false)
     }
     // The source of an incoming strike is part of the player's aim information.
     const skyMargin = 166
@@ -88,8 +102,10 @@ export class Camera {
       clearance -= clamp(nearest - 150, 0, 84)
       const deck = game.terrain.base.surface[WIDTH / 4]
       // Frame both riders and the satellite before reserving extra space for the lower deck.
-      const room = Math.min(head + (this.bottom - clearance) / FULL_MAP,
-        sourceY + (this.bottom - skyMargin - 70) / FULL_MAP)
+      const room = Math.min(
+        head + (this.bottom - clearance) / FULL_MAP,
+        sourceY + (this.bottom - skyMargin - 70) / FULL_MAP,
+      )
       feet = Math.max(feet, Math.min(deck + 50, room))
     }
     // An outward shot needs room for the dial beyond the active mobile.
@@ -99,16 +115,19 @@ export class Camera {
     const reach = 140
     const pair = (VIEW_WIDTH - 2 * margin) / game.gap
     const footRoom = overhead ? clamp(this.bottom - skyMargin - (feet - sourceY) * FULL_MAP, 0, 70) : 0
-    const fit = Math.min(pair, outward ? (VIEW_WIDTH - margin) / (game.gap + reach) : Infinity,
+    const fit = Math.min(
+      pair,
+      outward ? (VIEW_WIDTH - margin) / (game.gap + reach) : Infinity,
       (this.bottom - clearance) / (feet - head),
-      overhead ? (this.bottom - skyMargin - footRoom) / (feet - sourceY) : Infinity)
+      overhead ? (this.bottom - skyMargin - footRoom) / (feet - sourceY) : Infinity,
+    )
     let target = Math.min(this.requested, Math.max(FULL_MAP, fit))
     const top = this.horizon
     if (high < groundLine) target = clamp((top - 157) / (groundLine - high), FULL_MAP, target)
     if (east > west) target = Math.min(target, Math.max(FULL_MAP, 1472 / (east - west)))
     this.zoom += (target - this.zoom) * 9 * STEP
     const half = VIEW_WIDTH / (2 * this.zoom)
-    let focus = (a + b) * .5
+    let focus = (a + b) * 0.5
     if (outward) {
       const aim = a + game.facing * reach
       focus = clamp(focus, aim - half, aim + half)

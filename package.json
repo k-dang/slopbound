@@ -2,19 +2,18 @@
   "name": "slopbound",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@11.10.0",
-  "engines": { "node": "^22.19.0 || ^24.0.0 || >=26.0.0" },
   "type": "module",
   "scripts": {
-    "dev": "vite --mode offline",
+    "dev": "vp dev --mode offline",
     "dev:online": "cf dev",
-    "check": "tsc --noEmit && tsc -p worker",
-    "test": "vitest run --dir src",
-    "build": "pnpm check && vite build --mode offline",
+    "check": "vp check",
+    "fmt": "vp fmt",
+    "test": "vp test run",
+    "build": "pnpm check && vp build --mode offline",
     "build:online": "pnpm check && cf build",
-    "guides": "pnpm build && tsc -p guides && vite build --mode guide",
+    "guides": "pnpm build && vp build --mode guide",
     "test:browser": "pnpm guides && playwright test",
-    "preview": "vite preview --mode offline"
+    "preview": "vp preview --mode offline"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "6.0.0",
@@ -28,9 +27,12 @@
     "@playwright/test": "1.61.1",
     "@types/node": "24.19.5",
     "cf": "1.4.0",
-    "typescript": "7.1.2",
-    "vite": "8.4.6",
+    "vite": "catalog:",
     "vite-plugin-singlefile": "2.3.4",
-    "vitest": "5.1.2"
-  }
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": "^22.19.0 || ^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@11.10.0"
 }

@@ -2,17 +2,20 @@
 
 [Set up Slopbound](../README.md#run-locally) with Node.js and pnpm. The project includes the Cloudflare CLI (`cf`). Before your first browser test, run `pnpm exec playwright install chromium`.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Run the offline modes with Vite |
-| `pnpm dev:online` | Run the game and both Durable Objects locally with `cf dev` |
-| `pnpm check` | Type-check the game and Worker |
-| `pnpm test` | Run simulation and room tests with Vitest |
+Vite+ is installed locally. Use `pnpm exec vp dev --mode offline` for the offline server or `pnpm exec vp run dev` to run the project's `dev` script. Bare `vp dev` and `vp build` use the Cloudflare configuration. `vp test` runs the unit tests in `src`, while `vp run test:browser` runs the separate Playwright workflow.
+
+| Command             | Purpose                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm dev`          | Run the offline modes with Vite                                                           |
+| `pnpm dev:online`   | Run the game and both Durable Objects locally with `cf dev`                               |
+| `pnpm check`        | Check formatting, lint and types across the game, Worker, guides and tests                |
+| `pnpm fmt`          | Format the repository                                                                     |
+| `pnpm test`         | Run simulation and room tests with Vitest                                                 |
 | `pnpm test:browser` | Test offline play and online duels in Chromium with an isolated local Worker on port 8791 |
-| `pnpm build` | Type-check and build the standalone game in `dist/` |
-| `pnpm build:online` | Type-check and build the Worker and assets locally using `cf build` |
-| `pnpm preview` | Serve the standalone build locally |
-| `pnpm guides` | Rebuild the game and prepare the local guides |
+| `pnpm build`        | Type-check and build the standalone game in `dist/`                                       |
+| `pnpm build:online` | Type-check and build the Worker and assets locally using `cf build`                       |
+| `pnpm preview`      | Serve the standalone build locally                                                        |
+| `pnpm guides`       | Rebuild the game and prepare the local guides                                             |
 
 For the standalone game, distribute `dist/index.html`. Both `guides/MobileGuide.html` and `guides/ShotLibrary.html` link to Practice in that file after running `pnpm guides`.
 
