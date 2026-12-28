@@ -69,7 +69,6 @@ export class Volley {
   readonly positions: number[]
   readonly onArch: boolean[]
   readonly shields: number[]
-  readonly shieldBreak = [-Infinity, -Infinity]
   readonly frost: number[]
   readonly pull = [0, 0]
   planted = 0
@@ -218,7 +217,6 @@ export class Volley {
         Math.max(0, cap * multiplier - spent),
         stripped + Math.round(damage * strength * armor * boost * multiplier),
       )
-      if (this.shields[i] && amount >= this.shields[i]) this.shieldBreak[i] = this.ticks
       this.shields[i] = Math.max(0, this.shields[i] - amount)
       if (burst.weather) launch.weatherDamage[i] += amount
       launch.damage[i] += amount

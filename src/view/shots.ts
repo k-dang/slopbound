@@ -59,8 +59,6 @@ export class Shots {
   private readonly sprites: Sprite[] = []
   private readonly art: Art
   private count = 0
-  private lastGame?: Match
-  private readonly shields = [0, 1].map(() => ({ value: 0, turn: -1, at: -Infinity }))
 
   constructor(art: Art) {
     this.art = art
@@ -367,65 +365,12 @@ export class Shots {
         }
     }
     game.units.forEach((u, i) => {
-      const state = this.shields[i]
-      if (game !== this.lastGame || t < state.at || game.turn < state.turn || (game.turn === 0 && game.phase === 'aim'))
-        state.at = -Infinity
-      else if (state.turn >= 0 && state.turn !== game.turn && u.shield > state.value) state.at = t
-      state.value = u.shield
-      state.turn = game.turn
       if (game.dropTime[i] || !u.hp || riderOpacity(game, i) < 0.5) return
       const y = game.feet(i) - game.fall[i] - 59
-      // Read shield breaks from the volley, even if playback jumped across the hit.
-      const v = game.volley
-      const broken = !u.shield
-      const age = broken
-        ? v
-          ? (v.ticks + (game.phase === 'impact' ? game.ticks : 0) - v.shieldBreak[i]) * STEP
-          : Infinity
-        : t - state.at
-      if (age < 0.55) {
-        const f = fade(age / 0.55)
-        const color = broken ? 0x78e9ff : 0xb1ffff
-        for (let j = 0; j < 10; j++) {
-          const a = (j * tau) / 10 + age * 1.7
-          const r = 73 + (broken ? (1 - f) * (42 + (j % 3) * 18) : f * 46)
-          const px = u.x + r * Math.cos(a),
-            py = y + r * Math.sin(a)
-          if (broken) {
-            const dx = 15 * f * Math.cos(a + age * 9),
-              dy = 15 * f * Math.sin(a + age * 9)
-            g.poly([px + dx, py + dy, px - dy * 0.6, py + dx * 0.6, px - dx, py - dy])
-              .fill({ color, alpha: f })
-              .stroke({ color: 0xffffff, width: 2, alpha: f })
-          } else ringSegment(g, u.x, y, r, a, 0.38).stroke({ color, width: 6 * f, alpha: f })
-          glint(g, px, py, 14 * f, color, a)
-        }
-      }
-      if (u.energy === 2 || (game.mode === 'practice' && i === game.side)) {
-        const { core: color, outer } = palette[u.loadout.mobile]
-        const pulse = Math.sin(t * 3.2)
-        this.stamp(this.art.shots.glow, u.x, y, 218 + 14 * pulse, 0, 0.16 + 0.03 * pulse, outer)
-        for (let j = 0; j < 6; j++) {
-          const a = t * 2.6 + (j * tau) / 6
-          const px = u.x + 78 * Math.cos(a),
-            py = y + 29 + 26 * Math.sin(a)
-          ringSegment(g, u.x, y, 82 + 4 * pulse, a, 0.41).stroke({ color, width: 3, alpha: 0.6, cap: 'round' })
-          this.stamp(this.art.shots.glow, px, py, 49, 0, 0.54, color)
-          glint(g, px, py, 6 + 2 * Math.sin(a * 2), color, a)
-        }
-      }
-      if (u.shield) {
-        g.ellipse(u.x, y, 75, 73)
-          .fill({ color: 0x6cfbff, alpha: 0.065 })
-          .stroke({ color: 0x96ffff, width: 2.4, alpha: 0.63 })
-        const a = t * 1.7
-        ringSegment(g, u.x, y, 73, a, 1).stroke({ color: 0xf1ffff, width: 4, alpha: 0.83 })
-      }
       for (let j = 0; j < u.frost; j++) {
         this.stamp(this.art.payloads.Floe.super, u.x + (j - (u.frost - 1) / 2) * 22, y + 45, 25, t + j)
       }
     })
-    this.lastGame = game
   }
 
   private source(p: Point, kind: Mobile, t: number) {
