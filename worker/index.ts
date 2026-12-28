@@ -191,7 +191,9 @@ export class Room extends DurableObject<Env> {
     }
     const now = Date.now()
     this.advance(now)
-    if (ws.readyState !== WebSocket.OPEN) return
+    // The client closes immediately after sending leave, before the Worker may receive it.
+    const leaving = message.type === 'leave' && ws.readyState === WebSocket.CLOSING
+    if (ws.readyState !== WebSocket.OPEN && !leaving) return
     const a = attachment(ws)
     if (!a.token) {
       if (
