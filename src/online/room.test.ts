@@ -52,7 +52,7 @@ it('restores both terrain layers, riders and the weather stream and resolves the
     for (let i = 0; i < 6; i++) {
       const copy = Match.restore(JSON.parse(JSON.stringify(game.checkpoint())))
       expect(copy.forecast).toEqual(game.forecast)
-      expect(copy.wind).toBe(game.wind)
+      expect(copy.wind).toEqual(game.wind)
       const action = { ...shot, angle: game.active.angle, slot: i ? undefined : 0 }
       expect(play(game, action)).toBe(true)
       expect(play(copy, action)).toBe(true)

@@ -257,7 +257,14 @@ export class BattleUI {
     this.duel = duel
     const enabled = game.ready && (!duel || duel.canAct)
     const landing = canBufferAim(game) && (!duel || duel.canAct)
-    if (game.turn !== this.turn || byId('forecast').dataset.sky !== game.weather.kind) {
+    const dial = byId('weather').dataset
+    const wind = game.wind
+    if (
+      game.turn !== this.turn ||
+      byId('forecast').dataset.sky !== game.weather.kind ||
+      dial.wind !== String(wind.strength) ||
+      dial.angle !== String(wind.angle)
+    ) {
       paintForecast(game)
       if (game.turn !== this.turn) this.aimTime = 0
       this.turn = game.turn
@@ -278,14 +285,6 @@ export class BattleUI {
     text(timer, String(seconds).padStart(2, '0'))
     timer.classList.toggle('urgent', !!duel && duel.mine && (enabled || charging) && seconds <= 5)
     this.shiftList(game)
-    const weather = byId('weather')
-    const wind = game.wind
-    if (weather.dataset.wind !== String(wind)) {
-      weather.dataset.wind = String(wind)
-      weather.dataset.direction = wind < 0 ? 'left' : wind > 0 ? 'right' : 'calm'
-      weather.setAttribute('aria-label', wind ? 'Wind ' + Math.abs(wind) + ' ' + weather.dataset.direction : 'Calm')
-      text(byId('wind'), String(Math.abs(wind)))
-    }
     text(byId('zoom'), percent(camera.zoom / FULL_MAP))
     const turn = byId('turn')
     const direction = game.facing === 1 ? 'left' : 'right'

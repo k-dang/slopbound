@@ -62,20 +62,21 @@ export function itemActivation(g: Graphics, game: Match, time: number, age?: num
     return
   }
   if (item === 'wind') {
-    const dir = Math.sign(game.wind)
     const u = (age ?? 0) / 0.88
     if (u >= 1) return
+    g.save()
+      .rotateTransform(-game.wind.angle * RAD)
+      .translateTransform(released ? WIDTH / 2 : x, y)
     for (let i = 0; i < (released ? 15 : 3); i++) {
-      const px = released
-        ? WIDTH / 2 + dir * ((u - 0.5) * (WIDTH + 750) + Math.sin(i * 4) * 220)
-        : x + dir * Math.sin(time * 6 + i) * 46
-      const py = y + (released ? (i - 7) * 49 : (i - 1) * 35)
-      const r = dir * (released ? 164 : 42)
+      const px = released ? (u - 0.5) * (WIDTH + 750) + Math.sin(i * 4) * 220 : Math.sin(time * 6 + i) * 46
+      const py = released ? (i - 7) * 49 : (i - 1) * 35
+      const r = released ? 164 : 42
       g.moveTo(px - r, py + 6)
         .quadraticCurveTo(px, py - 18, px + r, py)
         .quadraticCurveTo(px + r * 1.24, py + 18, px + r * 0.87, py + 18)
         .stroke({ width: 4, color: 0xe4ffff, alpha: 0.82, cap: 'round' })
     }
+    g.restore()
     return
   }
   if (!f) return

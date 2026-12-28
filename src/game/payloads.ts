@@ -199,16 +199,16 @@ export function advancePayload(v: Volley, s: Shot) {
   const { x, y } = s
   if (v.item === 'teleport') {
     // The same arc on every mobile. Only wind and the tornado move the portal.
-    s.integrate(v.game.wind * 4.8)
+    s.integrate(v.game.wind)
     if (v.game.weather.kind === 'tornado') crossWeather(v.game.weather, s, x)
     return traceTerrain(v, s, x, y)
   }
-  if (s.tunnel) s.integrate(0, -2.25)
-  else if (s.strike) s.integrate(0, 0)
+  if (s.tunnel) s.integrate(v.game.wind, -2.25, 0)
+  else if (s.strike) s.integrate(v.game.wind, 0, 0)
   else {
     const drift = mobile === 'Sirocco' ? 3.8 : mobile === 'Flare' ? 1.65 : 1
     const heavy = mobile === 'Quarry' || mobile === 'Pip'
-    s.integrate(s.groundedAt ? 0 : v.game.wind * 4.8 * drift, heavy ? 1.22 : 1)
+    s.integrate(v.game.wind, heavy ? 1.22 : 1, s.groundedAt ? 0 : drift)
     if (
       (mobile === 'Tinker' && basic) ||
       (weapon === 'signature' && (mobile === 'Pip' || mobile === 'Rune' || mobile === 'Rill'))

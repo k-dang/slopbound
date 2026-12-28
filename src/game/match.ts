@@ -1,3 +1,4 @@
+import { windAt, type Wind } from './wind'
 import { clamp, Terrain, WIDTH, type ArenaId } from './terrain'
 import { cpuPack, items, packItems, replacesShot, starter, type Item, type PackedItem } from './items'
 import { kits, locomotion, mobiles, pilot, rival, type Outfit, type Weapon } from './riders'
@@ -70,14 +71,14 @@ export class Match {
   private plan = {
     angle: 48,
     power: 0.5,
-    wind: 0,
+    wind: windAt(0),
     weapon: 'signature' as Weapon,
     item: undefined as PackedItem | undefined,
   }
   turn = 0
   private current = 0
   mines: Mine[] = []
-  private baseWind: number
+  private baseWind: Wind
   armed?: PackedItem
   itemHP = 0
   phase: Phase = 'aim'
@@ -126,7 +127,7 @@ export class Match {
     })
     this.fuel = this.maxFuel
     if (mode === 'practice') this.refillPractice()
-    this.baseWind = (this.random() % 17) - 8
+    this.baseWind = this.rollWind()
   }
 
   // Online checkpoints are always between actions. Animations and private aim drafts stay local.
@@ -135,7 +136,8 @@ export class Match {
       map: this.terrain.id,
       initialSeed: this.initialSeed,
       seed: this.seed,
-      wind: this.baseWind,
+      wind: this.baseWind.strength,
+      windAngle: this.baseWind.angle,
       turn: this.turn,
       side: this.side,
       fuel: this.fuel,
@@ -151,7 +153,8 @@ export class Match {
     const [left, right] = state.units
     const game = new Match('local', state.initialSeed, left.loadout, right.loadout, [[], []], state.map, state.side)
     game.seed = state.seed
-    game.baseWind = state.wind
+    // Earlier checkpoints stored signed horizontal strength.
+    game.baseWind = windAt(Math.abs(state.wind), state.windAngle ?? (state.wind < 0 ? 180 : 0))
     game.turn = state.turn
     game.fuel = state.fuel
     game.healed = state.healed
@@ -185,6 +188,11 @@ export class Match {
     return this.seed >>> 16
   }
 
+  private rollWind() {
+    const strength = Math.abs((this.random() % 17) - 8)
+    return windAt(strength, (this.seed >>> 8) % 360)
+  }
+
   get side() {
     return this.current
   }
@@ -199,9 +207,9 @@ export class Match {
   }
   get wind() {
     const wind = this.weather.gust ?? this.baseWind
-    return this.item === 'wind' ? -wind : wind
+    return this.item === 'wind' ? windAt(wind.strength, (wind.angle + 180) % 360) : wind
   }
-  set wind(value: number) {
+  set wind(value: Wind) {
     this.baseWind = value
   }
   get delay() {
@@ -279,14 +287,14 @@ export class Match {
       kind,
       x: WIDTH / 2,
       endsAt: Infinity,
-      gust: kind === 'meteor' ? (this.baseWind > 0 ? -8 : 8) : undefined,
+      gust: kind === 'meteor' ? windAt(8, this.baseWind.strength ? (this.baseWind.angle + 180) % 360 : 0) : undefined,
     }
     if (this.item && this.itemIssue(this.item)) this.armed = undefined
   }
 
   itemIssue(id: Item) {
     if (this.weather.kind === 'eclipse') return 'Eclipse locks items'
-    if (id === 'wind' && !this.wind) return 'No wind to reverse'
+    if (id === 'wind' && !this.wind.strength) return 'No wind to reverse'
     if (id === 'blood' && this.active.hp <= 8) return 'Blood Rush needs at least 9 HP'
     if ((id === 'patch' || id === 'repair') && this.active.hp >= kits[this.active.loadout.mobile].maxHp)
       return 'Already at full HP'
@@ -474,7 +482,7 @@ export class Match {
     // Simulate the next side of this round without changing the visible shooter or wind.
     const turn = this.turn + 1
     const weather = turn < this.weather.endsAt ? this.weather : this.forecast[1]
-    const wind = weather.gust ?? (this.random() % 17) - 8
+    const wind = weather.gust ?? this.rollWind()
     const [target, cpu] = this.units
     const hp = this.startHP(cpu, weather)
     const weapon: Weapon = cpu.energy === 2 ? 'super' : cpu.energy ? 'bolt' : 'signature'
@@ -621,7 +629,7 @@ export class Match {
       this.active.weapon = this.plan.weapon
       this.armed = this.plan.item
       this.wind = this.plan.wind
-    } else if (this.mode !== 'practice') this.wind = (this.random() % 17) - 8
+    } else if (this.mode !== 'practice') this.wind = this.rollWind()
     this.clampAim()
   }
 
