@@ -2,13 +2,7 @@
 
 [Set up Slopbound](../README.md#run-locally), then install Chromium once with `pnpm exec playwright install chromium`.
 
-To validate the game before shipping, run these commands in order.
-
-```sh
-pnpm check
-pnpm test
-pnpm build
-```
+Run `pnpm verify` locally for the full test suite and a deployment dry run. No Cloudflare credentials are required.
 
 | Command             | Purpose                                                                    |
 | ------------------- | -------------------------------------------------------------------------- |
@@ -19,9 +13,29 @@ pnpm build
 | `pnpm test:unit`    | Run simulation and room tests with Vitest                                  |
 | `pnpm test:browser` | Test all game modes in Chromium against an isolated local Worker           |
 | `pnpm build`        | Build the production game client and Worker locally without deploying      |
+| `pnpm verify`       | Run checks, tests and a Cloudflare deployment dry run                      |
 | `pnpm guides`       | Build the mobile guide with animated shot demonstrations                   |
 
 Playwright starts its own `pnpm dev` server on port 8791 with temporary room storage. You can leave your development server running.
+
+## Automatic releases
+
+[Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) connects to `k-dang/slopbound` through GitHub and publishes [Slopbound](https://slopbound.dangkevin12.workers.dev). Cloudflare stores the build token. No Cloudflare credentials are needed in GitHub.
+
+| Workers Builds setting | Value                                        |
+| ---------------------- | -------------------------------------------- |
+| Worker name            | `slopbound`                                  |
+| Production branch      | `main`                                       |
+| Preview builds         | Disabled                                     |
+| Root directory         | Repository root                              |
+| Build command          | `pnpm check && pnpm test:unit && pnpm build` |
+| Deploy command         | `pnpm exec cf deploy --prebuilt`             |
+
+Every merge or direct push to `main` triggers a Cloudflare build. Cloudflare deploys only after the checks, unit tests and build pass. Browser tests run locally with `pnpm test:browser` or `pnpm verify`.
+
+After publishing, check that two devices can join a private room, play a turn, reconnect and finish a match. Check that a public room appears in Quick join and a private room stays hidden.
+
+To roll back, merge a revert into `main`. Reverting code does not revert saved room data, so check compatibility with existing rooms when changing the saved format.
 
 ## Guides
 

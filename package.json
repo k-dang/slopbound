@@ -11,6 +11,7 @@
     "test:unit": "vp test run",
     "test:browser": "playwright test",
     "build": "cf build",
+    "verify": "pnpm check && pnpm test && cf deploy --dry-run",
     "guides": "vp build --mode guide"
   },
   "dependencies": {

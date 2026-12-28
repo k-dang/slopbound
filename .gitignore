@@ -1,6 +1,8 @@
 /node_modules/
 /.wrangler/
 /.cloudflare/
+/.env*
+/.dev.vars*
 /guides/MobileGuide.html
 /test-results/
 /playwright-report/
