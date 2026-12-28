@@ -28,7 +28,6 @@ export type Cue =
   | 'miss'
   | 'win'
   | 'lose'
-  | 'click'
   | 'chime'
 
 export class Unit {

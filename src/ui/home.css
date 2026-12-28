@@ -29,6 +29,10 @@
 #home header .button {
   height: 2.6em;
 }
+#home .volume {
+  flex: 0 1 6em;
+  min-width: 4em;
+}
 .home-panel {
   min-height: 0;
   min-width: 0;
@@ -270,6 +274,10 @@
   }
   #home header .button {
     padding-inline: 0.6em;
+    font-size: 0.88em;
+  }
+  #home .volume {
+    flex-basis: 4em;
   }
   #home header [data-action='help'] span,
   .home-items .button,
@@ -331,6 +339,7 @@
   }
   #home header .button {
     padding-inline: 0.75em;
+    font-size: 1em;
   }
   .picker,
   #mobile-stats {

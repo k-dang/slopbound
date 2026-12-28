@@ -19,11 +19,15 @@ async function advance(page: Page, ms: number) {
   for (let left = ms; left > 0; left -= 100) await page.clock.fastForward(Math.min(left, 100))
 }
 
-test('pause volume survives mute and reload, including when set to zero', async ({ page }) => {
-  await startPractice(page, 'Bastion')
-  await page.keyboard.press('p')
+test('home and pause share volume across mute and reload, including zero', async ({ page }) => {
+  await openGame(page)
   const volume = page.getByRole('slider', { name: 'Volume' })
-  await volume.fill('35')
+  await volume.fill('34')
+  await volume.press('ArrowRight')
+  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.keyboard.press('p')
+  await expect(volume).toHaveValue('35')
   await volume.press('m')
   await expect(volume).toHaveValue('0')
   await page.getByRole('button', { name: 'Enable sound' }).click()

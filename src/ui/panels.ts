@@ -140,7 +140,7 @@ export function pause(online = false) {
     </div>
     <div class="settings">
       <button class="disc" data-action="sound"></button>
-      <input type="range" id="volume" aria-label="Volume" min="0" max="100">
+      <input class="volume" type="range" id="volume" aria-label="Volume" min="0" max="100">
       <output for="volume" id="volume-value"></output>
       <button class="disc" data-action="fullscreen"></button>
     </div>`,
