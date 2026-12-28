@@ -197,7 +197,7 @@ export class Rider {
     const firing = game?.side === side && game.phase === 'flight' && !game.volley?.ambush && !swapping
     const charge = game?.side === side && game.phase === 'charge' ? game.power : 0
     const kick = firing ? (0.6 + game.power * 0.65) * (game.volley?.burst ? 1.4 : 1) : 0
-    const sinceLaunch = age - (game?.volley?.latest.tick ?? 0) * STEP
+    const sinceLaunch = age - (game?.volley?.muzzleTick ?? 0) * STEP
     const recoil = kick * Math.exp(-sinceLaunch * 9) * Math.sin(sinceLaunch * 20) * 1.85
     const hop = hitAge < 0.52 ? Math.sin(hitAge * 6) * 51 : 0
     const mobile = outfit.mobile

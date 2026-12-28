@@ -100,12 +100,13 @@ export class Sound {
       case 'swap':
         for (const n of [0, 1, 2]) tone(280 + n * 190, 1100 + n * 310, 0.35, 0.06, n * 0.046)
         break
+      case 'round':
       case 'launch':
-        if (game?.itemHP && game.itemHP > 0) {
+        if (game?.itemHP && game.itemHP > 0 && !volley?.ticks) {
           tone(690, 940, 0.27, 0.08)
           tone(940, 1330, 0.29, 0.07, 0.15)
         }
-        if (superShot) tone(106, 30, 0.52, 0.16)
+        if (superShot && !volley.ticks) tone(106, 30, 0.52, 0.16)
         switch (kind) {
           case 'Bastion':
             puff(3800, 140, 0.32, 0.55)
@@ -120,7 +121,7 @@ export class Sound {
             tone(280, 1480, 0.31, 0.07, 0.078, 'sawtooth')
             break
           case 'Ruckus':
-            for (let i = 0; i < (volley?.latestCount ?? 1); i++) {
+            for (let i = 0; i < (volley?.weapon === 'signature' ? 3 : 1); i++) {
               puff(5200, 310, 0.105, 0.39, i * 0.042)
               tone(310 - 12 * i, 56, 0.15, 0.21, i * 0.042, 'triangle')
             }
@@ -130,7 +131,7 @@ export class Sound {
             for (let i = 0; i < 6; i++) puff(1900, 200, 0.105, 0.4, i * 0.036)
             break
           case 'Beacon':
-            for (const d of [0, 0.094]) tone(880, 1760, 0.15, 0.12, d)
+            tone(880, 1760, 0.15, 0.12)
             tone(440, 220, 0.24, 0.12, 0, 'triangle')
             break
           case 'Squall':

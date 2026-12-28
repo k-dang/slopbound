@@ -109,6 +109,18 @@ it('calls Orbit from the satellite even on a short shot', () => {
   expect(beam.tick).toBeGreaterThan(hit.tick)
 })
 
+it('calls Orbit once from the first blade hit instead of the sword marker', () => {
+  const m = practice('Sabre', 'bolt')
+  m.setWeather('orbit')
+  const v = fire(m, 33, 0.68)
+  const first = v.blasts[0]
+  const rays = v.blasts.filter(b => b.weather)
+  expect(first.weather).toBeFalsy()
+  expect(first.tick).toBeGreaterThan(v.contact!.tick)
+  expect(rays).toHaveLength(1)
+  expect(rays[0].tick).toBeGreaterThan(first.tick)
+})
+
 it('keeps both wings standing after four deep craters on Ember Roost', () => {
   const m = practice('Bastion', 'bolt', 'roost')
   for (const x of m.terrain.spawn) {
@@ -240,16 +252,39 @@ it('reverses a walking bomb at a vertical face and bounds its lifetime', () => {
   expect(finish(v).blasts).toHaveLength(1)
 })
 
-it('fans out the rocket rack, rolls downhill, and separates contact bites from detonation', () => {
-  for (const [weapon, count] of [
-    ['bolt', 4],
-    ['signature', 6],
-    ['super', 9],
+it('fires rockets in sequence, grenades in two groups, and flame pairs along two paths', () => {
+  for (const [mobile, weapon, group, count] of [
+    ['Ruckus', 'bolt', 1, 4],
+    ['Ruckus', 'signature', 3, 6],
+    ['Ruckus', 'super', 1, 9],
+    ['Flare', 'signature', 2, 4],
   ] as const) {
-    const v = new Volley(practice('Ruckus', weapon), 25, 0.7)
-    expect(new Set(v.shots.map(s => s.vx)).size).toBe(count)
+    const v = new Volley(practice(mobile, weapon), 35, 0.6)
+    expect(v.shots).toHaveLength(group)
+    for (let i = 0; i < HZ; i++) v.tick()
+    expect(v.shots).toHaveLength(count)
+    expect(new Set(v.shots.map(s => s.ticks)).size).toBe(count / group)
+    expect(new Set(v.shots.map(s => s.vx)).size).toBe(group > 1 ? group : count)
+    expect(v.shots.every(s => s.launch === v.latest)).toBe(true)
     expect(finish(v).blasts).toHaveLength(count)
   }
+})
+
+it('gives each delayed round time to clear the muzzle at low power', () => {
+  for (const [mobile, weapon, rounds] of [
+    ['Ruckus', 'bolt', 4],
+    ['Ruckus', 'super', 9],
+    ['Beacon', 'signature', 3],
+    ['Flare', 'signature', 4],
+  ] as const) {
+    const v = fire(practice(mobile, weapon), 30, 0.25)
+    expect(v.blasts).toHaveLength(rounds)
+    expect(v.damage[v.owner]).toBe(0)
+    expect(v.blasts.every(b => b.x > v.latest.muzzle.x + 150)).toBe(true)
+  }
+})
+
+it('rolls downhill and separates contact bites from detonation', () => {
   const roll = finish(new Volley(practice('Tumbler'), 25, 0.5))
   expect(roll.blasts).toHaveLength(4)
   expect(roll.focus.hops).toBeGreaterThan(0)
@@ -319,13 +354,28 @@ it('tests secondary paths against cover and uses a different origin for each sup
   const beams = (mobile: Mobile, weapon: Weapon) => finish(new Volley(practice(mobile, weapon), 25, 0.7)).blasts
   const relay = beams('Beacon', 'signature')
   expect(relay).toHaveLength(3)
+  expect(relay[1].tick - relay[0].tick).toBeGreaterThanOrEqual(24)
+  expect(relay[2].tick - relay[1].tick).toBeGreaterThanOrEqual(24)
   expect(new Set(relay.map(b => b.from?.x))).toEqual(new Set([WIDTH / 2]))
   expect(new Set(beams('Helio', 'super').map(b => b.from?.x)).size).toBe(5)
   const [left, right] = beams('Squall', 'signature')
+  expect(left.tick).toBe(right.tick)
   expect(left.from!.x).toBeLessThan(left.x)
   expect(right.from!.x).toBeGreaterThan(right.x)
-  expect(beams('Flare', 'super')).toHaveLength(4)
-  expect(beams('Sabre', 'super')).toHaveLength(7)
+  const flare = new Volley(practice('Flare', 'super'), 25, 0.7)
+  while (!flare.fuses.length && !flare.done) flare.tick()
+  const arc = flare.fuses.flatMap(f => (f.kind === 'dive' ? [f.from.x - f.x] : []))
+  expect(arc).toHaveLength(5)
+  expect(arc[2]).toBe(0)
+  expect(arc[0]).toBeCloseTo(-arc[4])
+  expect(arc[1]).toBeCloseTo(-arc[3])
+  expect(finish(flare).blasts).toHaveLength(5)
+  expect(beams('Sabre', 'signature')).toHaveLength(5)
+  const rain = new Volley(practice('Sabre', 'super'), 25, 0.7)
+  while (!rain.fuses.length && !rain.done) rain.tick()
+  expect(rain.fuses).toHaveLength(7)
+  expect(rain.fuses.every(f => f.kind === 'blade' && Math.abs(f.from.x - f.x) < 60)).toBe(true)
+  expect(finish(new Volley(practice('Sabre', 'super'), 55, 0.7)).blasts).toHaveLength(7)
 })
 
 it('celebrates damaging high shots and distinguishes a returning blade from a backshot', () => {
@@ -357,21 +407,34 @@ it('lets the wind reverse a high blade and closes Rill’s pair before its timed
   expect(pair.shots[0].x).toBeCloseTo(pair.shots[1].x, 2)
   const bomb = new Volley(practice('Rill', 'super'), 70, 0.98)
   while (!bomb.contact && !bomb.done) bomb.tick()
-  expect(bomb.ticks).toBe(1.8 * HZ)
+  expect(bomb.ticks).toBe(2.4 * HZ)
   expect(bomb.shots).toHaveLength(6)
+  expect(new Set(bomb.shots.map(s => s.vy)).size).toBe(6)
 })
 
 it('distinguishes the seed orbit from a braid and times all four chain blasts', () => {
   const pip = new Volley(practice('Pip'), 55, 0.75)
   const rune = new Volley(practice('Rune'), 55, 0.75)
-  for (let i = 0; i < HZ / 4; i++) {
-    pip.tick()
-    rune.tick()
-  }
+  while (pip.ticks < HZ / 4) pip.tick()
   expect(pip.shots).toHaveLength(3)
-  expect(pip.shots[2].x - pip.shots[0].x).toBeGreaterThan(80)
+  const [left, center, right] = pip.shots
+  expect(left.x).toBeLessThan(center.x)
+  expect(right.x).toBeGreaterThan(center.x)
+  while (pip.ticks < 0.6 * HZ) pip.tick()
+  expect(Math.abs(right.x - left.x)).toBeLessThan(10)
+  expect(right.y - left.y).toBeGreaterThan(140)
+  while (pip.ticks < 1.2 * HZ) pip.tick()
+  expect(left.x - right.x).toBeGreaterThan(150)
+  while (rune.ticks < HZ / 8) rune.tick()
   expect(rune.shots).toHaveLength(2)
-  expect(Math.abs(rune.shots[1].y - rune.shots[0].y)).toBeGreaterThan(50)
+  const [a, b] = rune.shots
+  const dx = b.x - a.x,
+    dy = b.y - a.y
+  expect(Math.hypot(dx, dy)).toBeGreaterThan(50)
+  const alongFlight = (dx * a.vx + dy * a.vy) / Math.hypot(a.vx, a.vy)
+  expect(alongFlight).toBeCloseTo(0, 3)
+  while (rune.ticks < HZ / 4) rune.tick()
+  expect(b.y - a.y).toBeLessThan(0)
   const chain = finish(new Volley(practice('Pip', 'super'), 25, 0.76))
   expect(new Set(chain.blasts.map(b => b.tick)).size).toBe(4)
 })

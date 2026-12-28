@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Slopbound · Mobile Studio</title>
+    <link rel="stylesheet" href="./guide.css" />
+  </head>
+  <main>
+    <header>
+      <div class="logo">★ SLOP<span>BOUND</span></div>
+      <h1>Mobile Studio</h1>
+    </header>
+    <article>
+      <aside>
+        <h2>Roster <span id="count"></span></h2>
+        <input
+          type="search"
+          id="query"
+          placeholder="Find a mobile or shot…"
+          aria-label="Search both rosters and shot descriptions"
+        />
+        <div id="grid"></div>
+        <p id="empty" hidden>No matches. Try another name or clear the filter.</p>
+      </aside>
+      <section>
+        <div class="stage">
+          <canvas id="hero" width="840" height="552"></canvas>
+          <div>
+            <small id="status"></small>
+            <h2 id="name"></h2>
+            <div id="role"></div>
+            <div>Inspired by GunBound’s <strong id="inspiration"></strong></div>
+          </div>
+          <div class="spec">
+            <div class="stats"></div>
+            <div id="limits"></div>
+            <div id="stars"></div>
+          </div>
+        </div>
+        <nav aria-label="Shot type">
+          <button>1 · Basic</button><button>2 · Signature</button><button>★ Super</button>
+        </nav>
+        <div class="bench">
+          <div class="study">
+            <div class="line"><small id="viewLabel">Slopbound</small><b id="delay"></b></div>
+            <div class="line">
+              <h3 id="move"></h3>
+              <div class="views" id="battleViews" role="group" aria-label="Slopbound view" hidden>
+                <button id="inGame">In-game</button
+                ><button id="follow" title="Follow the shot at twice the magnification">Follow 2×</button
+                ><button id="trajectory">Trajectory</button>
+              </div>
+            </div>
+            <div id="battleFrame">
+              <span id="battleLoading" role="status" hidden>Loading battle…</span>
+              <canvas id="battle" hidden></canvas>
+            </div>
+            <canvas width="1080" height="372" id="demo" aria-label="Slopbound game simulation" hidden></canvas>
+            <div class="line"><span id="conditions"></span><span id="gameTime"></span></div>
+            <p id="tip"></p>
+          </div>
+          <div class="study original">
+            <div class="line"><small id="classic"></small><b id="cost"></b></div>
+            <div class="line">
+              <h3 id="original"></h3>
+              <div class="views" id="views" role="group" aria-label="GunBound reference" hidden>
+                <button id="film">Footage</button><button id="path">Diagram</button>
+              </div>
+            </div>
+            <video id="recording" muted playsinline loop hidden></video>
+            <canvas width="600" height="310" id="diagram" role="img"></canvas>
+            <div class="line">
+              <span id="illustration">Illustrative path</span>
+              <a id="source"></a>
+              <a target="_blank" rel="noreferrer" id="gif">Projectile GIF ↗</a
+              ><span id="missing">No GIF available</span>
+            </div>
+            <div id="moments" role="group" aria-label="Pause at a key moment" hidden></div>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="pause"></button><button id="replay" aria-label="Replay both shots">↻</button>
+          <input id="time" type="range" min="0" step="1" value="0" aria-label="Shared shot progress" />
+          <span id="readout" hidden></span>
+          <button id="speed" aria-label="Playback speed">1×</button>
+        </div>
+        <div class="study original">
+          <h3 id="reference"></h3>
+          <p id="hit"></p>
+          <p><strong>Look</strong> <span id="look"></span></p>
+          <p><strong>Aim</strong> <span id="aim"></span></p>
+          <div id="clips"></div>
+          <p id="caution"></p>
+        </div>
+        <details id="all">
+          <summary>Compare all three GunBound shots</summary>
+          <div id="triptych"></div>
+        </details>
+        <details id="sources">
+          <summary>Sources &amp; timing</summary>
+          <p>
+            At 1× the GunBound clip plays at its original speed. Slopbound runs a practice shot on the map shown. The
+            game clock shows time since firing. Playback speeds up or slows down between matching events, such as a
+            split or impact. The diagrams illustrate the mechanics.
+          </p>
+          <p>
+            Each clip comes from a match or an in-game weapon preview. The channel link below the video opens the
+            original recording at the start of the shot. Some maps add a beam from Thor to the weapon’s own effects.
+          </p>
+          <p>
+            Shot titles are descriptive shorthand. Use the GIF links to see the projectile art on the
+            <a target="_blank" rel="noreferrer" href="https://gunboundclassic.net/pages/about.php?sec=mobile#mob-armor"
+              >Classic roster ↗</a
+            >. Five slots lack a dedicated GIF.
+          </p>
+          <p>
+            Delay uses the Classic table before items and aiming time. Each second adds 10 units, or 12 for Turtle. A
+            missing value is marked “Delay unknown”. The PC guides cover different builds, so exact counts and timings
+            can differ.
+          </p>
+          <div>
+            <a target="_blank" rel="noreferrer" href="https://strategywiki.org/wiki/GunBound_Classic/Mobile_Delay_Stats"
+              >Delay table ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://strategywiki.org/wiki/Gunbound/Mobiles"
+              >Shot mechanics ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://gamefaqs.gamespot.com/pc/582632-gunbound/faqs/31328"
+              >2004 PC guide ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://www.neoseeker.com/gunbound/faqs/83681-e.html"
+              >Classic strategy FAQ ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://gamefaqs.gamespot.com/pc/582632-gunbound/faqs/32773"
+              >Multi-hit guide ↗</a
+            ><a target="_blank" rel="noreferrer" href="https://gamefaqs.gamespot.com/pc/582632-gunbound/faqs/28187"
+              >Bots and Items ↗</a
+            >
+          </div>
+          <p>
+            Power and terrain are design ratings. Other stats come from the game. Fuel measures travel per turn.
+            Practice gives you unlimited fuel.
+          </p>
+        </details>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./guide.ts"></script>
+</html>

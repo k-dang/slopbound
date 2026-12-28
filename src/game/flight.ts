@@ -3,9 +3,11 @@ import type { Item } from './items'
 import { kits, type Mobile, type Weapon } from './riders'
 import { clamp, distance, MAP_SCALE, Terrain } from './terrain'
 import {
+  BRAID_TICKS,
   HZ,
   RAD,
   Shot,
+  TRAIL_TICKS,
   type Point,
   type Blast,
   type Burst,
@@ -20,6 +22,7 @@ import { advanceMines, plant, slideRiders } from './ground'
 
 export { HZ, STEP, RAD, Shot, type Point } from './projectile'
 export const SWAP_TICKS = 50
+export const DISPEL_RADIUS = 190
 const FOLLOW_UP_TICKS = HZ
 export type Contact = Point & { tick: number; kind: 'skip' | 'dig' | 'exit' | 'split' | 'stick' | 'bank' }
 type Battlefield = Pick<Match, 'units' | 'active' | 'target' | 'wind' | 'sudden' | 'terrain' | 'mines' | 'weather'> & {
@@ -44,6 +47,8 @@ export function muzzleFor(
 // scratch copy of the ground so later rounds see exactly the same craters.
 export class Volley {
   readonly shots: Shot[] = []
+  private readonly queued: { tick: number; shot: Shot }[] = []
+  muzzleTick = 0
   readonly blasts: Blast[] = []
   readonly fuses: Fuse[] = []
   readonly damage = [0, 0]
@@ -64,6 +69,7 @@ export class Volley {
   readonly positions: number[]
   readonly onArch: boolean[]
   readonly shields: number[]
+  readonly shieldBreak = [-Infinity, -Infinity]
   readonly frost: number[]
   readonly pull = [0, 0]
   planted = 0
@@ -123,10 +129,14 @@ export class Volley {
   get weapon() {
     return this.latest.weapon
   }
-  get latestCount() {
-    let count = 0
-    for (const s of this.shots) if (s.launch === this.latest) count++
-    return count
+
+  // All rounds in a salvo share the launch's muzzle and damage allowance.
+  release(shot: Shot, delay = 0) {
+    if (delay) this.queued.push({ tick: this.ticks + delay, shot })
+    else {
+      this.shots.push(shot)
+      this.muzzleTick = this.ticks
+    }
   }
 
   get focus() {
@@ -138,7 +148,7 @@ export class Volley {
   }
 
   private get settled() {
-    return !this.shots.length && !this.fuses.length && !this.pull[0] && !this.pull[1]
+    return !this.shots.length && !this.queued.length && !this.fuses.length && !this.pull[0] && !this.pull[1]
   }
 
   ground(i: number) {
@@ -154,10 +164,10 @@ export class Volley {
   }
 
   direct(s: Payload) {
-    return (
-      this.separation(s, this.game.target) < 39 ||
-      (this.ticks - s.launch.tick > 0.32 * HZ && this.separation(s, this.game.active) < 38)
-    )
+    // Each round needs time to leave its own muzzle. Secondary strikes and
+    // droplets are already downrange when they form and can hit either rider.
+    const age = s instanceof Shot && !s.strike && !s.triggered ? s.ticks : this.ticks - s.launch.tick
+    return this.separation(s, this.game.target) < 39 || (age > 0.32 * HZ && this.separation(s, this.game.active) < 38)
   }
 
   mark(p: Point, kind: Contact['kind']) {
@@ -184,7 +194,9 @@ export class Volley {
     if (item === 'spark') this.strike ??= { x, y }
     const force = p instanceof Shot ? p.force : 0
     const boost = (item === 'power' || item === 'blood' ? 1.33 : 1) * (1 + force)
-    this.blasts.push({ x, y, radius, tick: this.ticks, ...burst })
+    // Rider hitboxes and splash stay in world units. Excavation follows the scale of the rock layers.
+    const cut = crater * MAP_SCALE * (item === 'dig' ? 1.25 : 1)
+    this.blasts.push({ x, y, radius, crater: cut, tick: this.ticks, weapon: launch.weapon, ...burst })
     this.cue = 'blast'
     game.units.forEach((unit, i) => {
       const d = this.separation(p, unit)
@@ -197,7 +209,7 @@ export class Volley {
       if (this.frost[i] && (effect === 'mine' || physical(this.mobile, launch.weapon)))
         armor *= 1 + 0.12 * this.frost[i]
       if (effect === 'frost' && strength > 0) this.frost[i] = Math.min(3, this.frost[i] + (this.burst ? 2 : 1))
-      const stripped = effect === 'dispel' && d < 190 ? this.shields[i] : 0
+      const stripped = effect === 'dispel' && d < DISPEL_RADIUS ? this.shields[i] : 0
       const multiplier = game.sudden ? 2 : 1
       // The first weather bolt must not eat into the rest of a volley’s damage allowance.
       const spent = burst.weather ? launch.weatherDamage[i] : launch.damage[i] - launch.weatherDamage[i]
@@ -206,6 +218,7 @@ export class Volley {
         Math.max(0, cap * multiplier - spent),
         stripped + Math.round(damage * strength * armor * boost * multiplier),
       )
+      if (this.shields[i] && amount >= this.shields[i]) this.shieldBreak[i] = this.ticks
       this.shields[i] = Math.max(0, this.shields[i] - amount)
       if (burst.weather) launch.weatherDamage[i] += amount
       launch.damage[i] += amount
@@ -222,9 +235,8 @@ export class Volley {
         this.cue = 'hit'
       }
     })
-    if (crater) {
-      // Scale excavation with the rock layers. Rider hitboxes and splash range stay in world units.
-      this.terrain.crater(x, y, crater * MAP_SCALE * (item === 'dig' ? 1.25 : 1))
+    if (cut) {
+      this.terrain.crater(x, y, cut)
       // Resolve the drop now so the next projectile in the volley can reach the deck.
       if (this.terrain.arch)
         for (let i = 0; i < 2; i++) {
@@ -279,7 +291,9 @@ export class Volley {
       const s = this.shots[i]
       if (this.live) {
         // Undercut shows the whole path from entry until the exit flash fades.
-        if (s.trail.length >= (this.item === 'teleport' ? 36 : 22) && !s.tunnel) s.trail.shift()
+        const braid = s.launch.weapon === 'signature' && (this.mobile === 'Rune' || this.mobile === 'Rill')
+        const length = this.item === 'teleport' ? 36 : braid ? BRAID_TICKS : TRAIL_TICKS
+        if (s.trail.length >= length && !s.tunnel) s.trail.shift()
         s.trail.push({ x: s.x, y: s.y })
       }
       s.ticks++
@@ -287,6 +301,10 @@ export class Volley {
         this.shots.splice(i, 1)
         this.last = s
       }
+    }
+    while (this.queued[0]?.tick === this.ticks) {
+      this.release(this.queued.shift()!.shot)
+      this.cue ??= 'round'
     }
     // Check the destination on the landing tick, before the turn can end.
     if (this.mines.length && this.item === 'teleport') advanceMines(this)

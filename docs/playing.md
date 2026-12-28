@@ -75,10 +75,10 @@ Gold lettering celebrates hits from a high arc (66° or more) or an ultra-high a
 | Rill    | Twin tide      | Adjust the arc so the streams converge at the target.                                        |
 | Tumbler | Ricochet       | Roll the pack downhill into a bowl.                                                          |
 | Floe    | Cold snap      | Apply frost before following up with the higher ice lance.                                   |
-| Flare   | Fire fan       | Keep the arc low to concentrate the drifting feathers.                                       |
+| Flare   | Fire fan       | Keep the arc low to concentrate both pairs of flames.                                        |
 | Sabre   | High guard     | Clear a ridge with the high rack of blades.                                                  |
 
-The [mobile guide](development.md#guides) shows animated examples of each attack.
+[Mobile Studio](development.md#mobile-studio) pairs each attack with its GunBound reference clip.
 
 ## Weather
 
@@ -112,7 +112,7 @@ Press **I** to compare item effects, slot costs and delays. You can pack duplica
 
 The [2004 GunBound FAQ](https://www.supercheats.com/pc/walkthroughs/gunbound-walkthrough02.txt) lists the full firing spans separately from the narrower damage bonus zones. We use the full arcs. To estimate where they start and end, compare the outer edges of the colored sector with the dial’s own horizontal line. These estimates describe level ground. Slopbound shifts both limits by the mobile’s terrain tilt, rounded to the nearest degree.
 
-These are estimates from different game versions. The table links to the frames used to place each arc. Where a shot was unclear or missing, we used the same midpoint as the visible shot and the FAQ’s span, except where noted. The [shot library](../guides/ShotLibrary.html) follows the same roster order.
+These are estimates from different game versions. The table links to the frames used to place each arc. Where a shot was unclear or missing, we used the same midpoint as the visible shot and the FAQ’s span, except where noted. [Mobile Studio](development.md#mobile-studio) follows the same roster order.
 
 | Reference                                                           | Mobile  | Evidence and assumptions                                                                                                                              |
 | ------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -3,7 +3,6 @@
 /.cloudflare/
 /.env*
 /.dev.vars*
-/guides/MobileGuide.html
 /test-results/
 /playwright-report/
 *.log

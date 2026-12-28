@@ -218,7 +218,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Buckshot',
       delay: 108,
       elevation: [10, 45],
-      tip: 'Six grenades rake a hillside. Aim low to keep the volley tight.',
+      tip: 'Two bursts of three grenades rake a hillside. Aim low to keep the volley tight.',
     },
     super: {
       name: 'Redline',
@@ -268,7 +268,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Relay',
       delay: 106,
       elevation: [10, 50],
-      tip: 'Three markers call beams from the central sky lantern. A ridge can intercept them.',
+      tip: 'Three markers follow the same arc in sequence. Each calls a beam that a ridge can intercept.',
     },
     super: {
       name: 'Overpass',
@@ -294,7 +294,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Fork bolt',
       delay: 96,
       elevation: [15, 45],
-      tip: 'Two bolts approach the mark diagonally. Check for cover on both sides.',
+      tip: 'Two bolts strike together from opposite angles. Check for cover on both sides.',
     },
     super: {
       name: 'Cloudburst',
@@ -320,7 +320,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Braid',
       delay: 103,
       elevation: [15, 50],
-      tip: 'Two streaks weave along the arc and hit separately. Time a crossing over the target.',
+      tip: 'Pink and blue streaks weave along the arc and hit separately. Time a crossing over the target.',
     },
     super: {
       name: 'Null ring',
@@ -397,13 +397,13 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Razor flock',
       delay: 100,
       elevation: [5, 85],
-      tip: 'Four close blades ride the same wind. Aim through a clear gap to keep all four.',
+      tip: 'Four blades follow each other through the wind. Aim through a clear gap to keep all four.',
     },
     super: {
       name: 'Gilt edge',
       delay: 133,
       elevation: [5, 85],
-      tip: 'Stay in the wind for 2.2 seconds to turn the blade gold for a stronger impact.',
+      tip: 'The blades flash white, then turn gold after 2 seconds in the air for a stronger impact.',
     },
   },
   Pip: {
@@ -448,7 +448,7 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Rain bomb',
       delay: 136,
       elevation: [30, 55],
-      tip: 'A water bomb splits into six drops after 1.8 seconds. Split just above the rider.',
+      tip: 'A water bomb splits into six drops after 2.4 seconds. Split just above the rider.',
     },
   },
   Tumbler: {
@@ -517,13 +517,13 @@ export const kits: Record<Mobile, Kit> = {
       name: 'Fire fan',
       delay: 111,
       elevation: [30, 60],
-      tip: 'Four flaming feathers spread in flight. Try a short, low arc.',
+      tip: 'Two pairs of flames follow the same two branches. Try a short, low arc to keep them close.',
     },
     super: {
       name: 'Sun dive',
       delay: 144,
       elevation: [30, 60],
-      tip: 'A rose flare summons four diving fireballs. A steep rim can block the outer pair.',
+      tip: 'A rose flare calls five dives in a semicircle. A steep rim can block the outer pair.',
     },
   },
   Sabre: {
@@ -542,13 +542,13 @@ export const kits: Record<Mobile, Kit> = {
       name: 'High guard',
       delay: 110,
       elevation: [10, 80],
-      tip: 'A higher sword rack sends a concentrated burst along a steeper line.',
+      tip: 'A higher sword sends a lead blade followed by two pairs along a steeper line.',
     },
     super: {
       name: 'Blade rain',
       delay: 143,
       elevation: [5, 85],
-      tip: 'Mark the far side of a crest. Seven blades fall vertically across the mark.',
+      tip: 'Mark the far side of a crest. Seven blades rain down toward the mark.',
     },
   },
 }

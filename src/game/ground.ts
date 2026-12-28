@@ -1,8 +1,13 @@
 import type { Volley } from './flight'
 import { HZ, STEP, type Mine, type Payload, type Shot } from './projectile'
+import type { Mobile } from './riders'
 import { clamp, distance, type Terrain, WIDTH } from './terrain'
 
 export const TRACK_RANGE = 215
+
+export function groundFuse(mobile: Mobile) {
+  return HZ * (mobile === 'Tinker' ? 2.35 : 2.1)
+}
 
 export function onMine(terrain: Terrain, m: Mine, x: number, onArch: boolean) {
   const ground = terrain.beneath(m.x, m.y)
@@ -109,7 +114,7 @@ export function walk(v: Volley, s: Shot) {
     v.mark(s, 'bank')
   } else s.x = next
   s.y = ground.floor(s.x) - 17
-  if (!v.direct(s) && s.ticks - s.groundedAt < 2.35 * HZ) return false
+  if (!v.direct(s) && s.ticks - s.groundedAt < groundFuse(v.mobile)) return false
   v.blast(s, 59, 146, 95)
   return true
 }
@@ -144,7 +149,7 @@ export function roll(v: Volley, s: Shot) {
   }
   const hit = v.direct(s)
   if (v.burst && hit) bite(v, s)
-  if ((!v.burst && hit) || s.ticks - s.groundedAt >= HZ * (v.burst ? 2.1 : 1.55)) {
+  if ((!v.burst && hit) || s.ticks - s.groundedAt >= groundFuse(v.mobile)) {
     v.blast(s, v.burst ? 32 : 14, v.burst ? 117 : 91, v.burst ? 64 : 38)
     return true
   }

@@ -24,8 +24,14 @@ export function previousEmitter(v: Volley) {
 export function weatherImpact(v: Volley, s: Shot) {
   const { weather } = v.game
   const satellite = weather.kind === 'orbit'
-  if ((!satellite && !s.charged) || s.weatherHit || s.strike) return
-  s.weatherHit = true
+  if (satellite && v.mobile === 'Sabre') {
+    // The marker aims the sword. Orbit follows the first actual blade hit.
+    if (!s.strike || s.launch.bladeHit) return
+    s.launch.bladeHit = true
+  } else {
+    if ((!satellite && !s.charged) || s.weatherHit || s.strike) return
+    s.weatherHit = true
+  }
   const { x, y, launch } = s
   v.fuses.push({
     x,
@@ -55,7 +61,7 @@ export function support(v: Volley, p: Payload) {
     case 'Squall':
       if (basic) add('lightning', { x, y: y - 480 }, 31, 16)
       else if (!v.burst) {
-        for (const sign of [-1, 1]) add('lightning', { x: x + sign * 370, y: y - 340 }, 23, sign < 0 ? 17 : 27)
+        for (const sign of [1, -1]) add('lightning', { x: x + sign * 480, y: y - 440 }, 23, 16)
       } else {
         const radius = 210
         v.blast(p, 12, radius, 45, { effect: 'field' })
@@ -73,28 +79,31 @@ export function support(v: Volley, p: Payload) {
         for (let i = 0; i < 3; i++) add('laser', origin!, 16, 15 + i * 13, { x: x + (i - 1) * 12, y })
       } else {
         for (let i = -2; i <= 2; i++) {
-          add('laser', { x: clamp(x + i * 106 * v.facing, 0, WIDTH), y: y - 336 + i * 24 }, 15, 20 + (i + 2) * 14, {
-            x: x + i * 22 * v.facing,
+          add('laser', { x: clamp(x + i * 44 * v.facing, 0, WIDTH), y: y - 430 }, 15, 20 + (i + 2) * 12, {
+            x: x + i * 12 * v.facing,
             y,
           })
         }
       }
       break
     case 'Flare':
-      for (const a of [-1.04, -0.35, 0.35, 1.04]) {
-        add('dive', { x: x + Math.sin(a) * 344, y: y - Math.cos(a) * 344 }, 17, 22)
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.55
+        add('dive', { x: x + Math.sin(a) * 344, y: y - Math.cos(a) * 344 }, 13, 36)
       }
       break
     case 'Sabre':
       if (v.burst) {
         for (let i = -3; i <= 3; i++) {
-          const u = x + i * 32 * v.facing
-          add('blade', { x: u, y: y - 324 }, 16, 18 + (i + 3) * 6, { x: u, y })
+          const u = x + i * 26 * v.facing
+          add('blade', { x: u, y: y - 456 }, 10, 18 + (i + 3) * 12, { x: x + i * 7 * v.facing, y })
         }
       } else {
-        const count = basic ? 3 : 4
-        for (let i = 0; i < count; i++) {
-          add('blade', origin!, 12, 12 + i * 6, { x: x + (i - (count - 1) / 2) * (basic ? 22 : 8), y })
+        // A leading blade, then one or two close pairs from the same sword.
+        const damage = basic ? 12 : 10
+        add('blade', origin!, damage, 12)
+        for (let i = 1; i <= (basic ? 1 : 2); i++) {
+          for (const side of [-1, 1]) add('blade', origin!, damage, 12 + i * 18, { x: x + side * 15, y })
         }
       }
   }
@@ -104,10 +113,10 @@ export function support(v: Volley, p: Payload) {
 // after the previous one has changed the terrain. Blades and fireballs travel.
 export function resolveBeam(v: Volley, beam: Beam) {
   const { kind, from, damage } = beam
-  const dx = beam.x - from.x,
-    dy = beam.y - from.y
-  const length = Math.max(1, distance(dx, dy))
   if (kind === 'blade' || kind === 'dive') {
+    const dx = beam.x - from.x,
+      dy = beam.y - from.y
+    const length = Math.max(1, distance(dx, dy))
     const speed = kind === 'blade' ? 1380 : 850
     const s = new Shot(from, (dx / length) * speed, (dy / length) * speed, beam.launch)
     s.strike = beam
@@ -115,23 +124,31 @@ export function resolveBeam(v: Volley, beam: Beam) {
     return
   }
 
+  const p = rayContact(v, beam)
+  if (p) {
+    v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 25 ? 57 : 34, {
+      from,
+      effect: kind,
+      weather: beam.weather,
+    })
+    return
+  }
+  // Keep the missed ray visible when the previous beam has opened a hole.
+  v.blast(beam, 0, 40, 0, { from, effect: kind, weather: beam.weather })
+}
+
+// A visible laser pulse and the damaging ray must both stop at intervening cover.
+export function rayContact(v: Volley, beam: Beam) {
+  const { from } = beam
+  const dx = beam.x - from.x,
+    dy = beam.y - from.y
+  const length = Math.max(1, distance(dx, dy))
   const p = { ...from, launch: beam.launch }
   const reach = length + 240
   for (let d = 0; d <= reach; d += 2) {
     p.x = from.x + (dx * d) / length
     p.y = from.y + (dy * d) / length
     if (p.x < 0 || p.x >= WIDTH) continue
-    const rock = v.terrain.solidAt(p.x, p.y)
-    const hit = v.direct(p)
-    if (rock || hit) {
-      v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 25 ? 57 : 34, {
-        from,
-        effect: kind,
-        weather: beam.weather,
-      })
-      return
-    }
+    if (v.terrain.solidAt(p.x, p.y) || v.direct(p)) return p
   }
-  // Keep the missed ray visible when the previous beam has opened a hole.
-  v.blast(beam, 0, 40, 0, { from, effect: kind, weather: beam.weather })
 }

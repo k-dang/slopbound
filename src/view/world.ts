@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, RendererType, Sprite } from 'pixi.js'
-import type { Match } from '../game/match'
+import { STEP, type Match } from '../game/match'
 import type { Outfit } from '../game/riders'
 import { clamp, WIDTH, type ArenaId } from '../game/terrain'
 import { type Art, loadArt } from './atlas'
@@ -119,6 +119,7 @@ export class World {
 
   showcase(id: ArenaId, players: Outfit[], time: number) {
     this.backdrop(id, 0, 0)
+    this.sky.tint = 0xffffff
     this.ground.position.set(0, 0)
     this.ground.scale.set(1)
     this.shots.root.visible = this.atmosphere.root.visible = this.island.root.visible = false
@@ -143,6 +144,14 @@ export class World {
     for (const scene of this.scenes) scene.back.visible = scene.front.visible = false
     this.island.root.visible = this.riders[0].root.visible = true
     this.backdrop(match.terrain.id, (WIDTH / 2 - camera.center) * FULL_MAP * 0.18, camera.lift * 0.24)
+    // Keep both riders and the projectiles lit as the scenery darkens during a super.
+    const volley = match.volley
+    const shade =
+      volley?.burst && (match.phase === 'flight' || match.phase === 'impact')
+        ? clamp((volley.ticks * STEP) / 0.46, 0, 1) *
+          (match.phase === 'impact' ? clamp((0.91 - match.ticks * STEP) / 0.5, 0, 1) : 1)
+        : 0
+    this.sky.tint = this.island.root.tint = [1 - 0.6 * shade, 1 - 0.57 * shade, 1 - 0.48 * shade]
     this.ground.position.set(camera.x(0), camera.y(0))
     this.ground.scale.set(camera.zoom)
     this.atmosphere.draw(match, camera, time, this.sky)
