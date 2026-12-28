@@ -22,50 +22,50 @@ The Room Master picks a map or selects **Random map**. Choose your mobile, cosme
 
 ## Controls
 
-| Action | Keys |
-| --- | --- |
-| Aim / move / turn in place | W S / A D / F |
-| Charge and fire | Hold Space, then release |
-| Basic / signature / super | 1 / 2 / 3 |
-| Items / item slots / weather | I / 4–9 / G |
-| Avatar Shop / mobiles | C / V |
-| Zoom / fit map | Wheel or − and + / 0 |
-| Pause / restart / sound | P or Esc / R / M |
+| Action                       | Keys                     |
+| ---------------------------- | ------------------------ |
+| Aim / move / turn in place   | W S / A D / F            |
+| Charge and fire              | Hold Space, then release |
+| Basic / signature / super    | 1 / 2 / 3                |
+| Items / item slots / weather | I / 4–9 / G              |
+| Avatar Shop / mobiles        | C / V                    |
+| Zoom / fit map               | Wheel or − and + / 0     |
+| Pause / restart / sound      | P or Esc / R / M         |
 
 ## Maps
 
 In Practice, start with clear weather and no wind. Keep the angle fixed and adjust power until you find the range. Then try changing the arc to get around cover.
 
-| Map | What to try |
-| --- | --- |
-| Windmill Bay | Aim across the valley and watch where the shot meets the far slope. |
-| Sunspire Works | Use a high arc to clear the ridges on both sides. |
-| Shell Shoals | Lob a shot over the stone or use repeated low shots to tunnel through it. |
-| Ember Roost | Aim for the far wing and watch for shots that fall short of the ledge. |
-| Moonwake | Break the arch with a low shot, then drop a high shot through the opening. |
+| Map            | What to try                                                                |
+| -------------- | -------------------------------------------------------------------------- |
+| Windmill Bay   | Aim across the valley and watch where the shot meets the far slope.        |
+| Sunspire Works | Use a high arc to clear the ridges on both sides.                          |
+| Shell Shoals   | Lob a shot over the stone or use repeated low shots to tunnel through it.  |
+| Ember Roost    | Aim for the far wing and watch for shots that fall short of the ledge.     |
+| Moonwake       | Break the arch with a low shot, then drop a high shot through the opening. |
 
 ## Mobiles
 
 Press **V** to compare HP, shields, fuel and attack delays. Firing charges your super. Shields absorb damage before HP and recharge each turn. Cosmetics have no effect on stats.
 
-| Mobile | Signature shot | How to land it |
-| --- | --- | --- |
-| Bastion | One-two | Drive the rear charge into the first crater. |
-| Tinker | Tag team | Plant walkers near your opponent’s escape route. |
-| Ruckus | Buckshot | Move closer to concentrate the grenade spread. |
-| Quarry | Undercut | The shot passes through riders. Aim short so it leaves the ground and explodes beneath them. |
-| Beacon | Relay | Land the beacons where the central lantern has a clear shot. |
-| Squall | Fork bolt | Leave a clear path for diagonal lightning strikes. |
-| Rune | Braid | Time a crossing so both strands hit the rider. |
-| Flux | Undertow | Land just beyond a rider to pull them through a hole. |
-| Helio | Triple sun | Give the overhead lens a clear shot past the ridge. |
-| Sirocco | Razor flock | Let the wind steer the blades. |
-| Pip | Nutcracker | Adjust flight time to line up the orbiting acorns. |
-| Rill | Twin tide | Adjust the arc so the streams converge at the target. |
-| Tumbler | Ricochet | Roll the pack downhill into a bowl. |
-| Floe | Cold snap | Apply frost before following up with the higher ice lance. |
-| Flare | Fire fan | Keep the arc low to concentrate the drifting feathers. |
-| Sabre | High guard | Clear a ridge with the high rack of blades. |
+| Mobile  | Signature shot | How to land it                                                                               |
+| ------- | -------------- | -------------------------------------------------------------------------------------------- |
+| Bastion | One-two        | Drive the rear charge into the first crater.                                                 |
+| Tinker  | Tag team       | Plant walkers near your opponent’s escape route.                                             |
+| Ruckus  | Buckshot       | Move closer to concentrate the grenade spread.                                               |
+| Quarry  | Undercut       | The shot passes through riders. Aim short so it leaves the ground and explodes beneath them. |
+| Beacon  | Relay          | Land the beacons where the central lantern has a clear shot.                                 |
+| Squall  | Fork bolt      | Leave a clear path for diagonal lightning strikes.                                           |
+| Rune    | Braid          | Time a crossing so both strands hit the rider.                                               |
+| Flux    | Undertow       | Land just beyond a rider to pull them through a hole.                                        |
+| Helio   | Triple sun     | Give the overhead lens a clear shot past the ridge.                                          |
+| Sirocco | Razor flock    | Let the wind steer the blades.                                                               |
+| Pip     | Nutcracker     | Adjust flight time to line up the orbiting acorns.                                           |
+| Rill    | Twin tide      | Adjust the arc so the streams converge at the target.                                        |
+| Tumbler | Ricochet       | Roll the pack downhill into a bowl.                                                          |
+| Floe    | Cold snap      | Apply frost before following up with the higher ice lance.                                   |
+| Flare   | Fire fan       | Keep the arc low to concentrate the drifting feathers.                                       |
+| Sabre   | High guard     | Clear a ridge with the high rack of blades.                                                  |
 
 The [local guides](development.md) let you try each attack in Practice.
 
@@ -73,15 +73,15 @@ The [local guides](development.md) let you try each attack in Practice.
 
 Press **G** to check the forecast. Extra turns advance the weather too. In Practice, you can pick an effect and keep it active while you experiment.
 
-| Weather | What to try |
-| --- | --- |
-| Force | Spend longer in the golden column to boost projectile damage. A marker cannot boost the beam it calls. |
-| Tornado | The two edges reflect your shot once each. Gravity continues inside the funnel, so allow extra range. |
-| Lightning | Fly through the column to call a vertical bolt at the first impact. |
-| Orbit | The satellite shoots a laser toward each impact, even on a short shot. |
-| Meteor | Expect strong wind in the forecast direction. Wind Flip reverses it for one shot. |
-| Moon | Riders heal at the start of their turn. Practice already refills HP. |
-| Eclipse | Both riders lose access to items. You can still use a charged super. |
+| Weather   | What to try                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Force     | Spend longer in the golden column to boost projectile damage. A marker cannot boost the beam it calls. |
+| Tornado   | The two edges reflect your shot once each. Gravity continues inside the funnel, so allow extra range.  |
+| Lightning | Fly through the column to call a vertical bolt at the first impact.                                    |
+| Orbit     | The satellite shoots a laser toward each impact, even on a short shot.                                 |
+| Meteor    | Expect strong wind in the forecast direction. Wind Flip reverses it for one shot.                      |
+| Moon      | Riders heal at the start of their turn. Practice already refills HP.                                   |
+| Eclipse   | Both riders lose access to items. You can still use a charged super.                                   |
 
 ## Items
 

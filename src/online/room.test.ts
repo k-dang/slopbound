@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { Match } from '../game/match'
 import { pilot, riderId, rival } from '../game/riders'
 import { arenaIds } from '../game/terrain'
@@ -6,7 +6,8 @@ import { play, RECONNECT_MS, TURN_MS, type Fire, type Join } from './protocol'
 import { command, disconnect, expire, join, listing, nextDeadline, type RoomData } from './room'
 
 const host: Join = {
-  type: 'join', profile: { name: 'Sun', rider: riderId(pilot), pack: ['double'] },
+  type: 'join',
+  profile: { name: 'Sun', rider: riderId(pilot), pack: ['double'] },
   settings: { name: 'Harbor', private: false, map: 'bay' },
 }
 const guest: Join = { type: 'join', profile: { name: 'Moon', rider: riderId(rival), pack: ['swap'] } }
@@ -42,8 +43,11 @@ it('restores both terrain layers, riders and the weather stream and resolves the
       expect(play(copy, action)).toBe(true)
       const duration = copy.resolveAction()
       let ticks = 0
-      while (game.phase === 'flight' || game.phase === 'impact') { game.tick(); ticks++ }
-      expect(duration).toBe(Math.ceil(ticks * 1000 / 120))
+      while (game.phase === 'flight' || game.phase === 'impact') {
+        game.tick()
+        ticks++
+      }
+      expect(duration).toBe(Math.ceil((ticks * 1000) / 120))
       expect(copy.checkpoint()).toEqual(game.checkpoint())
       if (game.phase === 'finished') break
     }
@@ -76,12 +80,20 @@ it('rejects wrong seats, stale shots, excessive movement, and unavailable items 
   const { id, board } = data.view.battle!
   const fire = { ...shot, match: id, turn: 0 }
   const before = structuredClone(data)
-  for (const bad of [{ ...fire, turn: 1 }, { ...fire, charge: -1 }, { ...fire, angle: 84 },
-    { ...fire, match: 'old' }, { ...fire, slot: 2 }, { ...fire, weapon: 'super' as const }]) {
+  for (const bad of [
+    { ...fire, turn: 1 },
+    { ...fire, charge: -1 },
+    { ...fire, angle: 84 },
+    { ...fire, match: 'old' },
+    { ...fire, slot: 2 },
+    { ...fire, weapon: 'super' as const },
+  ]) {
     expect(typeof command(data, board.side, bad, 2000)).toBe('string')
   }
   expect(typeof command(data, 1 - board.side, fire, 2000)).toBe('string')
-  expect(typeof command(data, board.side, { type: 'move', steps: 99, facing: 1, turn: 0, match: id }, 2000)).toBe('string')
+  expect(typeof command(data, board.side, { type: 'move', steps: 99, facing: 1, turn: 0, match: id }, 2000)).toBe(
+    'string',
+  )
   expect(data).toEqual(before)
   expect(command(data, board.side, fire, 2000)).toHaveProperty('replay')
   const battle = data.view.battle!

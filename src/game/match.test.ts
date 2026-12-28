@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi } from 'vite-plus/test'
 import { HZ, Match } from './match'
 import { collections, decodeRider, mobiles, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
@@ -23,7 +23,7 @@ it('resolves both charges, deforms the terrain and returns control after two qui
   for (let i = 0; i < 1600 && !game.ready; i++) game.tick()
   expect(game.turn).toBe(3)
   expect(game.units.map(p => p.hp)).toEqual([82, 56])
-  expect(game.active.last?.power).toBeCloseTo(.6325)
+  expect(game.active.last?.power).toBeCloseTo(0.6325)
 })
 
 it('spreads the CPU reply over impact ticks without changing the live shot or delaying the turn', () => {
@@ -51,7 +51,9 @@ it('spreads the CPU reply over impact ticks without changing the live shot or de
 
 it('rotates the forecast every two turns and heals the acting rider under Moon', () => {
   const game = new Match('local', 187)
-  game.units.forEach(u => { u.hp = 80 })
+  game.units.forEach(u => {
+    u.hp = 80
+  })
   const miss = () => {
     if (game.turn < 2) game.turnAround()
     game.select('bolt')

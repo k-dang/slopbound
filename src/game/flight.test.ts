@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { HZ, Volley } from './flight'
 import { resolveBeam } from './support'
 import { Match } from './match'
@@ -39,10 +39,10 @@ it.each(arenaIds)('matches CPU trials to live flight for all 48 weapons on %s', 
       const arena = new Terrain(map)
       m.mines.push({ x: 560, y: m.terrain.floor(560) - 12, owner: 1 })
       const snapshot = structuredClone([m.units, m.mines])
-      const trial = finish(new Volley(m, 45, .64, arena))
+      const trial = finish(new Volley(m, 45, 0.64, arena))
       expect(m.terrain.revision).toBe(0)
       expect([m.units, m.mines]).toEqual(snapshot)
-      const actual = fire(m, 45, .64)
+      const actual = fire(m, 45, 0.64)
       expect(actual.blasts).toEqual(trial.blasts)
       expect(actual.damage).toEqual(trial.damage)
       expect(actual.positions).toEqual(trial.positions)
@@ -57,7 +57,7 @@ it.each(arenaIds)('matches CPU trials to live flight for all 48 weapons on %s', 
 })
 
 it('changes a shot only after it enters the weather column', () => {
-  const shoot = (kind: 'clear' | 'force' | 'tornado' | 'lightning', power = .67) => {
+  const shoot = (kind: 'clear' | 'force' | 'tornado' | 'lightning', power = 0.67) => {
     const m = practice('Bastion', 'bolt')
     m.setWeather(kind)
     return fire(m, 48, power)
@@ -72,19 +72,19 @@ it('changes a shot only after it enters the weather column', () => {
   expect(folded.focus?.reflections).toBe(2)
   expect(folded.blasts[0].x).toBeLessThan(normal.blasts[0].x)
   expect(folded.damage[1]).toBe(0)
-  const short = shoot('clear', .1)
+  const short = shoot('clear', 0.1)
   for (const sky of ['force', 'tornado', 'lightning'] as const) {
-    const shot = shoot(sky, .1)
+    const shot = shoot(sky, 0.1)
     expect(shot.blasts).toEqual(short.blasts)
     expect(shot.focus?.force).toBe(0)
   }
 })
 
 it('adds one delayed strike per projectile and leaves room for later chain blasts', () => {
-  const base = fire(practice('Pip', 'super'), 48, .71)
+  const base = fire(practice('Pip', 'super'), 48, 0.71)
   const charged = practice('Pip', 'super')
   charged.setWeather('lightning')
-  const chain = fire(charged, 48, .71)
+  const chain = fire(charged, 48, 0.71)
   const bolts = chain.blasts.filter(b => b.weather)
   expect(bolts).toHaveLength(1)
   expect(bolts[0].effect).toBe('lightning')
@@ -94,7 +94,7 @@ it('adds one delayed strike per projectile and leaves room for later chain blast
 
   const rack = practice('Ruckus')
   rack.setWeather('lightning')
-  const volley = fire(rack, 40, .70)
+  const volley = fire(rack, 40, 0.7)
   expect(volley.blasts.filter(b => b.weather)).toHaveLength(6)
   expect(volley.latest.weatherDamage[1]).toBe(16)
 })
@@ -102,7 +102,7 @@ it('adds one delayed strike per projectile and leaves room for later chain blast
 it('calls Orbit from the satellite even on a short shot', () => {
   const m = practice('Bastion', 'bolt')
   m.setWeather('orbit')
-  const [hit, beam] = fire(m, 48, .1).blasts
+  const [hit, beam] = fire(m, 48, 0.1).blasts
   expect(hit.x).toBeLessThan(m.weather.x)
   expect(beam).toMatchObject({ weather: true, effect: 'laser', from: { x: m.weather.x } })
   expect(beam.tick).toBeGreaterThan(hit.tick)
@@ -120,16 +120,17 @@ it('keeps both wings standing after four deep craters on Ember Roost', () => {
 
 it('drops a rider through the lanterns and lets a high shot reach the deck through the opening', () => {
   const m = practice('Bastion', 'bolt', 'moonwake')
-  const x = m.target.x, deck = m.terrain.floor(x)
+  const x = m.target.x,
+    deck = m.terrain.floor(x)
   expect(m.feet(1)).toBeLessThan(deck)
-  expect(fire(m, 28, .68).damage[1]).toBeGreaterThan(0)
+  expect(fire(m, 28, 0.68).damage[1]).toBeGreaterThan(0)
   expect(m.target.onArch).toBe(false)
   expect(m.feet(1)).toBe(deck)
   expect(m.fall[1]).toBeGreaterThan(150)
   expect(m.dropTime[1]).toBe(0)
   recover(m)
   expect(m.fall[1]).toBe(0)
-  expect(fire(m, 68, .73).damage[1]).toBeGreaterThan(0)
+  expect(fire(m, 68, 0.73).damage[1]).toBeGreaterThan(0)
 })
 
 it('shields a lower rider until the arch above is cut, independently of damage to the hull', () => {
@@ -138,9 +139,15 @@ it('shields a lower rider until the arch above is cut, independently of damage t
   m.positionTarget(x, false)
   m.terrain.crater(x, m.feet(1), 48)
   const strike = () => {
-    const v = new Volley(m, 45, .6)
+    const v = new Volley(m, 45, 0.6)
     resolveBeam(v, {
-      x, y: m.feet(1) - 40, launch: v.latest, from: { x, y: 200 }, kind: 'lightning', damage: 32, tick: 0,
+      x,
+      y: m.feet(1) - 40,
+      launch: v.latest,
+      from: { x, y: 200 },
+      kind: 'lightning',
+      damage: 32,
+      tick: 0,
     })
     return v.damage[1]
   }
@@ -150,13 +157,14 @@ it('shields a lower rider until the arch above is cut, independently of damage t
 
 it('leaves the Sunspire furnace standing when the same blasts break a shoulder', () => {
   const deck = new Terrain('sunspire')
-  const shoulder = 577 * MAP_SCALE, furnace = WIDTH / 2
+  const shoulder = 577 * MAP_SCALE,
+    furnace = WIDTH / 2
   for (const x of [shoulder, furnace]) {
     for (let i = 0; i < 2; i++) deck.crater(x, deck.floor(x), 72 * MAP_SCALE)
   }
   expect(deck.hasGround(shoulder)).toBe(false)
   expect(deck.hasGround(furnace)).toBe(true)
-  expect(fire(practice('Bastion', 'bolt', 'sunspire'), 40, .67).damage[1]).toBe(32)
+  expect(fire(practice('Bastion', 'bolt', 'sunspire'), 40, 0.67).damage[1]).toBe(32)
 })
 
 it('cuts a low shot through the center stone on Shell Shoals, while a high arc clears it', () => {
@@ -165,18 +173,19 @@ it('cuts a low shot through the center stone on Shell Shoals, while a high arc c
   expect(m.terrain.floor(WIDTH / 2)).toBeGreaterThan(m.terrain.base.surface[WIDTH / 4])
   recover(m)
   expect(fire(m, 18, 1).damage[1]).toBe(32)
-  expect(fire(practice('Bastion', 'bolt', 'shoals'), 40, .73).damage[1]).toBe(32)
+  expect(fire(practice('Bastion', 'bolt', 'shoals'), 40, 0.73).damage[1]).toBe(32)
 })
 
 it('lets rounds fall through a channel and repairs the central ledge without filling either channel', () => {
   const m = practice('Bastion', 'bolt', 'shoals')
-  expect(fire(m, 40, .56).blasts).toHaveLength(0)
+  expect(fire(m, 40, 0.56).blasts).toHaveLength(0)
   recover(m)
-  const channel = 1200 * MAP_SCALE, ledge = 1160 * MAP_SCALE
+  const channel = 1200 * MAP_SCALE,
+    ledge = 1160 * MAP_SCALE
   m.positionTarget(channel)
   expect(m.target.x).toBe(m.terrain.spawn[1])
   m.positionTarget(ledge)
-  fire(m, 40, .56)
+  fire(m, 40, 0.56)
   expect(m.target.hp).toBe(0)
   expect(m.terrain.hasGround(ledge)).toBe(false)
   recover(m)
@@ -187,13 +196,13 @@ it('lets rounds fall through a channel and repairs the central ledge without fil
 })
 
 it('lets the rear charge travel through the first crater and rewards late arming', () => {
-  const [a, b] = finish(new Volley(practice('Bastion'), 25, .5)).blasts
+  const [a, b] = finish(new Volley(practice('Bastion'), 25, 0.5)).blasts
   expect(b.tick - a.tick).toBeGreaterThan(8)
   expect(b.x).toBeGreaterThan(a.x + 15)
   expect(b.y).toBeGreaterThan(a.y)
   for (const mobile of ['Bastion', 'Sirocco'] as const) {
-    const low = finish(new Volley(practice(mobile, 'super'), 22, .86))
-    const high = finish(new Volley(practice(mobile, 'super'), 54, .69))
+    const low = finish(new Volley(practice(mobile, 'super'), 22, 0.86))
+    const high = finish(new Volley(practice(mobile, 'super'), 54, 0.69))
     expect(low.focus.triggered).toBe(false)
     expect(high.focus.triggered).toBe(true)
     expect(high.damage[1]).toBeGreaterThan(low.damage[1])
@@ -203,7 +212,7 @@ it('lets the rear charge travel through the first crater and rewards late arming
 it('keeps planted mines through the handoff, pursues an enemy, and detects stepping onto a mine', () => {
   const m = new Match('local', 42, { ...pilot, mobile: 'Tinker' })
   m.wind = 0
-  fire(m, 25, .72)
+  fire(m, 25, 0.72)
   expect(m.mines).toHaveLength(2)
   recover(m)
   const [first, second] = m.mines.map(mine => mine.x)
@@ -216,7 +225,7 @@ it('keeps planted mines through the handoff, pursues an enemy, and detects stepp
   recover(m)
   expect([m.side, m.active.energy, m.fuel]).toEqual([1, 0, fuel])
   m.turnAround()
-  fire(m, 30, .8)
+  fire(m, 30, 0.8)
   expect(m.mines.length === 0 || m.mines[0].x > first).toBe(true)
 })
 
@@ -224,29 +233,33 @@ it('reverses a walking bomb at a vertical face and bounds its lifetime', () => {
   const m = practice('Tinker', 'super')
   m.terrain.heights.fill(635)
   m.terrain.heights.fill(460, 410, 430)
-  const v = new Volley(m, 25, .16)
+  const v = new Volley(m, 25, 0.16)
   while (v.contact?.kind !== 'bank' && !v.done) v.tick()
   expect(v.focus.vx).toBeLessThan(0)
   expect(finish(v).blasts).toHaveLength(1)
 })
 
 it('fans out the rocket rack, rolls downhill, and separates contact bites from detonation', () => {
-  for (const [weapon, count] of [['bolt', 4], ['signature', 6], ['super', 9]] as const) {
-    const v = new Volley(practice('Ruckus', weapon), 25, .7)
+  for (const [weapon, count] of [
+    ['bolt', 4],
+    ['signature', 6],
+    ['super', 9],
+  ] as const) {
+    const v = new Volley(practice('Ruckus', weapon), 25, 0.7)
     expect(new Set(v.shots.map(s => s.vx)).size).toBe(count)
     expect(finish(v).blasts).toHaveLength(count)
   }
-  const roll = finish(new Volley(practice('Tumbler'), 25, .5))
+  const roll = finish(new Volley(practice('Tumbler'), 25, 0.5))
   expect(roll.blasts).toHaveLength(4)
   expect(roll.focus.hops).toBeGreaterThan(0)
-  const drain = finish(new Volley(practice('Tumbler', 'super'), 48, .60))
+  const drain = finish(new Volley(practice('Tumbler', 'super'), 48, 0.6))
   expect(drain.blasts.filter(b => b.effect === 'drain').length).toBeGreaterThan(1)
   expect(drain.blasts.at(-1)!.radius).toBeGreaterThan(100)
 })
 
 it('passes Undercut through a rider without damage and blasts only where it exits rock', () => {
   const m = practice('Quarry')
-  const v = new Volley(m, 54, .72)
+  const v = new Volley(m, 54, 0.72)
   while (!v.done && !v.contact && !v.direct(v.focus)) v.tick()
   expect(v.separation(v.focus, m.target)).toBeLessThan(39)
   while (!v.contact && !v.done) v.tick()
@@ -265,7 +278,7 @@ it('keeps Undercut inside a bank until it reaches the first gap', () => {
   m.terrain.heights.fill(640)
   m.terrain.heights.fill(460, 300, 450)
   m.terrain.heights[330] = 900
-  const v = new Volley(m, 20, .85)
+  const v = new Volley(m, 20, 0.85)
   while (!v.contact && !v.done) v.tick()
   expect(v.contact?.kind).toBe('dig')
   expect(v.contact!.y).toBeGreaterThan(540)
@@ -277,7 +290,7 @@ it('keeps Undercut inside a bank until it reaches the first gap', () => {
 })
 
 it('hits from below when Quarry aims short, and lets only the phase shot hit through a wall', () => {
-  const v = new Volley(practice('Quarry'), 50, .56)
+  const v = new Volley(practice('Quarry'), 50, 0.56)
   while (!v.contact && !v.done) v.tick()
   const entry = v.contact!
   expect(entry.kind).toBe('dig')
@@ -289,7 +302,7 @@ it('hits from below when Quarry aims short, and lets only the phase shot hit thr
   const blocked = (weapon: Weapon) => {
     const m = practice('Quarry', weapon)
     m.terrain.heights.fill(350, 350, 410)
-    return finish(new Volley(m, 25, .83))
+    return finish(new Volley(m, 25, 0.83))
   }
   expect(blocked('bolt').damage[1]).toBe(0)
   expect(blocked('super').damage[1]).toBeGreaterThan(50)
@@ -297,12 +310,12 @@ it('hits from below when Quarry aims short, and lets only the phase shot hit thr
 
 it('tests secondary paths against cover and uses a different origin for each support weapon', () => {
   const m = practice('Helio', 'bolt')
-  const v = new Volley(m, 25, .7)
+  const v = new Volley(m, 25, 0.7)
   while (!v.fuses.length && !v.done) v.tick()
   m.terrain.heights.fill(400, 390, 400)
   expect(finish(v).blasts[0].x).toBeLessThan(805)
   expect(v.damage[1]).toBe(0)
-  const beams = (mobile: Mobile, weapon: Weapon) => finish(new Volley(practice(mobile, weapon), 25, .7)).blasts
+  const beams = (mobile: Mobile, weapon: Weapon) => finish(new Volley(practice(mobile, weapon), 25, 0.7)).blasts
   const relay = beams('Beacon', 'signature')
   expect(relay).toHaveLength(3)
   expect(new Set(relay.map(b => b.from?.x))).toEqual(new Set([WIDTH / 2]))
@@ -317,38 +330,41 @@ it('tests secondary paths against cover and uses a different origin for each sup
 it('lets the wind reverse a high blade and closes Rill’s pair before its timed bomb bursts', () => {
   const m = practice('Sirocco', 'bolt')
   m.wind = -8
-  const blade = finish(new Volley(m, 67, .88))
+  const blade = finish(new Volley(m, 67, 0.88))
   expect(blade.focus.vx).toBeLessThan(0)
-  const pair = new Volley(practice('Rill'), 70, .98)
+  const pair = new Volley(practice('Rill'), 70, 0.98)
   for (let i = 0; i < 2.41 * HZ; i++) pair.tick()
   expect(pair.shots[0].x).toBeCloseTo(pair.shots[1].x, 2)
-  const bomb = new Volley(practice('Rill', 'super'), 70, .98)
+  const bomb = new Volley(practice('Rill', 'super'), 70, 0.98)
   while (!bomb.contact && !bomb.done) bomb.tick()
   expect(bomb.ticks).toBe(1.8 * HZ)
   expect(bomb.shots).toHaveLength(6)
 })
 
 it('distinguishes the seed orbit from a braid and times all four chain blasts', () => {
-  const pip = new Volley(practice('Pip'), 55, .75)
-  const rune = new Volley(practice('Rune'), 55, .75)
-  for (let i = 0; i < HZ / 4; i++) { pip.tick(); rune.tick() }
+  const pip = new Volley(practice('Pip'), 55, 0.75)
+  const rune = new Volley(practice('Rune'), 55, 0.75)
+  for (let i = 0; i < HZ / 4; i++) {
+    pip.tick()
+    rune.tick()
+  }
   expect(pip.shots).toHaveLength(3)
   expect(pip.shots[2].x - pip.shots[0].x).toBeGreaterThan(80)
   expect(rune.shots).toHaveLength(2)
   expect(Math.abs(rune.shots[1].y - rune.shots[0].y)).toBeGreaterThan(50)
-  const chain = finish(new Volley(practice('Pip', 'super'), 25, .76))
+  const chain = finish(new Volley(practice('Pip', 'super'), 25, 0.76))
   expect(new Set(chain.blasts.map(b => b.tick)).size).toBe(4)
 })
 
 it('pulls toward a landing, and knocks a healthy rider through a narrow hole along a push', () => {
   const m = practice('Flux')
   const before = m.target.x
-  fire(m, 40, .64)
+  fire(m, 40, 0.64)
   expect(m.target.x).toBeLessThan(before - 50)
   const n = practice('Flux', 'super')
   const hole = (n.target.x + 88) / 2
   n.terrain.heights[hole] = n.terrain.base.bottom[hole]
-  fire(n, 48, .67)
+  fire(n, 48, 0.67)
   expect(n.dropTime[1]).toBeGreaterThan(0)
   expect(n.target.hp).toBe(0)
   expect(n.damage[1]).toBeLessThan(100)
@@ -361,7 +377,7 @@ it('strips shields outside direct damage range and restores only five points on 
   m.active.energy = 2
   m.select('super')
   m.wind = 0
-  fire(m, 48, .61)
+  fire(m, 48, 0.61)
   expect([m.target.shield, m.target.hp, m.active.shield]).toEqual([0, 85, 20])
   recover(m)
   expect([m.side, m.active.shield]).toEqual([1, 5])
@@ -372,16 +388,16 @@ it('strips shields outside direct damage range and restores only five points on 
 it('stacks frost for later physical shots and changes Floe’s release height', () => {
   const m = practice('Floe')
   const low = m.muzzle.y
-  fire(m, 25, .76)
+  fire(m, 25, 0.76)
   expect(m.target.frost).toBe(1)
   recover(m)
   m.select('super')
-  fire(m, 25, .76)
+  fire(m, 25, 0.76)
   expect(m.target.frost).toBe(3)
   recover(m)
   m.select('bolt')
   expect(m.muzzle.y).toBeLessThan(low - 32)
-  const v = new Volley(m, 25, .7)
+  const v = new Volley(m, 25, 0.7)
   v.blast({ x: m.target.x, y: m.terrain.floor(m.target.x) - 40 }, 34, 100, 0)
   expect(v.damage[1]).toBe(46)
 })
@@ -391,7 +407,7 @@ it('allows consecutive CPU shots when the opening super costs more time, then re
   m.active.energy = 2
   m.select('super')
   m.turnAround()
-  fire(m, 30, .95)
+  fire(m, 30, 0.95)
   recover(m)
   expect(m.cpu).toBe(true)
   expect(m.nextSide).toBe(1)

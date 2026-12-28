@@ -26,9 +26,14 @@ export function weatherImpact(v: Volley, s: Shot) {
   s.weatherHit = true
   const { x, y, launch } = s
   v.fuses.push({
-    x, y, launch, weather: true, tick: v.ticks + 19,
+    x,
+    y,
+    launch,
+    weather: true,
+    tick: v.ticks + 19,
     from: satellite ? { x: weather.x, y: orbitHeight } : { x, y: 0 },
-    kind: satellite ? 'laser' : 'lightning', damage: satellite ? 13 : 16,
+    kind: satellite ? 'laser' : 'lightning',
+    damage: satellite ? 13 : 16,
   })
 }
 
@@ -66,13 +71,15 @@ export function support(v: Volley, p: Payload) {
         for (let i = 0; i < 3; i++) add('laser', origin!, 16, 15 + i * 13, { x: x + (i - 1) * 12, y })
       } else {
         for (let i = -2; i <= 2; i++) {
-          add('laser', { x: clamp(x + i * 106 * v.facing, 0, WIDTH), y: y - 336 + i * 24 },
-            15, 20 + (i + 2) * 14, { x: x + i * 22 * v.facing, y })
+          add('laser', { x: clamp(x + i * 106 * v.facing, 0, WIDTH), y: y - 336 + i * 24 }, 15, 20 + (i + 2) * 14, {
+            x: x + i * 22 * v.facing,
+            y,
+          })
         }
       }
       break
     case 'Flare':
-      for (const a of [-1.04, -.35, .35, 1.04]) {
+      for (const a of [-1.04, -0.35, 0.35, 1.04]) {
         add('dive', { x: x + Math.sin(a) * 344, y: y - Math.cos(a) * 344 }, 17, 22)
       }
       break
@@ -95,11 +102,12 @@ export function support(v: Volley, p: Payload) {
 // after the previous one has changed the terrain. Blades and fireballs travel.
 export function resolveBeam(v: Volley, beam: Beam) {
   const { kind, from, damage } = beam
-  const dx = beam.x - from.x, dy = beam.y - from.y
+  const dx = beam.x - from.x,
+    dy = beam.y - from.y
   const length = Math.max(1, distance(dx, dy))
   if (kind === 'blade' || kind === 'dive') {
     const speed = kind === 'blade' ? 1380 : 850
-    const s = new Shot(from, dx / length * speed, dy / length * speed, beam.launch)
+    const s = new Shot(from, (dx / length) * speed, (dy / length) * speed, beam.launch)
     s.strike = beam
     v.shots.push(s)
     return
@@ -108,13 +116,17 @@ export function resolveBeam(v: Volley, beam: Beam) {
   const p = { ...from, launch: beam.launch }
   const reach = length + 240
   for (let d = 0; d <= reach; d += 2) {
-    p.x = from.x + dx * d / length
-    p.y = from.y + dy * d / length
+    p.x = from.x + (dx * d) / length
+    p.y = from.y + (dy * d) / length
     if (p.x < 0 || p.x >= WIDTH) continue
     const rock = v.terrain.solidAt(p.x, p.y)
     const hit = v.direct(p)
     if (rock || hit) {
-      v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 25 ? 57 : 34, { from, effect: kind, weather: beam.weather })
+      v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 25 ? 57 : 34, {
+        from,
+        effect: kind,
+        weather: beam.weather,
+      })
       return
     }
   }

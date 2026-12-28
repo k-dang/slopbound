@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'vite-plus/test'
 import { HZ, Match } from './match'
 import { readPack, starter, type Item } from './items'
 import { pilot, rival } from './riders'
@@ -64,8 +64,14 @@ it('launches the second shot one second after release while the first keeps flyi
     expect(v.shots[0]).toBe(first)
     expect(first.ticks).toBe(HZ)
     expect(first.launch.weapon).toBe('signature')
-    expect(v.shots[1]).toMatchObject({ x, y, vx, vy, ticks: 0,
-      launch: { weapon: item === 'double' ? 'signature' : 'bolt' } })
+    expect(v.shots[1]).toMatchObject({
+      x,
+      y,
+      vx,
+      vy,
+      ticks: 0,
+      launch: { weapon: item === 'double' ? 'signature' : 'bolt' },
+    })
   }
 })
 
@@ -142,7 +148,12 @@ it('trades HP or delay for extra damage and applies recovery only on release', (
   m.active.hp = 8
   m.arm('blood')
   expect(m.item).toBeUndefined()
-  for (const [id, expected] of [['blood', 72], ['power', 80], ['patch', 92], ['repair', 100]] as const) {
+  for (const [id, expected] of [
+    ['blood', 72],
+    ['power', 80],
+    ['patch', 92],
+    ['repair', 100],
+  ] as const) {
     const g = duel(id)
     g.active.hp = 80
     g.arm(id)
@@ -155,7 +166,10 @@ it('trades HP or delay for extra damage and applies recovery only on release', (
 })
 
 it('caps repairs at the mobile’s HP limit without refilling a shield', () => {
-  for (const [mobile, max] of [['Rune', 85], ['Pip', 110]] as const) {
+  for (const [mobile, max] of [
+    ['Rune', 85],
+    ['Pip', 110],
+  ] as const) {
     const m = new Match('local', 42, { ...pilot, mobile }, rival, [['repair'], []])
     m.arm('repair')
     expect(m.item).toBeUndefined()
@@ -175,7 +189,9 @@ it('enlarges craters independently of damage and adds one delayed strike per vol
     resolve(m)
     return m
   }
-  const plain = run(), dig = run('dig'), storm = run('spark')
+  const plain = run(),
+    dig = run('dig'),
+    storm = run('spark')
   expect(dig.damage).toEqual(plain.damage)
   expect(dig.terrain.floor(dig.target.x)).toBeGreaterThan(plain.terrain.floor(plain.target.x))
   const blasts = storm.volley!.blasts
@@ -195,7 +211,10 @@ it('swaps riders, checks mines at their destinations and preserves a charged sup
   release(m)
   expect(m.volley!.shots).toHaveLength(0)
   resolve(m)
-  expect(m.units.map(u => [u.x, u.facing])).toEqual([[m.terrain.spawn[1], -1], [m.terrain.spawn[0], 1]])
+  expect(m.units.map(u => [u.x, u.facing])).toEqual([
+    [m.terrain.spawn[1], -1],
+    [m.terrain.spawn[0], 1],
+  ])
   expect([m.side, first.readyAt, first.energy, first.last]).toEqual([1, 150, 2, undefined])
   expect(first.hp).toBeLessThan(100)
   expect(m.mines).toHaveLength(0)

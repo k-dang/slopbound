@@ -1,6 +1,14 @@
 import { DurableObject } from 'cloudflare:workers'
 import { command, disconnect, expire, join, listing, nextDeadline, type RoomData } from '../src/online/room'
-import { alphabet, CODE_LENGTH, type Command, type Join, type Listing, type ServerMessage, type Update } from '../src/online/protocol'
+import {
+  alphabet,
+  CODE_LENGTH,
+  type Command,
+  type Join,
+  type Listing,
+  type ServerMessage,
+  type Update,
+} from '../src/online/protocol'
 
 type Env = { ROOMS: DurableObjectNamespace<Room>; DIRECTORY: DurableObjectNamespace<RoomDirectory> }
 type Attachment = { code: string; create: boolean; token?: string; expires: number }
@@ -13,10 +21,16 @@ export default {
       return env.DIRECTORY.getByName('public').fetch(request)
     }
     const match = /^\/api\/rooms\/([A-Z2-9]+|new)$/.exec(url.pathname)
-    if (!match || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response(null, { status: 404 })
+    if (!match || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket')
+      return new Response(null, { status: 404 })
     if (request.headers.get('Origin') !== url.origin) return new Response(null, { status: 403 })
-    const code = match[1] === 'new' ? Array.from(crypto.getRandomValues(new Uint8Array(CODE_LENGTH)),
-      byte => alphabet[byte % alphabet.length]).join('') : match[1]
+    const code =
+      match[1] === 'new'
+        ? Array.from(
+            crypto.getRandomValues(new Uint8Array(CODE_LENGTH)),
+            byte => alphabet[byte % alphabet.length],
+          ).join('')
+        : match[1]
     if (code.length !== CODE_LENGTH) return new Response(null, { status: 400 })
     return env.ROOMS.getByName(code).fetch(request)
   },
@@ -63,9 +77,16 @@ export class Room extends DurableObject<Env> {
   }
 
   private schedule() {
-    const pending = this.ctx.getWebSockets().filter(ws => ws.readyState === WebSocket.OPEN).map(attachment).filter(a => !a.token)
-    const at = Math.min(this.published?.until ?? Infinity, this.data ? nextDeadline(this.data) : Infinity,
-      ...pending.map(a => a.expires))
+    const pending = this.ctx
+      .getWebSockets()
+      .filter(ws => ws.readyState === WebSocket.OPEN)
+      .map(attachment)
+      .filter(a => !a.token)
+    const at = Math.min(
+      this.published?.until ?? Infinity,
+      this.data ? nextDeadline(this.data) : Infinity,
+      ...pending.map(a => a.expires),
+    )
     if (Number.isFinite(at)) void this.ctx.storage.setAlarm(at)
     else void this.ctx.storage.deleteAlarm()
   }
@@ -108,7 +129,14 @@ export class Room extends DurableObject<Env> {
     if (!token || !this.data) return
     const you = this.data.tokens.indexOf(token)
     if (you < 0) return
-    send(ws, { type: 'state', room: this.data.view, you, now: Date.now(), token: welcome ? token : undefined, ...change })
+    send(ws, {
+      type: 'state',
+      room: this.data.view,
+      you,
+      now: Date.now(),
+      token: welcome ? token : undefined,
+      ...change,
+    })
   }
 
   private broadcast(change: Pick<Update, 'notice' | 'replay'> = {}, welcome?: WebSocket) {
@@ -157,8 +185,10 @@ export class Room extends DurableObject<Env> {
     this.advance(now)
     const a = attachment(ws)
     if (!a.token) {
-      if ((message.type !== 'join' && message.type !== 'resume') ||
-          a.create !== (message.type === 'join' && !!message.settings)) {
+      if (
+        (message.type !== 'join' && message.type !== 'resume') ||
+        a.create !== (message.type === 'join' && !!message.settings)
+      ) {
         ws.close(4000, 'Invalid join')
         return
       }

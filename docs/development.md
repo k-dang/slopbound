@@ -2,17 +2,20 @@
 
 [Set up Slopbound](../README.md#run-locally) with Node.js and pnpm. Before your first browser test, run `pnpm exec playwright install chromium`.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Run the offline modes with Vite |
-| `pnpm dev:online` | Run the game and multiplayer services locally |
-| `pnpm check` | Type-check the game and Worker |
-| `pnpm test` | Run simulation and room tests with Vitest |
+Vite+ is installed locally. Use `pnpm vp dev --mode offline` for the offline server or `pnpm vp run dev` to run the project's `dev` script. Bare `vp dev` and `vp build` use the Cloudflare configuration. `vp test` runs the unit tests in `src`, while `vp run test:browser` runs the separate Playwright workflow.
+
+| Command             | Purpose                                                                      |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `pnpm dev`          | Run the offline modes with Vite                                              |
+| `pnpm dev:online`   | Run the game and multiplayer services locally                                |
+| `pnpm check`        | Check formatting, lint and types across the game, Worker, guides and tests   |
+| `pnpm fmt`          | Format the repository                                                        |
+| `pnpm test`         | Run simulation and room tests with Vitest                                    |
 | `pnpm test:browser` | Test offline play and online duels in Chromium with an isolated local Worker |
-| `pnpm build` | Type-check and build the standalone game in `dist/` |
-| `pnpm build:online` | Type-check and build the Worker and browser assets locally |
-| `pnpm preview` | Serve the standalone build locally |
-| `pnpm guides` | Rebuild the game and prepare the local guides |
+| `pnpm build`        | Type-check and build the standalone game in `dist/`                          |
+| `pnpm build:online` | Type-check and build the Worker and browser assets locally                   |
+| `pnpm preview`      | Serve the standalone build locally                                           |
+| `pnpm guides`       | Rebuild the game and prepare the local guides                                |
 
 For the standalone game, distribute `dist/index.html`. Both `guides/MobileGuide.html` and `guides/ShotLibrary.html` link to Practice in that file after running `pnpm guides`.
 

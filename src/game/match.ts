@@ -9,12 +9,25 @@ import { moonRecovery, weatherSequence, type Cell, type Weather } from './weathe
 export { HZ, RAD, STEP, type Point, type Shot } from './flight'
 export type { Weapon } from './riders'
 export const ELEVATION = { min: 8, max: 83 }
-const chargeRate = .55
+const chargeRate = 0.55
 export const FULL_CHARGE = Math.ceil(HZ / chargeRate)
 const impactTicks = Math.ceil(1.18 * HZ)
 export type Mode = 'solo' | 'practice' | 'local'
 type Phase = 'aim' | 'charge' | 'flight' | 'impact' | 'finished'
-export type Cue = 'swap' | 'launch' | 'skip' | 'dig' | 'stick' | 'bank' | 'split' | 'blast' | 'hit' | 'miss' | 'win' | 'lose' | 'click'
+export type Cue =
+  | 'swap'
+  | 'launch'
+  | 'skip'
+  | 'dig'
+  | 'stick'
+  | 'bank'
+  | 'split'
+  | 'blast'
+  | 'hit'
+  | 'miss'
+  | 'win'
+  | 'lose'
+  | 'click'
 
 export class Unit {
   x: number
@@ -53,7 +66,13 @@ export class Match {
   readonly forecast: Cell[]
   healed = 0
   private planning?: Generator<void>
-  private plan = { angle: 48, power: .5, wind: 0, weapon: 'signature' as Weapon, item: undefined as PackedItem | undefined }
+  private plan = {
+    angle: 48,
+    power: 0.5,
+    wind: 0,
+    weapon: 'signature' as Weapon,
+    item: undefined as PackedItem | undefined,
+  }
   turn = 0
   private current = 0
   mines: Mine[] = []
@@ -65,16 +84,27 @@ export class Match {
   fuel: number
   power = 0
   volley?: Volley
-  get shot() { return this.volley?.focus }
-  get contact() { return this.volley?.contact }
+  get shot() {
+    return this.volley?.focus
+  }
+  get contact() {
+    return this.volley?.contact
+  }
   readonly damage = [0, 0]
   readonly fall = [0, 0]
   readonly dropTime = [0, 0]
   missed = false
   offset = 0
 
-  constructor(mode: Mode, seed: number, first = pilot, second?: Outfit,
-    packs: readonly [readonly Item[], readonly Item[]] = [starter, starter], map: ArenaId = 'bay', firstSide = 0) {
+  constructor(
+    mode: Mode,
+    seed: number,
+    first = pilot,
+    second?: Outfit,
+    packs: readonly [readonly Item[], readonly Item[]] = [starter, starter],
+    map: ArenaId = 'bay',
+    firstSide = 0,
+  ) {
     this.mode = mode
     this.initialSeed = this.seed = seed
     this.current = firstSide
@@ -84,22 +114,33 @@ export class Match {
     this.terrain = new Terrain(map)
     const [left, right] = this.terrain.spawn
     this.skies = weatherSequence(seed, this.terrain.spawn)
-    this.forecast = mode === 'practice' ? [{ kind: 'clear', x: WIDTH / 2 }]
-      : Array.from({ length: 3 }, () => this.skies.next().value)
+    this.forecast =
+      mode === 'practice' ? [{ kind: 'clear', x: WIDTH / 2 }] : Array.from({ length: 3 }, () => this.skies.next().value)
     this.units = [new Unit(left, first, 1, packs[0]), new Unit(right, other, -1, mode === 'solo' ? cpuPack : packs[1])]
-    if (this.terrain.arch) this.units.forEach(unit => { unit.onArch = true })
+    if (this.terrain.arch)
+      this.units.forEach(unit => {
+        unit.onArch = true
+      })
     this.fuel = this.maxFuel
     if (mode === 'practice') this.refillPractice()
-    this.baseWind = this.random() % 17 - 8
+    this.baseWind = (this.random() % 17) - 8
   }
 
   // Online checkpoints are always between actions. Animations and private aim drafts stay local.
   checkpoint() {
     return {
-      map: this.terrain.id, initialSeed: this.initialSeed, seed: this.seed, wind: this.baseWind,
-      turn: this.turn, side: this.side, fuel: this.fuel, healed: this.healed,
-      units: structuredClone(this.units), mines: structuredClone(this.mines),
-      cuts: this.terrain.cuts(), arch: this.terrain.arch?.cuts(),
+      map: this.terrain.id,
+      initialSeed: this.initialSeed,
+      seed: this.seed,
+      wind: this.baseWind,
+      turn: this.turn,
+      side: this.side,
+      fuel: this.fuel,
+      healed: this.healed,
+      units: structuredClone(this.units),
+      mines: structuredClone(this.mines),
+      cuts: this.terrain.cuts(),
+      arch: this.terrain.arch?.cuts(),
     }
   }
 
@@ -138,15 +179,25 @@ export class Match {
     return this.seed >>> 16
   }
 
-  get side() { return this.current }
-  get maxFuel() { return kits[this.active.loadout.mobile].maxFuel }
-  get item() { return this.armed?.id }
-  get weather() { return this.forecast[0] }
+  get side() {
+    return this.current
+  }
+  get maxFuel() {
+    return kits[this.active.loadout.mobile].maxFuel
+  }
+  get item() {
+    return this.armed?.id
+  }
+  get weather() {
+    return this.forecast[0]
+  }
   get wind() {
     const wind = this.weather.gust ?? this.baseWind
     return this.item === 'wind' ? -wind : wind
   }
-  set wind(value: number) { this.baseWind = value }
+  set wind(value: number) {
+    this.baseWind = value
+  }
   get delay() {
     if (this.item === 'swap') return items.swap.delay
     return kits[this.active.loadout.mobile][this.active.weapon].delay + (this.item ? items[this.item].delay : 0)
@@ -154,23 +205,47 @@ export class Match {
   get secondShot() {
     return (this.phase === 'flight' || this.phase === 'impact') && !!this.volley?.latest.tick
   }
-  get weapon(): Weapon { return this.secondShot ? this.volley!.weapon : this.active.weapon }
+  get weapon(): Weapon {
+    return this.secondShot ? this.volley!.weapon : this.active.weapon
+  }
   get nextSide() {
     if (this.mode === 'practice') return 0
     return this.active.readyAt + this.delay < this.target.readyAt ? this.side : 1 - this.side
   }
-  get facing() { return this.active.facing }
-  get gap() { return Math.abs(this.target.x - this.active.x) }
-  get active() { return this.units[this.side] }
-  get target() { return this.units[1 - this.side] }
-  get cpu() { return this.mode === 'solo' && this.side === 1 }
-  get ready() { return this.phase === 'aim' && !this.cpu && !this.fall[this.side] }
-  get round() { return Math.floor(this.turn / 2) + 1 }
-  get sudden() { return this.mode !== 'practice' && this.round > 5 }
-  get superReady() { return this.mode === 'practice' || this.active.energy === 2 }
+  get facing() {
+    return this.active.facing
+  }
+  get gap() {
+    return Math.abs(this.target.x - this.active.x)
+  }
+  get active() {
+    return this.units[this.side]
+  }
+  get target() {
+    return this.units[1 - this.side]
+  }
+  get cpu() {
+    return this.mode === 'solo' && this.side === 1
+  }
+  get ready() {
+    return this.phase === 'aim' && !this.cpu && !this.fall[this.side]
+  }
+  get round() {
+    return Math.floor(this.turn / 2) + 1
+  }
+  get sudden() {
+    return this.mode !== 'practice' && this.round > 5
+  }
+  get superReady() {
+    return this.mode === 'practice' || this.active.energy === 2
+  }
 
-  ground(side: number) { return this.terrain.layer(this.units[side].onArch) }
-  feet(side: number) { return this.ground(side).floor(this.units[side].x) }
+  ground(side: number) {
+    return this.terrain.layer(this.units[side].onArch)
+  }
+  feet(side: number) {
+    return this.ground(side).floor(this.units[side].x)
+  }
 
   hitAge(side: number) {
     const v = this.volley
@@ -189,10 +264,15 @@ export class Match {
     if (this.weather.kind === 'eclipse') return 'Eclipse locks items'
     if (id === 'wind' && !this.wind) return 'No wind to reverse'
     if (id === 'blood' && this.active.hp <= 8) return 'Blood Rush needs at least 9 HP'
-    if ((id === 'patch' || id === 'repair') && this.active.hp >= kits[this.active.loadout.mobile].maxHp) return 'Already at full HP'
+    if ((id === 'patch' || id === 'repair') && this.active.hp >= kits[this.active.loadout.mobile].maxHp)
+      return 'Already at full HP'
     if (id === 'combo' && this.active.weapon === 'super') return 'Mix Shot needs weapon 1 or 2'
-    if ((id === 'blood' || id === 'power' || id === 'dig') &&
-      this.active.loadout.mobile === 'Tinker' && this.active.weapon === 'signature') return 'Pick a weapon that explodes on impact'
+    if (
+      (id === 'blood' || id === 'power' || id === 'dig') &&
+      this.active.loadout.mobile === 'Tinker' &&
+      this.active.weapon === 'signature'
+    )
+      return 'Pick a weapon that explodes on impact'
   }
 
   arm(id: Item, slot?: number) {
@@ -307,7 +387,8 @@ export class Match {
   private fly(): Cue | undefined {
     const v = this.volley!
     const before = v.blasts.length
-    const left = this.feet(0), right = this.feet(1)
+    const left = this.feet(0),
+      right = this.feet(1)
     const cue = v.tick()
     this.mines = v.mines
     for (let i = 0; i < 2; i++) {
@@ -346,22 +427,33 @@ export class Match {
     // Simulate the next side of this round without changing the visible shooter or wind.
     const turn = this.turn + 1
     const weather = this.forecast[turn % 2 ? 0 : 1]
-    const wind = weather.gust ?? (this.random() % 17 - 8)
+    const wind = weather.gust ?? (this.random() % 17) - 8
     const [target, cpu] = this.units
     const hp = this.startHP(cpu, weather)
-    const weapon: Weapon = cpu.energy === 2 ? 'super' : (cpu.energy ? 'bolt' : 'signature')
+    const weapon: Weapon = cpu.energy === 2 ? 'super' : cpu.energy ? 'bolt' : 'signature'
     const available = (id: Item) => weather.kind !== 'eclipse' && cpu.items.find(p => p.id === id && !p.used)
-    const item = (hp <= kits[cpu.loadout.mobile].maxHp * .4 && available('repair')) ||
-      (target.hp <= kits[target.loadout.mobile].maxHp * .35 && weapon !== 'super' && available('double')) ||
-      (turn >= 4 && available('spark')) || undefined
-    const active = { ...cpu, hp, weapon, shield: this.recharge(cpu) }
+    const item =
+      (hp <= kits[cpu.loadout.mobile].maxHp * 0.4 && available('repair')) ||
+      (target.hp <= kits[target.loadout.mobile].maxHp * 0.35 && weapon !== 'super' && available('double')) ||
+      (turn >= 4 && available('spark')) ||
+      undefined
+    const active = Object.assign({}, cpu, { hp, weapon, shield: this.recharge(cpu) })
     const units: [Unit, Unit] = [target, active]
-    const next = { units, active, target, item: item?.id,
-      wind, weather, sudden: turn >= 10, terrain: this.terrain, mines: this.mines }
-    const preferred = 33 + this.random() % 29
+    const next = {
+      units,
+      active,
+      target,
+      item: item?.id,
+      wind,
+      weather,
+      sudden: turn >= 10,
+      terrain: this.terrain,
+      mines: this.mines,
+    }
+    const preferred = 33 + (this.random() % 29)
     const ground = new Terrain(this.terrain.id)
     let best = Infinity
-    let choice = { angle: 45, power: .85 }
+    let choice = { angle: 45, power: 0.85 }
     let trials = 0
     for (let angle = 24; angle <= 72; angle += 6) {
       for (let power = 8; power <= 100; power += 2) {
@@ -375,10 +467,12 @@ export class Match {
         const knockout = v.ground(0).hasGround(v.positions[0]) ? 0 : 200
         const selfDrop = v.ground(1).hasGround(v.positions[1]) ? 0 : 500
         let miss = v.closest
-        if (v.planted) for (const mine of v.mines) {
-          if (mine.owner === 1) miss = Math.min(miss, Math.abs(mine.x - target.x))
-        }
-        const score = miss + selfDrop - knockout - v.damage[0] * 4 + v.damage[1] * 7 + .25 * Math.abs(preferred - angle)
+        if (v.planted)
+          for (const mine of v.mines) {
+            if (mine.owner === 1) miss = Math.min(miss, Math.abs(mine.x - target.x))
+          }
+        const score =
+          miss + selfDrop - knockout - v.damage[0] * 4 + v.damage[1] * 7 + 0.25 * Math.abs(preferred - angle)
         if (score < best) {
           best = score
           choice = { angle, power: power / 100 }
@@ -386,8 +480,8 @@ export class Match {
       }
     }
     // Give the computer a little more margin for error in the opening rounds.
-    const error = ((this.random() % 101) - 50) * .001
-    choice.power = clamp(choice.power + error * (turn < 6 ? 2.2 : 1.35), .06, 1)
+    const error = ((this.random() % 101) - 50) * 0.001
+    choice.power = clamp(choice.power + error * (turn < 6 ? 2.2 : 1.35), 0.06, 1)
     this.plan = { ...choice, wind, weapon, item }
   }
 
@@ -420,7 +514,7 @@ export class Match {
       this.nextTurn()
     }
     this.fall.fill(0)
-    return Math.ceil(ticks * 1000 / HZ)
+    return Math.ceil((ticks * 1000) / HZ)
   }
 
   private nextTurn(): Cue | undefined {
@@ -441,7 +535,9 @@ export class Match {
           })
         }
         this.mines = []
-        this.units.forEach(unit => { unit.frost = 0 })
+        this.units.forEach(unit => {
+          unit.frost = 0
+        })
         this.dropTime.fill(0)
         this.fall.fill(0)
       }
@@ -454,7 +550,8 @@ export class Match {
     }
     const next = this.nextSide
     this.active.readyAt += this.delay
-    if (this.mode !== 'practice' && this.active.weapon === 'super' && this.item !== 'swap') this.active.weapon = 'signature'
+    if (this.mode !== 'practice' && this.active.weapon === 'super' && this.item !== 'swap')
+      this.active.weapon = 'signature'
     this.armed = undefined
     this.itemHP = 0
     this.current = next
@@ -471,7 +568,7 @@ export class Match {
       this.active.weapon = this.plan.weapon
       this.armed = this.plan.item
       this.wind = this.plan.wind
-    } else if (this.mode !== 'practice') this.wind = this.random() % 17 - 8
+    } else if (this.mode !== 'practice') this.wind = (this.random() % 17) - 8
   }
 
   pressFire() {
@@ -532,7 +629,8 @@ export class Match {
         }
         break
       }
-      case 'flight': return this.fly()
+      case 'flight':
+        return this.fly()
       case 'impact':
         if (this.planning?.next().done) this.planning = undefined
         if (!this.planning && this.ticks >= impactTicks) return this.nextTurn()

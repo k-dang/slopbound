@@ -6,7 +6,9 @@ function seat(code: string, token?: string) {
     if (token === undefined) return sessionStorage.getItem(key)
     if (token) sessionStorage.setItem(key, token)
     else sessionStorage.removeItem(key)
-  } catch { /* A live tab can still reconnect without browser storage. */ }
+  } catch {
+    /* A live tab can still reconnect without browser storage. */
+  }
 }
 
 export class RoomClient {
@@ -25,9 +27,13 @@ export class RoomClient {
     this.receive = receive
     this.status = status
     window.addEventListener('offline', () => this.socket?.close())
-    window.addEventListener('online', () => { if (this.retry) this.resume() })
+    window.addEventListener('online', () => {
+      if (this.retry) this.resume()
+    })
     window.addEventListener('pagehide', () => this.socket?.close())
-    window.addEventListener('pageshow', event => { if (event.persisted && this.token) this.resume() })
+    window.addEventListener('pageshow', event => {
+      if (event.persisted && this.token) this.resume()
+    })
   }
 
   restore(code: string) {
@@ -44,7 +50,7 @@ export class RoomClient {
     this.status(this.token ? 'Reconnecting…' : 'Joining room…', false)
     const url = new URL('/api/rooms/' + code, location.href)
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const ws = this.socket = new WebSocket(url)
+    const ws = (this.socket = new WebSocket(url))
     this.timeout = window.setTimeout(() => ws.close(), 8000)
     ws.onopen = () => {
       if (ws === this.socket) ws.send(JSON.stringify(request))

@@ -58,13 +58,19 @@ const key = 'slopbound.guide.v1'
 const cards = new Map<Mobile, HTMLButtonElement>()
 const feedback: Partial<Record<Mobile, { star?: boolean; note?: string }>> = getFeedback()
 function getFeedback() {
-  try { return JSON.parse(localStorage.getItem(key) || '{}') || {} } catch { return {} }
+  try {
+    return JSON.parse(localStorage.getItem(key) || '{}') || {}
+  } catch {
+    return {}
+  }
 }
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(feedback))
     el('save').textContent = 'Saved in this browser'
-  } catch { el('save').textContent = 'Storage unavailable. Export before closing.' }
+  } catch {
+    el('save').textContent = 'Storage unavailable. Export before closing.'
+  }
 }
 function favorite() {
   const yes = !!feedback[mobile]?.star
@@ -73,17 +79,22 @@ function favorite() {
   cards.get(mobile)!.querySelector('i')!.textContent = yes ? '★' : ''
 }
 el('fav').onclick = () => {
-  const f = feedback[mobile] ??= {}
+  const f = (feedback[mobile] ??= {})
   f.star = !f.star
   favorite()
   save()
 }
-notes.oninput = () => { (feedback[mobile] ??= {}).note = notes.value; save() }
+notes.oninput = () => {
+  ;(feedback[mobile] ??= {}).note = notes.value
+  save()
+}
 el('export').onclick = () => {
   const a = document.createElement('a')
   a.download = 'Slopbound-feedback.md'
   const text = mobiles.map(n => '## ' + n + (feedback[n]?.star ? ' ★' : '') + '\n' + (feedback[n]?.note || ''))
-  a.href = URL.createObjectURL(new Blob(['# Slopbound · Mobile review\n\n' + text.join('\n\n')], { type: 'text/markdown' }))
+  a.href = URL.createObjectURL(
+    new Blob(['# Slopbound · Mobile review\n\n' + text.join('\n\n')], { type: 'text/markdown' }),
+  )
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
@@ -93,7 +104,9 @@ const weapons: Weapon[] = ['bolt', 'signature', 'super']
 let weapon: Weapon = 'signature'
 const buttons = document.querySelectorAll<HTMLButtonElement>('nav button')
 const paths = new Map<Shot, Point[]>()
-let game: Match, last = 0, elapsed = 0
+let game: Match,
+  last = 0,
+  elapsed = 0
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function select(name: Mobile) {
@@ -115,9 +128,18 @@ function select(name: Mobile) {
   hero.clearRect(0, 0, 840, 552)
   sprite(name, hero, 0, 0, 840, 552)
   const stats = [power, armor, terrain, speed]
-  document.querySelector('.stats')!.innerHTML = ['Power', 'Armor', 'Terrain', 'Speed'].map((label, j) =>
-    '<div><small>' + label + ' ' + stats[j] + '</small><div class=meter>' +
-    Array.from({ length: 5 }, (_, k) => '<b class="' + (k < stats[j] ? 'on' : '') + '"></b>').join('') + '</div></div>').join('')
+  document.querySelector('.stats')!.innerHTML = ['Power', 'Armor', 'Terrain', 'Speed']
+    .map(
+      (label, j) =>
+        '<div><small>' +
+        label +
+        ' ' +
+        stats[j] +
+        '</small><div class=meter>' +
+        Array.from({ length: 5 }, (_, k) => '<b class="' + (k < stats[j] ? 'on' : '') + '"></b>').join('') +
+        '</div></div>',
+    )
+    .join('')
   el('label').textContent = 'Notes on ' + name
   notes.value = feedback[name]?.note || ''
   el('save').textContent = ''
@@ -139,9 +161,14 @@ function launch() {
   const wind = game.wind ? 'Wind 3 left' : 'Calm'
   el('conditions').textContent = angle + '°  ·  ' + power + '%  ·  ' + wind
   const practice = el('practice') as HTMLAnchorElement
-  practice.href = '../dist/index.html#' + new URLSearchParams({
-    practice: mobile, weapon, angle: String(angle), wind: String(game.wind),
-  })
+  practice.href =
+    '../dist/index.html#' +
+    new URLSearchParams({
+      practice: mobile,
+      weapon,
+      angle: String(angle),
+      wind: String(game.wind),
+    })
 }
 
 function attack(choice: Weapon) {
@@ -157,7 +184,7 @@ function attack(choice: Weapon) {
 }
 
 function advance() {
-  if (game.phase === 'impact' && game.ticks >= HZ * .92) {
+  if (game.phase === 'impact' && game.ticks >= HZ * 0.92) {
     launch()
     return
   }
@@ -171,12 +198,18 @@ function advance() {
 const [west, east] = arenas.bay.spawn
 const horizontal = 380 / (east - west)
 const x = (u: number) => 50 + (u - west) * horizontal
-const y = (u: number) => 136 + (u - arenas.bay.surface[west / 2]) * .15
+const y = (u: number) => 136 + (u - arenas.bay.surface[west / 2]) * 0.15
 function circle(cx: number, cy: number, r: number, color: string, hollow = false) {
   ctx.beginPath()
   ctx.arc(cx, cy, r, 0, Math.PI * 2)
-  if (hollow) { ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke() }
-  else { ctx.fillStyle = color; ctx.fill() }
+  if (hollow) {
+    ctx.lineWidth = 2
+    ctx.strokeStyle = color
+    ctx.stroke()
+  } else {
+    ctx.fillStyle = color
+    ctx.fill()
+  }
 }
 function line(points: Point[], color: string, width: number) {
   ctx.beginPath()
@@ -201,7 +234,7 @@ function draw() {
   const surface = game.terrain
   ctx.setTransform(2, 0, 0, 2, 0, 0)
   ctx.clearRect(0, 0, 540, 186)
-  for (let i = 10; i < 540; i += 20) for (let j = 8; j < 184; j += 20) circle(i, j, .85, '#34516b')
+  for (let i = 10; i < 540; i += 20) for (let j = 8; j < 184; j += 20) circle(i, j, 0.85, '#34516b')
   for (let i = 0; i < 540; i++) {
     const pos = (i - 50) / horizontal + west
     if (!surface.hasGround(pos)) continue
@@ -211,7 +244,8 @@ function draw() {
     ctx.fillStyle = '#5993a1'
     ctx.fillRect(i, top, 1, 2)
   }
-  const shooter = game.active.x, target = game.target.x
+  const shooter = game.active.x,
+    target = game.target.x
   const ty = y(surface.floor(target) - 40 + 1150 * game.dropTime[1] ** 2)
   sprite(mobile, ctx, x(shooter) - 35, y(surface.floor(shooter)) - 44, 70, 45)
   circle(x(target), ty, 13, '#fc756e', true)
@@ -223,9 +257,14 @@ function draw() {
   for (const path of paths.values()) line(path, j++ % 2 ? '#ffd971ad' : color + 'c0', 1.8)
   for (const s of v.shots) {
     const armed = s.triggered || weapon !== 'super'
-    const type = s.strike?.kind === 'blade' ? 'signature'
-      : s.strike?.kind === 'dive' || (mobile === 'Rill' && s.triggered) ? 'bolt'
-      : (!armed && (mobile === 'Sirocco' || mobile === 'Bastion')) ? 'bolt' : weapon
+    const type =
+      s.strike?.kind === 'blade'
+        ? 'signature'
+        : s.strike?.kind === 'dive' || (mobile === 'Rill' && s.triggered)
+          ? 'bolt'
+          : !armed && (mobile === 'Sirocco' || mobile === 'Bastion')
+            ? 'bolt'
+            : weapon
     icon(s, type, v.shots.length > 3 ? 19 : 28, Math.atan2(s.vy, s.vx))
   }
   for (const f of v.fuses) {
@@ -235,19 +274,21 @@ function draw() {
   for (const m of game.mines) icon(m, 'signature', 25)
   for (const b of v.blasts) {
     const age = (v.ticks - b.tick + (game.phase === 'impact' ? game.ticks : 0)) / HZ
-    if (age > .62) continue
-    ctx.globalAlpha = 1 - age / .62
+    if (age > 0.62) continue
+    ctx.globalAlpha = 1 - age / 0.62
     if (b.from) line([b.from, b], color, 4)
-    circle(x(b.x), y(b.y), (b.effect === 'pull' ? 1 - age / .62 : age / .62) * b.radius * .46 + 4, color, true)
+    circle(x(b.x), y(b.y), (b.effect === 'pull' ? 1 - age / 0.62 : age / 0.62) * b.radius * 0.46 + 4, color, true)
     circle(x(b.x), y(b.y), Math.max(0, 13 - 21 * age), '#fff9d2')
     ctx.globalAlpha = 1
   }
 }
 
-function label() { el('pause').textContent = paused ? '▶ Play' : 'Ⅱ Pause' }
+function label() {
+  el('pause').textContent = paused ? '▶ Play' : 'Ⅱ Pause'
+}
 function frame(now: number) {
   if (!paused) {
-    elapsed += Math.min(64, now - last) * HZ / 1000
+    elapsed += (Math.min(64, now - last) * HZ) / 1000
     while (elapsed >= 1) {
       elapsed--
       advance()
@@ -258,22 +299,35 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 
-Promise.all(sheets.map(img => img.decode())).then(() => {
+void Promise.all(sheets.map(img => img.decode())).then(() => {
   el('count').textContent = String(mobiles.length)
   mobiles.forEach(name => {
     const b = document.createElement('button')
     b.className = 'tile'
     b.style.setProperty('--hue', studies[name][1])
-    b.innerHTML = '<span class=portrait><canvas width=420 height=276></canvas></span>' + name +
-      '<i aria-hidden=true>' + (feedback[name]?.star ? '★' : '') + '</i>'
+    b.innerHTML =
+      '<span class=portrait><canvas width=420 height=276></canvas></span>' +
+      name +
+      '<i aria-hidden=true>' +
+      (feedback[name]?.star ? '★' : '') +
+      '</i>'
     b.onclick = () => select(name)
     cards.set(name, b)
     el('grid').append(b)
     sprite(name, b.querySelector('canvas')!.getContext('2d')!, 0, 0, 420, 276)
   })
-  buttons.forEach((b, i) => { b.onclick = () => attack(weapons[i]) })
-  el('replay').onclick = () => { launch(); paused = false; label() }
-  el('pause').onclick = () => { paused = !paused; label() }
+  buttons.forEach((b, i) => {
+    b.onclick = () => attack(weapons[i])
+  })
+  el('replay').onclick = () => {
+    launch()
+    paused = false
+    label()
+  }
+  el('pause').onclick = () => {
+    paused = !paused
+    label()
+  }
   label()
   select(mobile)
   requestAnimationFrame(frame)

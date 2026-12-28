@@ -147,7 +147,8 @@ export class Mount {
     for (const hub of [80, 157, 233]) {
       for (const sign of [-1, 1]) {
         g.circle(hub + sign * 9 * Math.cos(travel / 19), 200 + sign * 9 * Math.sin(travel / 19), 2.3)
-          .fill(0xffda8b).stroke({ color: 0x180d2b, width: 1 })
+          .fill(0xffda8b)
+          .stroke({ color: 0x180d2b, width: 1 })
       }
     }
     const pitch = 16
@@ -163,7 +164,7 @@ export class Mount {
     const [first, second, third, fourth] = this.parts
     const stride = Math.sin(travel / 32) * effort
     const sway = Math.sin(stroke)
-    const pulse = .5 + .5 * Math.sin(time * 6)
+    const pulse = 0.5 + 0.5 * Math.sin(time * 6)
     switch (mobile) {
       case 'Bastion':
         this.tracks(travel)
@@ -174,38 +175,42 @@ export class Mount {
         first.angle = 21 * stride + 4 * sway
         second.angle = -first.angle
         third.angle = first.angle - 10 * recoil
-        g.circle(58, 61, 7 + 4 * pulse).fill({ color: 0xffeb8e, alpha: .65 })
+        g.circle(58, 61, 7 + 4 * pulse).fill({ color: 0xffeb8e, alpha: 0.65 })
         break
       case 'Ruckus':
         first.rotation = travel / 58
         second.rotation = travel / 48
         third.angle = -8 * charge + 13 * recoil
         break
-      case 'Quarry': case 'Squall': case 'Rune': case 'Pip':
+      case 'Quarry':
+      case 'Squall':
+      case 'Rune':
+      case 'Pip':
         first.angle = stride * 16 + 4 * recoil
         second.angle = -first.angle
         third.angle = sway * (3 + 6 * effort) + 6 * charge - 12 * recoil
         break
       case 'Beacon':
         first.angle = sway * (4 + 10 * effort) - 12 * recoil
-        g.circle(280, 72, 12 + pulse * 8).fill({ color: 0xfffecc, alpha: .3 + .55 * pulse })
+        g.circle(280, 72, 12 + pulse * 8).fill({ color: 0xfffecc, alpha: 0.3 + 0.55 * pulse })
         break
       case 'Flux':
         first.angle = -6 * charge + 9 * recoil
         for (const x of [76, 213]) {
           const length = 18 + pulse * 6 + effort * 22 + charge * 9
           g.poly([x - 17, 166, x, 166 + length, x + 17, 166]).fill(0x10daff)
-          g.poly([x - 8, 166, x, 166 + length * .7, x + 8, 166]).fill(0xfaffff)
+          g.poly([x - 8, 166, x, 166 + length * 0.7, x + 8, 166]).fill(0xfaffff)
         }
-        if (charge) g.moveTo(319, 45).lineTo(305, 68).lineTo(333, 75).lineTo(329, 98)
-          .stroke({ color: 0xbfffff, width: 4 })
+        if (charge)
+          g.moveTo(319, 45).lineTo(305, 68).lineTo(333, 75).lineTo(329, 98).stroke({ color: 0xbfffff, width: 4 })
         break
       case 'Helio':
         first.rotation = travel / 45
         second.rotation = travel / 33
         third.angle = 4 * sway - 12 * charge + 10 * recoil
         break
-      case 'Sirocco': case 'Flare':
+      case 'Sirocco':
+      case 'Flare':
         first.angle = sway * (mobile === 'Flare' ? 12 : 7) + 11 * effort * sway + 8 * recoil
         second.angle = -sway * (4 + 8 * effort)
         break
@@ -217,7 +222,8 @@ export class Mount {
         first.rotation = travel / 67
         second.angle = 6 * sway + 12 * effort - 22 * recoil
         break
-      case 'Floe': case 'Sabre':
+      case 'Floe':
+      case 'Sabre':
         first.angle = fourth.angle = stride * 15 + 2 * sway + 6 * recoil
         second.angle = third.angle = -first.angle
         break

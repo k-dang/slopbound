@@ -8,13 +8,21 @@ export type Packs = [Item[], Item[]]
 
 const catalog = Object.keys(items) as Item[]
 const key = (slot: number) => String(4 + slot)
-const cost = (id: Item) => id === 'swap' ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay'
+const cost = (id: Item) => (id === 'swap' ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay')
 
 export function showHomeItems(pack: Item[]) {
-  byId('packed').innerHTML = pack.map(id =>
-    '<span style="grid-column:span ' + items[id].slots + '">' + itemIcon(id) +
-    (items[id].slots === 2 ? '<small>2 slots</small>' : '') + '</span>'
-  ).join('') + '<span>+</span>'.repeat(CAPACITY - slotsUsed(pack))
+  byId('packed').innerHTML =
+    pack
+      .map(
+        id =>
+          '<span style="grid-column:span ' +
+          items[id].slots +
+          '">' +
+          itemIcon(id) +
+          (items[id].slots === 2 ? '<small>2 slots</small>' : '') +
+          '</span>',
+      )
+      .join('') + '<span>+</span>'.repeat(CAPACITY - slotsUsed(pack))
 }
 
 function belt(pack: PackedItem[], mode: 'edit' | 'match' | 'quick') {
@@ -44,10 +52,17 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
   const draft: Packs = [packs[0].slice(), packs[1].slice()]
   let side = game?.side ?? 0
   const practice = game?.mode === 'practice'
-  content('item-menu', `${close}
+  content(
+    'item-menu',
+    `${close}
     <header><h2 id="panel-title">Battle items</h2>
-      ${online ? '<b>Your loadout</b>' : game ? '<b>' + (practice ? 'Practice · Unlimited' : 'Player ' + (side + 1)) + '</b>'
-        : '<div class="pack-tabs"><button class="button">Solo / P1</button><button class="button">Player 2</button></div>'}
+      ${
+        online
+          ? '<b>Your loadout</b>'
+          : game
+            ? '<b>' + (practice ? 'Practice · Unlimited' : 'Player ' + (side + 1)) + '</b>'
+            : '<div class="pack-tabs"><button class="button">Solo / P1</button><button class="button">Player 2</button></div>'
+      }
     </header>
     <div class="pack-line">
       <div class="belt" id="pack"></div>
@@ -55,7 +70,8 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
     </div>
     <div id="pack-tip" role="status"></div>
     <div class="item-grid"></div>
-    ${game ? '' : '<footer><button data-action="close" class="button">Cancel</button><button class="button primary" id="equip-items">Equip items</button></footer>'}`)
+    ${game ? '' : '<footer><button data-action="close" class="button">Cancel</button><button class="button primary" id="equip-items">Equip items</button></footer>'}`,
+  )
   const grid = panel.querySelector<HTMLElement>('.item-grid')!
   const tip = byId('pack-tip')
   const clear = byId('clear-pack') as HTMLButtonElement
@@ -71,9 +87,20 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
     const pack = draft[side]
     const deficit = slotsUsed(pack) + items[id].slots - CAPACITY
     if (slot !== undefined) {
-      pack.splice(packItems(pack).findIndex(p => p.slot === slot), 1)
+      pack.splice(
+        packItems(pack).findIndex(p => p.slot === slot),
+        1,
+      )
     } else if (deficit > 0) {
-      text(tip, 'Free up ' + deficit + (deficit === 1 ? ' slot' : ' slots') + ' for ' + items[id].name + '. Tap a packed item to remove it.')
+      text(
+        tip,
+        'Free up ' +
+          deficit +
+          (deficit === 1 ? ' slot' : ' slots') +
+          ' for ' +
+          items[id].name +
+          '. Tap a packed item to remove it.',
+      )
       return
     } else pack.push(id)
     refresh()
@@ -86,10 +113,16 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
     tabs.forEach((b, i) => b.setAttribute('aria-pressed', String(side === i)))
     clear.textContent = game ? 'Disarm' : 'Clear'
     clear.disabled = game ? !game.armed : !pack.length
-    text(tip, !game ? 'Tap to pack an item. Tap it in the tray to remove it. Copies are allowed.'
-      : game.item ? items[game.item].name + ' armed · Tap again to disarm.'
-      : practice ? 'Unlimited uses. Repairs require missing HP.'
-      : 'Choose one item for this turn. Release Fire to use it.')
+    text(
+      tip,
+      !game
+        ? 'Tap to pack an item. Tap it in the tray to remove it. Copies are allowed.'
+        : game.item
+          ? items[game.item].name + ' armed · Tap again to disarm.'
+          : practice
+            ? 'Unlimited uses. Repairs require missing HP.'
+            : 'Choose one item for this turn. Release Fire to use it.',
+    )
     const row = byId('pack')
     row.innerHTML = belt(pack, game ? 'match' : 'edit')
     row.querySelectorAll('button').forEach((button, i) => {
@@ -105,7 +138,7 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
       const button = document.createElement('button')
       button.className = 'item-card'
       const available = practice || pack.some(p => p.id === id && !p.used)
-      const reason = game && (!available ? pack.some(p => p.id === id) ? 'Used' : 'Not packed' : game.itemIssue(id))
+      const reason = game && (!available ? (pack.some(p => p.id === id) ? 'Used' : 'Not packed') : game.itemIssue(id))
       button.setAttribute('aria-label', name)
       button.setAttribute('aria-describedby', 'detail-' + id)
       if (game) {
@@ -120,12 +153,24 @@ export function itemMenu(packs: Packs, game: Match | undefined, save: (packs: Pa
     }
   }
 
-  tabs.forEach((b, i) => { b.onclick = () => { side = i; refresh() } })
+  tabs.forEach((b, i) => {
+    b.onclick = () => {
+      side = i
+      refresh()
+    }
+  })
   clear.onclick = () => {
     if (game?.item) choose(game.item)
-    else { draft[side] = []; refresh() }
+    else {
+      draft[side] = []
+      refresh()
+    }
   }
-  if (!game) byId('equip-items').onclick = () => { save(draft); panel.close() }
+  if (!game)
+    byId('equip-items').onclick = () => {
+      save(draft)
+      panel.close()
+    }
   refresh()
 }
 
