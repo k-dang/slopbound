@@ -19,8 +19,6 @@ import { byId, read, save, text } from './dom'
 import { itemIcon } from './itemIcons'
 import { chooseMap, close, content, panel } from './panels'
 
-declare const ONLINE: boolean
-const enabled = typeof ONLINE !== 'undefined' && ONLINE
 const mapName = (map: MapChoice) => (map === 'random' ? 'Random map' : arenas[map].name)
 const nickname = byId('nickname') as HTMLInputElement
 const code = byId('room-code') as HTMLInputElement
@@ -72,7 +70,6 @@ export class Multiplayer {
         text(status, message)
       },
     )
-    byId('multiplayer').hidden = !enabled
     byId('multiplayer').onclick = () => this.browse()
     byId('back-home').onclick = () => this.home()
     byId('leave-room').onclick = () => {
@@ -129,7 +126,6 @@ export class Multiplayer {
   }
 
   openInvite(invite: string) {
-    if (!enabled) return
     this.browse()
     code.value = invite.toUpperCase()
     if (this.client.restore(code.value)) return

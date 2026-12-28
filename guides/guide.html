@@ -385,23 +385,6 @@
         font-size: 14px;
       }
     }
-    #practice {
-      display: block;
-      color: #10203a;
-      text-decoration: none;
-      background: linear-gradient(#ffe879, #ffb731);
-      border-radius: 12px;
-      box-shadow: 0 3px #ad6912;
-      font:
-        19px 'Lilita One',
-        system-ui;
-      text-align: center;
-      margin: 13px 0 18px;
-      padding: 10px;
-    }
-    #practice:hover {
-      filter: brightness(1.09);
-    }
     #conditions {
       position: absolute;
       top: 13px;
@@ -487,9 +470,6 @@
         height: min(27vh, 214px);
         object-fit: contain;
       }
-      #practice {
-        margin: 10px 0 12px;
-      }
       .note {
         margin-top: 10px;
       }
@@ -543,7 +523,6 @@
               ><button id="replay" style="left: 8px; right: auto">↻ Replay</button><small id="conditions"></small
               ><button id="pause"></button>
             </div>
-            <a id="practice" target="_blank" rel="noopener"></a>
             <div class="note">
               <div class="line"><label for="notes" id="label"></label><button id="fav"></button></div>
               <textarea rows="2" id="notes" placeholder="What would you keep or change?"></textarea>
@@ -555,9 +534,8 @@
     </article>
     <footer>
       Power and terrain are design ratings. HP, shields, fuel, armor and speed come from the game. Fuel measures travel
-      per turn. Practice gives you unlimited fuel. Each shot runs in the game simulation. Practice opens at the angle
-      and wind shown. Charge to the displayed power to try the shot. Keep this guide in the art folder next to the game
-      to launch Practice. Notes and favorites stay in this browser. Export a copy to share.
+      per turn. Practice gives you unlimited fuel. Each shot runs in the game simulation. Notes and favorites stay in
+      this browser. Export a copy to share.
     </footer>
   </main>
   <script type="module" src="./guide.ts"></script>

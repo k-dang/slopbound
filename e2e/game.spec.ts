@@ -1,9 +1,18 @@
 import { expect, test, type Page } from '@playwright/test'
-import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
-const game = pathToFileURL(resolve('dist/index.html')).href
 const ready = (page: Page) => page.locator('#loading[hidden]').waitFor({ state: 'attached' })
+
+async function openGame(page: Page) {
+  await page.goto('/')
+  await ready(page)
+}
+
+async function startPractice(page: Page, mobile: string) {
+  await openGame(page)
+  await page.getByRole('button', { name: mobile, exact: true }).click()
+  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+}
 
 // The game caps a frame at 100 ms to avoid advancing through a suspended tab.
 async function advance(page: Page, ms: number) {
@@ -13,8 +22,7 @@ async function advance(page: Page, ms: number) {
 test('wins a seeded solo game with two salvos and a super, then starts a clean rematch', async ({ page }) => {
   test.setTimeout(60_000)
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
-  await page.goto(game)
-  await ready(page)
+  await openGame(page)
   await page.evaluate(() => {
     Math.random = () => 187 / 2 ** 32
   })
@@ -65,8 +73,7 @@ test('wins a seeded solo game with two salvos and a super, then starts a clean r
 })
 
 test('tries on whole collections, mixes pieces and saves only the equipped look', async ({ page }) => {
-  await page.goto(game)
-  await ready(page)
+  await openGame(page)
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const gear = page.locator('#gear-list span')
   await click('Avatar Shop')
@@ -90,8 +97,7 @@ test('tries on whole collections, mixes pieces and saves only the equipped look'
 })
 
 test('keeps a rider through reload, cancels held fire on pause and fires Undercut in practice', async ({ page }) => {
-  await page.goto(game)
-  await ready(page)
+  await openGame(page)
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const shop = page.getByRole('dialog')
   const mobiles = shop.getByRole('button', { name: 'Mobiles', exact: true })
@@ -139,62 +145,31 @@ test('keeps a rider through reload, cancels held fire on pause and fires Undercu
   await expect(page.locator('#fire-label')).toHaveText('Fire')
 })
 
-test('opens the selected guide attack in practice without overwriting the saved rider', async ({ page }) => {
-  await page.goto(game)
-  await ready(page)
-  await page.getByRole('button', { name: 'Choose mobile' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Sirocco', exact: true }).click()
-  await page.getByRole('button', { name: 'Back accessories', exact: true }).click()
-  await page.getByRole('button', { name: 'Monarch' }).click()
-  await page.getByRole('button', { name: 'Equip look' }).click()
-  const saved = await page.evaluate(() => localStorage.getItem('driftshot.rider'))
-  await page.goto(pathToFileURL(resolve('guides/MobileGuide.html')).href)
-  await page.getByRole('button', { name: 'Rill', exact: true }).click()
-  await page.getByRole('button', { name: /Super/ }).click()
-  const opened = page.context().waitForEvent('page')
-  await page.getByRole('link', { name: /Try Rain bomb/ }).click()
-  const trial = await opened
-  await ready(trial)
-  await expect(trial.locator('#round')).toHaveText('Practice')
-  await expect(trial.locator('.marker.pilot span')).toHaveText('Rill')
-  await expect(trial.locator('[data-weapon=super]')).toHaveAttribute('aria-pressed', 'true')
-  await trial.keyboard.press('Space')
-  await expect(trial.locator('#feedback')).toContainText('Last shot', { timeout: 12_000 })
-  await expect(trial.locator('[data-weapon=super]')).toBeEnabled()
-  await trial.keyboard.press('c')
-  await trial.getByRole('button', { name: 'Back accessories', exact: true }).click()
-  await expect(trial.getByRole('button', { name: 'Monarch', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  expect(await trial.evaluate(() => localStorage.getItem('driftshot.rider'))).toBe(saved)
-  await trial.close()
+test('can fire a super again after a practice shot', async ({ page }) => {
+  await startPractice(page, 'Rill')
+  const superShot = page.getByRole('button', { name: 'Rain bomb' })
+  await superShot.click()
+  await page.keyboard.press('Space')
+  await expect(page.locator('#feedback')).toContainText('Last shot', { timeout: 12_000 })
+  await expect(superShot).toBeEnabled()
 })
 
-test('opens the research card in Practice and changes mobiles without leaving the match', async ({ page }) => {
-  await page.goto(pathToFileURL(resolve('guides/ShotLibrary.html')).href + '#turtle')
-  const links = page.locator('.cards .try')
-  await expect(links).toHaveCount(3)
-  const opened = page.context().waitForEvent('page')
-  await links.last().click()
-  const trial = await opened
-  await ready(trial)
-  await expect(trial.locator('.marker.pilot span')).toHaveText('Rill')
-  await expect(trial.locator('[data-weapon=super]')).toHaveAccessibleName('Rain bomb')
-  await expect(trial.locator('[data-weapon=super]')).toHaveAttribute('aria-pressed', 'true')
-  await trial.keyboard.press('v')
-  await expect(trial.locator('#shelf .pick')).toHaveCount(16)
-  await trial.getByRole('button', { name: 'Rune', exact: true }).click()
-  await trial.getByRole('button', { name: 'Super', exact: true }).click()
-  await expect(trial.locator('#ability')).toContainText('Null ring')
-  await trial.getByRole('button', { name: 'Equip look' }).click()
-  await expect(trial.locator('.marker.rival s')).toBeVisible()
-  await expect(trial.locator('[data-weapon=signature]')).toHaveAccessibleName('Braid')
-  await expect(trial.locator('#round')).toHaveText('Practice')
-  await trial.close()
+test('changes mobiles without leaving practice', async ({ page }) => {
+  await startPractice(page, 'Rill')
+  await page.keyboard.press('v')
+  await expect(page.locator('#shelf .pick')).toHaveCount(16)
+  await page.getByRole('button', { name: 'Rune', exact: true }).click()
+  await page.getByRole('button', { name: 'Super', exact: true }).click()
+  await expect(page.locator('#ability')).toContainText('Null ring')
+  await page.getByRole('button', { name: 'Equip look' }).click()
+  await expect(page.locator('.marker.rival s')).toBeVisible()
+  await expect(page.locator('[data-weapon=signature]')).toHaveAccessibleName('Braid')
+  await expect(page.locator('#round')).toHaveText('Practice')
 })
 
 test('turns with F, the on-screen control and movement, and mirrors the aim dial', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 })
-  await page.goto(game + '#practice=Sirocco')
-  await ready(page)
+  await startPractice(page, 'Sirocco')
   await expect(page.locator('#fuel-value')).toHaveText('Unlimited')
   const turn = page.locator('#turn')
   const direction = () =>
@@ -227,8 +202,7 @@ test('turns with F, the on-screen control and movement, and mirrors the aim dial
 })
 
 test('packs both players, previews wind, and spends a two-slot swap only on release', async ({ page }) => {
-  await page.goto(game)
-  await ready(page)
+  await openGame(page)
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   const editor = page.getByRole('dialog')
   const pick = (name: string) => editor.getByRole('button', { name, exact: true }).click()
@@ -285,8 +259,7 @@ test('packs both players, previews wind, and spends a two-slot swap only on rele
 test('drives off Shell Shoals in a duel and rematches on the same map', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 })
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
-  await page.goto(game)
-  await ready(page)
+  await openGame(page)
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   await click('Choose map')
   await click('Shell Shoals')

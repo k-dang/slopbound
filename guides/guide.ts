@@ -160,15 +160,6 @@ function launch() {
   elapsed = 0
   const wind = game.wind ? 'Wind 3 left' : 'Calm'
   el('conditions').textContent = angle + '°  ·  ' + power + '%  ·  ' + wind
-  const practice = el('practice') as HTMLAnchorElement
-  practice.href =
-    '../dist/index.html#' +
-    new URLSearchParams({
-      practice: mobile,
-      weapon,
-      angle: String(angle),
-      wind: String(game.wind),
-    })
 }
 
 function attack(choice: Weapon) {
@@ -176,7 +167,6 @@ function attack(choice: Weapon) {
   const attack = kits[mobile][weapon]
   el('move').textContent = attack.name + ' · ' + attack.delay + ' delay'
   el('tip').textContent = attack.tip
-  el('practice').textContent = 'Try ' + attack.name + ' in Practice ↗'
   buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(weapons[i] === weapon)))
   launch()
   if (paused) for (let i = 0; i < 165; i++) advance()
