@@ -78,7 +78,7 @@ export function help(art: Art) {
         <dt>Turn<kbd>F</kbd></dt><dd>Face the other way without moving or using fuel.</dd>
         <dt>Items<kbd>I</kbd></dt><dd>Open the backpack to check your items. Pack six slots per rider from home. Practice lets you try any item without spending it.</dd>
         <dt>Arm item<kbd>4 – 9</kbd></dt><dd>Tap a slot to arm or disarm an item. Two-slot items accept either key. Release Fire to use it and reveal it to your opponent.</dd>
-        <dt>Weather<kbd>G</kbd></dt><dd>Tap the forecast beside the wind dial. Weather lasts two turns. In Practice, pick an effect to keep it until you choose another.</dd>
+        <dt>Weather<kbd>G</kbd></dt><dd>Tap the forecast beside the wind dial. Each match starts with four clear turns. Clear returns after two or three effects lasting two turns each. In Practice, pick an effect to keep it until you choose another.</dd>
         <dt>Zoom<kbd>Wheel / 0</kbd></dt><dd>Use + and − to zoom. Tap the percentage or press 0 to fit the full map.</dd>
         <dt>Mobiles<kbd>V</kbd></dt><dd>Check HP, fuel and shots. Offline, you can switch while aiming. Switching in a duel never restores HP, shields or fuel.</dd>
         <dt>Avatar Shop<kbd>C</kbd></dt><dd>Change your look from home, in a room or while aiming offline. Try a collection, mix layers under Effects and choose Equip look to save.</dd>

@@ -57,7 +57,7 @@ export function paintForecast(game: Match) {
   const { kind } = game.weather
   const practice = game.mode === 'practice'
   const { name, tip } = skies[kind]
-  const left = turns(2 - (game.turn % 2))
+  const left = turns(game.weather.endsAt - game.turn)
   const future = game.forecast.slice(1)
   const next = future.map(cell => skies[cell.kind].name + ' · ' + location(cell)).join(' → ')
   button.dataset.sky = kind
@@ -75,12 +75,11 @@ export function paintForecast(game: Match) {
 export function weatherMenu(game: Match) {
   const practice = game.mode === 'practice'
   const kinds = practice ? (Object.keys(skies) as Weather[]) : game.forecast.map(c => c.kind)
-  const remaining = 2 - (game.turn % 2)
   const tag = practice ? 'button' : 'div'
   const title = practice ? 'Practice weather' : 'Weather forecast'
   const note = practice
     ? 'Pick an effect to keep for every shot.'
-    : 'Weather changes every two turns, including extra turns.'
+    : 'Clear lasts four turns. Then two or three effects last two turns each. Extra turns count.'
   content(
     'weather-menu',
     `${close}<h2 id="panel-title">${title}</h2><p>${note}</p>
@@ -88,8 +87,14 @@ export function weatherMenu(game: Match) {
       .map((kind, i) => {
         const { name, tip } = skies[kind]
         const active = kind === game.weather.kind
-        const when = i === 0 ? 'Now · ' + turns(remaining) + ' left' : 'In ' + turns(remaining + (i - 1) * 2)
-        const detail = practice ? '' : '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
+        let detail = ''
+        if (!practice) {
+          const when =
+            i === 0
+              ? 'Now · ' + turns(game.weather.endsAt - game.turn) + ' left'
+              : 'In ' + turns(game.forecast[i - 1].endsAt - game.turn)
+          detail = '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
+        }
         return `<${tag} class="choice sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
         ${icon(kind)}<span><strong>${name}</strong>${detail}<span id="sky-${i}">${practice && kind === 'moon' ? 'Heals 5 HP per turn, 10 for creatures. Practice refills HP.' : tip}</span></span></${tag}>`
       })
