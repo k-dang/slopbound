@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vite-plus/test'
 import { HZ, Match } from './match'
 import { collections, decodeRider, effects, effectSlots, mobiles, models, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
+import { skies, weatherSequence } from './weather'
 
 function shoot(match: Match, ticks: number) {
   match.pressFire()
@@ -49,8 +50,35 @@ it('spreads the CPU reply over impact ticks without changing the live shot or de
   }
 })
 
-it('rotates the forecast every two turns and heals the acting rider under Moon', () => {
-  const game = new Match('local', 187)
+it('breaks shuffled weather cycles with four clear turns after two or three effects', () => {
+  const sequence = weatherSequence(1, [0, 100])
+  const kinds = Object.keys(skies)
+    .filter(k => k !== 'clear')
+    .sort()
+  const effects: string[] = []
+  let end = 0
+  let count = 0
+  for (let i = 0; i < 24; i++) {
+    const cell = sequence.next().value
+    if (cell.kind === 'clear') {
+      if (i > 0) expect([2, 3]).toContain(count)
+      count = 0
+      end += 4
+    } else {
+      count++
+      expect(count).toBeLessThanOrEqual(3)
+      expect(cell.kind).not.toBe(effects.at(-1))
+      effects.push(cell.kind)
+      end += 2
+    }
+    expect(cell.endsAt).toBe(end)
+  }
+  expect(effects.slice(0, 7).sort()).toEqual(kinds)
+  expect(effects.slice(7, 14).sort()).toEqual(kinds)
+})
+
+it('opens with four clear turns, then applies Moon healing and Meteor wind', () => {
+  const game = new Match('local', 1)
   game.units.forEach(u => {
     u.hp = 80
   })
@@ -63,12 +91,15 @@ it('rotates the forecast every two turns and heals the acting rider under Moon',
     expect(game.ready).toBe(true)
   }
   const [first, moon, meteor] = game.forecast
-  expect([first.kind, moon.kind, meteor.kind]).toEqual(['force', 'moon', 'meteor'])
+  expect([first.kind, moon.kind, meteor.kind]).toEqual(['clear', 'moon', 'meteor'])
   miss()
   expect(game.weather).toBe(first)
   const repeat = game.active
   miss()
   expect(game.active).toBe(repeat)
+  expect(game.weather).toBe(first)
+  miss()
+  miss()
   expect(game.weather).toBe(moon)
   expect(game.units.map(u => u.hp)).toEqual([80, 90])
   miss()
