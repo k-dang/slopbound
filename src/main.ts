@@ -310,7 +310,7 @@ async function start() {
       }
       case 'help':
         pausedForHelp = !!game
-        help(world.art)
+        help()
         break
       case 'menu':
         openPause()
