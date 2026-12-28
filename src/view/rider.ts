@@ -4,6 +4,7 @@ import { type Match, STEP } from '../game/match'
 import { SWAP_TICKS } from '../game/flight'
 import { Mount } from './mount'
 import { type Art, riderLayers } from './atlas'
+import { seats } from './fleet'
 import { Cosmetics, cosmeticTime, particle } from './cosmetics'
 import { flame, glint } from './effects'
 
@@ -22,6 +23,7 @@ export class Rider {
   private readonly parts = new Container()
   private readonly mount: Mount
   private readonly pilot = new Container()
+  private readonly fitting = new Sprite()
   private readonly cosmetics: Cosmetics
   private readonly shine = new Graphics()
   private readonly wake = new Graphics()
@@ -47,13 +49,13 @@ export class Rider {
     this.parts.pivot.set(256, 475)
     behind.position.set(256, 246)
     front.position.copyFrom(behind.position)
-    this.parts.addChild(behind, this.mount.root, this.pilot, front)
-    this.layers = Array.from({ length: 5 }, () => this.pilot.addChild(new Sprite()))
+    this.parts.addChild(behind, this.mount.root, this.pilot, this.fitting, front)
+    this.layers = Array.from({ length: 4 }, () => this.pilot.addChild(new Sprite()))
     this.pilot.addChild(this.shine)
   }
 
   private accessories(look: Outfit, t: number, swing: number) {
-    const [, coat, back, head, eyes] = this.layers
+    const [coat, back, head, eyes] = this.layers
     const g = this.shine.clear()
     const blink = Math.max(0, Math.cos(t * 2.6)) ** 12
     const kind = gear.wings[look.wings]
@@ -129,8 +131,8 @@ export class Rider {
     }
     const jewel = jewels[gear.hat[look.hat]]?.[look.model]
     if (jewel) shine(head, ...jewel, Math.max(0, Math.sin(t * 2.1)) ** 14, 0xbaffff)
-    if (gear.coat[look.coat] === 'Gilded plate') shine(coat, 134, 79, blink)
-    if (gear.coat[look.coat] === 'Jeweled robes') shine(coat, 208, 87, blink)
+    const gem = coatGems[gear.coat[look.coat]]?.[seats[look.mobile].pose]
+    if (gem) shine(coat, ...gem, blink)
     if (gear.eyes[look.eyes] === 'Monocle') shine(eyes, 139, 99, blink, 0xfff397)
   }
 
@@ -276,16 +278,24 @@ export class Rider {
         Math.PI) /
         180
 
-    const [base, ...layers] = riderLayers(this.art, outfit)
+    const { base, layers, seat } = riderLayers(this.art, outfit)
     const rig = this.mount.root
     rig.pivot.set(base.part.px, base.part.py)
     rig.scale.set(base.part.scale)
     rig.position.set(base.x, base.y)
     this.mount.draw(mobile, time, stride, effort, stroke, charge, recoil)
     const bob = Math.sin(time * 3.4) * 3 - recoil * 12 + (tank ? effort * Math.sin(stride / 15) * 3 : -rise * 0.08)
-    this.pilot.pivot.set(layers[1].x, layers[1].y)
+    this.pilot.pivot.set(layers[0].x, layers[0].y)
     this.pilot.position.copyFrom(this.pilot.pivot)
-    this.pilot.angle = 7 * this.speed - 5 * brake + 7 * charge - 12 * recoil - this.parts.angle * 0.45
+    this.pilot.angle = (7 * this.speed - 5 * brake + 7 * charge - 12 * recoil - this.parts.angle * 0.45) * 0.3
+    this.fitting.visible = !!seat?.front
+    if (seat?.front) {
+      const { texture, px, py, scale } = seat.front
+      this.fitting.texture = texture
+      this.fitting.pivot.set(px, py)
+      this.fitting.scale.set(scale)
+      this.fitting.position.copyFrom(this.pilot.pivot)
+    }
     layers.forEach(({ part, x, y }, i) => {
       const layer = this.layers[i]
       layer.visible = !!part
@@ -293,13 +303,18 @@ export class Rider {
       layer.texture = part.texture
       layer.pivot.set(part.px, part.py)
       layer.scale.set(part.scale)
-      layer.position.set(x, y + (i < 3 ? bob : bob * 1.35))
+      layer.position.set(x, y + (i === 0 ? 0 : bob * 0.35))
     })
     const t = cosmeticTime(time)
     this.accessories(outfit, t, 16 * recoil - 13 * charge + effort * 9 * Math.sin(t * 4.2 + this.strokes / 22))
     this.cosmetics.draw(outfit, t, game ? 'battle' : 'portrait')
     this.trail(mobile, x, feet, dx, dt, facing, scale, game?.terrain.id === 'sunspire')
   }
+}
+
+const coatGems: Record<string, Record<(typeof seats)[Outfit['mobile']]['pose'], [number, number]>> = {
+  'Gilded plate': { forward: [144, 132], cockpit: [132, 134], straddle: [131, 86] },
+  'Jeweled robes': { forward: [184, 129], cockpit: [171, 137], straddle: [163, 88] },
 }
 
 // Highlight positions within the different-sized head cells in the two atlases.

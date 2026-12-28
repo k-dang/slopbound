@@ -25,9 +25,7 @@ function notices(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const e2e = mode === 'e2e'
   return {
-    server: e2e ? { host: '127.0.0.1', port: 8791, strictPort: true } : undefined,
     test: { dir: 'src' },
     fmt: { singleQuote: true, semi: false, arrowParens: 'avoid', printWidth: 120 },
     lint: {
@@ -40,7 +38,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: lazyPlugins(() => {
       if (mode === 'test' || mode === 'studio') return []
-      return [cloudflare({ persistState: !e2e, remoteBindings: false }), notices()]
+      return [cloudflare({ persistState: false, remoteBindings: false }), notices()]
     }),
     build: { license: true },
   }

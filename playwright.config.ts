@@ -1,12 +1,15 @@
 import { defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:8791'
+const host = '127.0.0.1'
+const port = 8791
+const baseURL = `http://${host}:${port}`
 
 export default defineConfig({
   testDir: 'e2e',
   workers: 2,
   webServer: {
-    command: 'pnpm dev --mode e2e',
+    // Vite+ locks the development mode even when the servers use different ports.
+    command: `pnpm dev --host ${host} --port ${port} --strictPort --bypass-lock`,
     url: baseURL + '/api/rooms',
   },
   use: {
