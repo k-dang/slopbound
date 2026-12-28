@@ -1,5 +1,5 @@
 import type { Item } from '../game/items'
-import { ELEVATION, FULL_CHARGE, type Match, type Weapon } from '../game/match'
+import { FULL_CHARGE, type Match, type Weapon } from '../game/match'
 import type { ArenaId } from '../game/terrain'
 
 export const TURN_MS = 20_000
@@ -67,26 +67,25 @@ export function play(game: Match, action: Action) {
       (action.facing !== 1 && action.facing !== -1)
     )
       return false
-    game.active.facing = action.facing
+    if (game.facing !== action.facing) game.turnAround()
     for (let i = 0; i < Math.abs(action.steps) && game.ready; i++) game.tick(Math.sign(action.steps))
     return true
   }
   const { angle, charge, weapon, slot } = action
   if (
     !Number.isInteger(angle) ||
-    angle < ELEVATION.min ||
-    angle > ELEVATION.max ||
     !Number.isInteger(charge) ||
     charge < 0 ||
     charge > FULL_CHARGE ||
     !(weapon === 'bolt' || weapon === 'signature' || (weapon === 'super' && game.superReady))
   )
     return false
+  const entry = game.active.items.find(p => p.slot === slot && !p.used)
+  if (slot !== undefined && !entry) return false
+  const [min, max] = game.elevation(weapon, entry?.id === 'combo')
+  if (angle < min || angle > max) return false
   game.select(weapon)
-  if (slot !== undefined) {
-    const entry = game.active.items.find(p => p.slot === slot && !p.used)
-    if (!entry || game.arm(entry.id, slot)) return false
-  }
+  if (entry && game.arm(entry.id, slot)) return false
   game.aim(angle)
   game.pressFire()
   for (let i = 0; i < charge; i++) game.tick()

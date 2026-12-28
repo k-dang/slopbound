@@ -19,6 +19,25 @@ export const mobiles = [
 ] as const
 export type Mobile = (typeof mobiles)[number]
 
+export function locomotion(mobile: Mobile) {
+  switch (mobile) {
+    case 'Bastion':
+    case 'Ruckus':
+    case 'Helio':
+    case 'Tumbler':
+      return 'roll'
+    case 'Rill':
+      return 'swim'
+    case 'Beacon':
+    case 'Sirocco':
+    case 'Flux':
+    case 'Flare':
+      return 'hover'
+    default:
+      return 'walk'
+  }
+}
+
 export const models = ['Male', 'Female'] as const
 export type Outfit = {
   mobile: Mobile
@@ -62,7 +81,7 @@ export const collections = sets.map(({ name, color, hat, coat, eyes, wings }) =>
   },
 }))
 
-type Attack = { name: string; tip: string; delay: number }
+type Attack = { name: string; tip: string; delay: number; elevation: [min: number, max: number] }
 type Kit = Record<Weapon, Attack> & {
   maxHp: number
   maxFuel: number
@@ -78,13 +97,24 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 2,
     armor: 5,
     speed: 1,
-    bolt: { name: 'Broadside', delay: 92, tip: 'A wide shell cuts the ledge out from under a rider.' },
+    bolt: {
+      name: 'Broadside',
+      delay: 92,
+      elevation: [10, 55],
+      tip: 'A wide shell cuts the ledge out from under a rider.',
+    },
     signature: {
       name: 'One-two',
       delay: 111,
+      elevation: [15, 50],
       tip: 'The nose bursts first. Drive the rear charge through the opening for a second hit.',
     },
-    super: { name: 'Overdrive', delay: 143, tip: 'Stay airborne for 2 seconds to open the fins and arm the warhead.' },
+    super: {
+      name: 'Overdrive',
+      delay: 143,
+      elevation: [10, 55],
+      tip: 'Stay airborne for 2 seconds to open the fins and arm the warhead.',
+    },
   },
   Tinker: {
     maxHp: 100,
@@ -92,15 +122,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 4,
     armor: 4,
     speed: 3,
-    bolt: { name: 'Saw trio', delay: 87, tip: 'Three spinning cutters carve a wide landing pit for your mines.' },
+    bolt: {
+      name: 'Saw trio',
+      delay: 87,
+      elevation: [10, 50],
+      tip: 'Three spinning cutters carve a wide landing pit for your mines.',
+    },
     signature: {
       name: 'Tag team',
       delay: 104,
+      elevation: [10, 50],
       tip: 'Plant two walkers. They chase nearby enemies when a shot is fired. Mine lights show who planted them.',
     },
     super: {
       name: 'Stampede',
       delay: 137,
+      elevation: [10, 50],
       tip: 'Land short. A heavy walker runs forward, reverses at walls and blows on contact or timeout.',
     },
   },
@@ -110,11 +147,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 2,
     armor: 3,
     speed: 4,
-    bolt: { name: 'Four pack', delay: 91, tip: 'Four rockets open into a fan. Close the gap to land them together.' },
-    signature: { name: 'Buckshot', delay: 108, tip: 'Six grenades rake a hillside. Aim low to keep the volley tight.' },
+    bolt: {
+      name: 'Four pack',
+      delay: 91,
+      elevation: [10, 45],
+      tip: 'Four rockets open into a fan. Close the gap to land them together.',
+    },
+    signature: {
+      name: 'Buckshot',
+      delay: 108,
+      elevation: [10, 45],
+      tip: 'Six grenades rake a hillside. Aim low to keep the volley tight.',
+    },
     super: {
       name: 'Redline',
       delay: 142,
+      elevation: [22, 34],
       tip: 'Nine rockets saturate a wide patch. Fire from close range for maximum damage.',
     },
   },
@@ -124,15 +172,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 5,
     armor: 5,
     speed: 2,
-    bolt: { name: 'Iron shot', delay: 90, tip: 'A heavy ball stops on contact. Use it to find your entry point.' },
+    bolt: {
+      name: 'Iron shot',
+      delay: 90,
+      elevation: [10, 50],
+      tip: 'A heavy ball stops on contact. Use it to find your entry point.',
+    },
     signature: {
       name: 'Undercut',
       delay: 106,
+      elevation: [10, 50],
       tip: 'Pass through riders. Aim short so the shot explodes as it exits beneath them.',
     },
     super: {
       name: 'Phase bug',
       delay: 139,
+      elevation: [10, 50],
       tip: 'Pass through solid rock. Only a direct hit on a rider triggers the blast.',
     },
   },
@@ -142,15 +197,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 4,
     armor: 3,
     speed: 3,
-    bolt: { name: 'Echo', delay: 86, tip: 'An orb bursts on contact, followed by a second electric pulse.' },
+    bolt: {
+      name: 'Echo',
+      delay: 86,
+      elevation: [10, 50],
+      tip: 'An orb bursts on contact, followed by a second electric pulse.',
+    },
     signature: {
       name: 'Relay',
       delay: 106,
+      elevation: [10, 50],
       tip: 'Three markers call beams from the central sky lantern. A ridge can intercept them.',
     },
     super: {
       name: 'Overpass',
       delay: 140,
+      elevation: [10, 50],
       tip: 'Send a signal through rock and riders. Each crossing calls a fresh beam from the lantern.',
     },
   },
@@ -161,15 +223,22 @@ export const kits: Record<Mobile, Kit> = {
     armor: 2,
     speed: 3,
     shield: 16,
-    bolt: { name: 'Sky spark', delay: 85, tip: 'A spark marks the point for a straight lightning strike from above.' },
+    bolt: {
+      name: 'Sky spark',
+      delay: 85,
+      elevation: [15, 45],
+      tip: 'A spark marks the point for a straight lightning strike from above.',
+    },
     signature: {
       name: 'Fork bolt',
       delay: 96,
+      elevation: [15, 45],
       tip: 'Two bolts approach the mark diagonally. Check for cover on both sides.',
     },
     super: {
       name: 'Cloudburst',
       delay: 138,
+      elevation: [15, 45],
       tip: 'Every rider inside the storm draws a separate bolt. Stay clear of the field.',
     },
   },
@@ -180,15 +249,22 @@ export const kits: Record<Mobile, Kit> = {
     armor: 1,
     speed: 4,
     shield: 20,
-    bolt: { name: 'Wisp', delay: 86, tip: 'A compact magic orb punches a clean crater on contact.' },
+    bolt: {
+      name: 'Wisp',
+      delay: 86,
+      elevation: [15, 50],
+      tip: 'A compact magic orb punches a clean crater on contact.',
+    },
     signature: {
       name: 'Braid',
       delay: 103,
+      elevation: [15, 50],
       tip: 'Two streaks weave along the arc and hit separately. Time a crossing over the target.',
     },
     super: {
       name: 'Null ring',
       delay: 136,
+      elevation: [15, 50],
       tip: 'Strip every shield in a wide ring. Hit close to deal health damage as well.',
     },
   },
@@ -199,15 +275,22 @@ export const kits: Record<Mobile, Kit> = {
     armor: 2,
     speed: 4,
     shield: 16,
-    bolt: { name: 'Arc flash', delay: 83, tip: 'An electric orb strikes twice without shifting the rider.' },
+    bolt: {
+      name: 'Arc flash',
+      delay: 83,
+      elevation: [20, 50],
+      tip: 'An electric orb strikes twice without shifting the rider.',
+    },
     signature: {
       name: 'Undertow',
       delay: 98,
+      elevation: [20, 50],
       tip: 'Land just beyond a rider to pull them toward the mark. Drag them across a hole for a knockout.',
     },
     super: {
       name: 'Polarity',
       delay: 135,
+      elevation: [20, 50],
       tip: 'Push riders away from the blast. A closer impact sends them farther.',
     },
   },
@@ -221,10 +304,21 @@ export const kits: Record<Mobile, Kit> = {
     bolt: {
       name: 'Sunbeam',
       delay: 82,
+      elevation: [20, 60],
       tip: 'A low lens over your mobile fires at the marker. A ridge can catch the beam.',
     },
-    signature: { name: 'Triple sun', delay: 101, tip: 'Raise the lens and fire three steep beams in sequence.' },
-    super: { name: 'Daybreak', delay: 134, tip: 'A moving lens sweeps across the mark and strikes from five angles.' },
+    signature: {
+      name: 'Triple sun',
+      delay: 101,
+      elevation: [20, 60],
+      tip: 'Raise the lens and fire three steep beams in sequence.',
+    },
+    super: {
+      name: 'Daybreak',
+      delay: 134,
+      elevation: [25, 55],
+      tip: 'A moving lens sweeps across the mark and strikes from five angles.',
+    },
   },
   Sirocco: {
     maxHp: 110,
@@ -235,16 +329,19 @@ export const kits: Record<Mobile, Kit> = {
     bolt: {
       name: 'Wind knife',
       delay: 81,
+      elevation: [5, 85],
       tip: 'A light blade rides the wind. A high shot into a strong headwind can turn back.',
     },
     signature: {
       name: 'Razor flock',
       delay: 100,
+      elevation: [5, 85],
       tip: 'Four close blades ride the same wind. Aim through a clear gap to keep all four.',
     },
     super: {
       name: 'Gilt edge',
       delay: 133,
+      elevation: [5, 85],
       tip: 'Stay in the wind for 2.2 seconds to turn the blade gold for a stronger impact.',
     },
   },
@@ -254,15 +351,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 4,
     armor: 3,
     speed: 4,
-    bolt: { name: 'Kernel', delay: 84, tip: 'A heavy seed follows the center path of your signature shot.' },
+    bolt: {
+      name: 'Kernel',
+      delay: 84,
+      elevation: [10, 50],
+      tip: 'A heavy seed follows the center path of your signature shot.',
+    },
     signature: {
       name: 'Nutcracker',
       delay: 102,
+      elevation: [10, 50],
       tip: 'Two acorns orbit a third. Change airtime to stack the trio over the target.',
     },
     super: {
       name: 'Fire bloom',
       delay: 135,
+      elevation: [20, 40],
       tip: 'A rapid chain of four bursts drills into the ground beneath the mark.',
     },
   },
@@ -272,15 +376,17 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 4,
     armor: 3,
     speed: 4,
-    bolt: { name: 'Spout', delay: 84, tip: 'A narrow jet of water hits the first obstacle.' },
+    bolt: { name: 'Spout', delay: 84, elevation: [30, 55], tip: 'A narrow jet of water hits the first obstacle.' },
     signature: {
       name: 'Twin tide',
       delay: 102,
+      elevation: [30, 55],
       tip: 'Two streams twist, then close together after 2.4 seconds. Aim high to merge them.',
     },
     super: {
       name: 'Rain bomb',
       delay: 136,
+      elevation: [30, 55],
       tip: 'A water bomb splits into six drops after 1.8 seconds. Split just above the rider.',
     },
   },
@@ -290,15 +396,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 4,
     armor: 3,
     speed: 4,
-    bolt: { name: 'Static', delay: 84, tip: 'A light electric hit that stops on contact, even on a slope.' },
+    bolt: {
+      name: 'Static',
+      delay: 84,
+      elevation: [30, 60],
+      tip: 'A light electric hit that stops on contact, even on a slope.',
+    },
     signature: {
       name: 'Ricochet',
       delay: 101,
+      elevation: [30, 60],
       tip: 'Four bouncing balls roll downhill and pop on contact or when their fuses run out.',
     },
     super: {
       name: 'Gnaw',
       delay: 136,
+      elevation: [30, 60],
       tip: 'A rolling orb bites repeatedly as it passes through riders. Trap it in a pit for extra hits.',
     },
   },
@@ -311,16 +424,19 @@ export const kits: Record<Mobile, Kit> = {
     bolt: {
       name: 'Ice lance',
       delay: 85,
+      elevation: [20, 70],
       tip: 'Fire a physical lance from high on the horns to clear a lip or exploit frost.',
     },
     signature: {
       name: 'Cold snap',
       delay: 102,
+      elevation: [20, 70],
       tip: 'A low snowball adds one frost stack. Each stack increases physical damage by 12%, up to three.',
     },
     super: {
       name: 'Deep freeze',
       delay: 137,
+      elevation: [30, 60],
       tip: 'The spinning crystal adds two frost stacks. Follow with an ice lance.',
     },
   },
@@ -330,11 +446,22 @@ export const kits: Record<Mobile, Kit> = {
     difficulty: 3,
     armor: 2,
     speed: 4,
-    bolt: { name: 'Fireball', delay: 94, tip: 'A light, hard-hitting fireball drifts with the wind.' },
-    signature: { name: 'Fire fan', delay: 111, tip: 'Four flaming feathers spread in flight. Try a short, low arc.' },
+    bolt: {
+      name: 'Fireball',
+      delay: 94,
+      elevation: [30, 60],
+      tip: 'A light, hard-hitting fireball drifts with the wind.',
+    },
+    signature: {
+      name: 'Fire fan',
+      delay: 111,
+      elevation: [30, 60],
+      tip: 'Four flaming feathers spread in flight. Try a short, low arc.',
+    },
     super: {
       name: 'Sun dive',
       delay: 144,
+      elevation: [30, 60],
       tip: 'A rose flare summons four diving fireballs. A steep rim can block the outer pair.',
     },
   },
@@ -347,16 +474,19 @@ export const kits: Record<Mobile, Kit> = {
     bolt: {
       name: 'Riposte',
       delay: 94,
+      elevation: [5, 85],
       tip: 'A red flare calls a low volley of blades from above you. Keep the line clear.',
     },
     signature: {
       name: 'High guard',
       delay: 110,
+      elevation: [10, 80],
       tip: 'A higher sword rack sends a concentrated burst along a steeper line.',
     },
     super: {
       name: 'Blade rain',
       delay: 143,
+      elevation: [5, 85],
       tip: 'Mark the far side of a crest. Seven blades fall vertically across the mark.',
     },
   },

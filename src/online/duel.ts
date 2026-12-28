@@ -95,7 +95,7 @@ export class Duel {
   move(action: Move) {
     if (this.mine) return
     this.catchUp()
-    this.game.active.facing = action.facing
+    if (this.game.facing !== action.facing) this.game.turnAround()
     this.remoteSteps = action.steps
   }
 
