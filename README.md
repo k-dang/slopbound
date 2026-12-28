@@ -19,9 +19,9 @@ Open the local URL printed in the terminal. Multiplayer is enabled by default.
 
 ### Online duels
 
-[Watch Sun and Moon set up a room and trade shots on Windmill Bay](docs/slopbound-duel.mp4) (35 seconds, MP4).
+Watch Sun and Moon set up a room and trade shots on Windmill Bay (35 seconds).
 
-[![Sun picks Bastion and Moon picks Squall, shown side by side](docs/slopbound-duel.jpg)](docs/slopbound-duel.mp4)
+https://github.com/user-attachments/assets/1c5ebfe0-3bf1-40b9-ac95-0ff0413d0bdd
 
 To try a duel locally, open the game in two tabs. Choose **Multiplayer** in both, create a room in one and use **Quick join** in the other. See [Online duels](docs/playing.md#online-duels) for lobby controls and match rules.
 
