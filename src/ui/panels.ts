@@ -1,3 +1,4 @@
+import tuning from '../game-feel.tuning.json'
 import { mobiles, kits } from '../game/riders'
 import type { Portraits } from '../view/portraits'
 import type { Match } from '../game/match'
@@ -71,7 +72,7 @@ export function help(art: Art) {
       <p>Knock your opponent off the map or bring their HP to zero. Check the wind before you fire.</p>
       <dl>
         <dt>Angle<kbd>W / S</kbd></dt><dd>Drag the red needle or use the angle buttons to aim.</dd>
-        <dt>Fire<kbd>Space</kbd></dt><dd>Hold to charge and release to fire. A chime marks each quarter. The red triangle shows your last power.</dd>
+        <dt>Fire<kbd>Space</kbd></dt><dd>Hold to charge and release to fire.${tuning.chargeChimes.enabled ? ' Rising chimes mark power levels.' : ''} The red triangle shows your last power.</dd>
         <dt>Weapon<kbd>1 / 2 / 3</kbd></dt><dd>Choose a basic shot, signature shot or super. Fire twice to charge a super. In Practice, supers are always ready.</dd>
         <dt>Move<kbd>A / D</kbd></dt><dd>Use the arrows beside the fuel bar. Each unit of movement costs one fuel. Your tank refills every turn. Practice gives you unlimited fuel.</dd>
         <dt>Turn<kbd>F</kbd></dt><dd>Face the other way without moving or using fuel.</dd>

@@ -1,3 +1,4 @@
+import tuning from '../game-feel.tuning.json'
 import { RAD, STEP, type Match, type Point, type Shot } from '../game/match'
 import { clamp, distance, MAP_SCALE, WIDTH } from '../game/terrain'
 import { emitter, previousEmitter } from '../game/support'
@@ -165,7 +166,11 @@ export class Camera {
     const r = distance(dx, dy)
     const angle = Math.atan2(dy, dx) / RAD
     const [min, max] = game.elevation()
-    if (r < 3 || (!dragging && (angle < min - 6 || angle > max + 6 || r > dial.radius + 14))) return
+    if (
+      r < tuning.releaseAim.centerDeadZoneViewPx ||
+      (!dragging && (angle < min - 6 || angle > max + 6 || r > dial.radius + 14))
+    )
+      return
     return angle
   }
 }

@@ -1,4 +1,5 @@
 import type { Cue, Match } from './game/match'
+import tuning from './game-feel.tuning.json'
 
 export class Sound {
   private muted = false
@@ -87,6 +88,12 @@ export class Sound {
       osc.stop(start + seconds)
     }
     switch (cue) {
+      case 'chime': {
+        const { pitchesHz, durationMs, gainLinear } = tuning.chargeChimes
+        const pitch = pitchesHz[Math.floor(power * pitchesHz.length) - 1]
+        tone(pitch, pitch, durationMs / 1000, gainLinear)
+        break
+      }
       case 'click':
         tone(860, 540, 0.09, 0.055)
         break

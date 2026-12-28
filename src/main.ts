@@ -443,6 +443,7 @@ async function start() {
           camera.follow(game)
           accumulator -= STEP
         }
+        inputs.sampleCharge(game, sound)
       }
       draw(elapsed)
       if (game?.phase === 'finished' && !online.duel) finish(game, portraits)

@@ -27,6 +27,7 @@ export type Cue =
   | 'win'
   | 'lose'
   | 'click'
+  | 'chime'
 
 export class Unit {
   x: number
@@ -633,6 +634,16 @@ export class Match {
     if (!this.cpu && this.phase === 'charge') return this.fire()
   }
 
+  sampleCharge(seconds: number) {
+    if (this.phase !== 'charge' || this.cpu || this.item === 'swap') return
+    this.ticks = Math.min(FULL_CHARGE, Math.floor(seconds * HZ))
+    this.updatePower()
+  }
+
+  private updatePower() {
+    this.power = Math.min(this.ticks * STEP * (this.cpu ? 1.37 : chargeRate), 1)
+  }
+
   private fire(): Cue {
     const unit = this.active
     this.missed = false
@@ -665,7 +676,7 @@ export class Match {
         break
       case 'charge': {
         if (this.item === 'swap') return
-        this.power = Math.min(this.ticks * STEP * (this.cpu ? 1.37 : chargeRate), 1)
+        this.updatePower()
         if (this.cpu && this.power >= this.plan.power) {
           this.power = this.plan.power
           return this.fire()
