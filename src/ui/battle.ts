@@ -1,4 +1,5 @@
 import type { Match, Weapon } from '../game/match'
+import { canBufferAim } from '../input'
 import type { Duel } from '../online/duel'
 import { kits, type Mobile, type Outfit } from '../game/riders'
 import { clamp } from '../game/terrain'
@@ -56,7 +57,9 @@ export class BattleUI {
   private readonly touch = matchMedia('(pointer: coarse)')
   private readonly markers = [marker('pilot'), marker('rival')]
   private readonly buttons = document.querySelectorAll<HTMLButtonElement>('[data-weapon]')
-  private readonly steering = document.querySelectorAll('#change-rider, #turn, #forecast, [data-hold]:not(#fire)')
+  private readonly steering = document.querySelectorAll<HTMLElement>(
+    '#change-rider, #turn, #forecast, [data-hold]:not(#fire)',
+  )
   private turn = -1
   private aimTime = 0
   private notice = ''
@@ -253,6 +256,7 @@ export class BattleUI {
   draw(game: Match, camera: Camera, delta: number, duel?: Duel) {
     this.duel = duel
     const enabled = game.ready && (!duel || duel.canAct)
+    const landing = canBufferAim(game) && (!duel || duel.canAct)
     if (game.turn !== this.turn || byId('forecast').dataset.sky !== game.weather.kind) {
       paintForecast(game)
       if (game.turn !== this.turn) this.aimTime = 0
@@ -290,12 +294,11 @@ export class BattleUI {
       turn.title = 'Turn ' + direction + ' (F)'
       turn.setAttribute('aria-label', 'Turn ' + direction)
     }
-    this.steering.forEach(button =>
-      button.toggleAttribute(
-        'disabled',
-        button.id === 'forecast' ? !game.ready : !enabled || (!!duel && button.id === 'change-rider'),
-      ),
-    )
+    this.steering.forEach(button => {
+      const aim = button.dataset.hold === 'up' || button.dataset.hold === 'down'
+      const available = button.id === 'forecast' ? game.ready : enabled || (aim && landing)
+      button.toggleAttribute('disabled', !available || (!!duel && button.id === 'change-rider'))
+    })
     const superReady = duel ? p.energy === 2 : game.superReady
     this.buttons.forEach(button => {
       const weapon = button.dataset.weapon as Weapon

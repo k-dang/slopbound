@@ -1,4 +1,5 @@
 import { type Match } from './game/match'
+import tuning from './game-feel.tuning.json'
 import type { Camera } from './view/camera'
 import type { Sound } from './sound'
 import type { Duel } from './online/duel'
@@ -16,11 +17,20 @@ const keys: Record<string, Hold> = {
   Space: 'fire',
 }
 
+export function canBufferAim(game: Match) {
+  return (
+    tuning.landingAim.enabled && game.phase === 'aim' && !game.cpu && game.fall[game.side] > 0 && game.active.hp > 0
+  )
+}
+
 export class Controls {
   duel?: Duel
   private readonly held = new Map<string, Hold>()
   private repeat = 0
   private drag?: number
+  private pending?: { id: string; key: 'up' | 'down'; expires: number; turn: number }
+  private chargeStart?: number
+  private milestone = 0
   get dragging() {
     return this.drag !== undefined
   }
@@ -35,33 +45,46 @@ export class Controls {
     const begin = (id: string, key: Hold) => {
       const game = current()
       if (!game || this.held.has(id) || this.holding(key)) return
-      if (!game.ready) return
+      if (!game.ready) {
+        if ((key === 'up' || key === 'down') && canBufferAim(game))
+          this.pending = { id, key, expires: performance.now() + tuning.landingAim.windowMs, turn: game.turn }
+        return
+      }
       if (key === 'fire') this.clear()
       if (key === 'left' || key === 'right') {
         this.drag = undefined
-        if (game.facing !== (key === 'left' ? -1 : 1)) game.turnAround()
+        this.face(game, key === 'left' ? -1 : 1)
       }
       this.held.set(id, key)
       this.mark(key, true)
-      if (key === 'fire') game.pressFire()
+      if (key === 'fire') {
+        this.chargeStart = performance.now()
+        this.milestone = 0
+        game.pressFire()
+      }
       if (key === 'up' || key === 'down') {
         this.repeat = 0
         game.aim(game.active.angle + (key === 'up' ? 1 : -1))
       }
     }
     const end = (id: string, cancel = false) => {
+      if (this.pending?.id === id) this.pending = undefined
       const game = current()
       const key = this.held.get(id)
       if (!key) return
+      const moving = key === 'left' || key === 'right'
       this.held.delete(id)
       this.mark(key, false)
+      if (game && moving && tuning.newestDirection.enabled) this.face(game, this.axis('left', 'right'))
       if (key === 'fire' && game) {
         if (cancel) game.cancelCharge()
         else {
+          this.sampleCharge(game)
           this.duel?.fire()
           sound.play(game.releaseFire(), game)
         }
       }
+      if (key === 'fire') this.chargeStart = undefined
     }
     window.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || !current()) return
@@ -86,7 +109,14 @@ export class Controls {
       })
     }
     window.addEventListener('pointerup', e => {
-      if (this.drag === e.pointerId) this.drag = undefined
+      if (this.drag === e.pointerId) {
+        const game = current()
+        if (tuning.releaseAim.enabled && game?.ready) {
+          const angle = camera.pickAngle(game, cursor(e), true)
+          if (angle !== undefined) game.aim(angle)
+        }
+        this.drag = undefined
+      }
       end(String(e.pointerId))
     })
     window.addEventListener('pointercancel', e => {
@@ -134,6 +164,37 @@ export class Controls {
     return false
   }
 
+  private axis(negative: Hold, positive: Hold) {
+    if (!tuning.newestDirection.enabled) return Number(this.holding(positive)) - Number(this.holding(negative))
+    let direction = 0
+    for (const key of this.held.values()) {
+      if (key === negative) direction = -1
+      if (key === positive) direction = 1
+    }
+    return direction
+  }
+
+  private face(game: Match, direction: number) {
+    if (!direction || game.facing === direction || !game.ready) return
+    this.duel?.flush()
+    game.turnAround()
+  }
+
+  sampleCharge(game: Match, sound?: Sound) {
+    if (
+      this.chargeStart === undefined ||
+      game.phase !== 'charge' ||
+      game.cpu ||
+      game.item === 'swap' ||
+      (this.duel && !this.duel.canAct)
+    )
+      return
+    if (tuning.timedCharge.enabled) game.sampleCharge((performance.now() - this.chargeStart) / 1000)
+    const reached = Math.floor(game.power * tuning.chargeChimes.pitchesHz.length)
+    if (sound && tuning.chargeChimes.enabled && reached > this.milestone) sound.play('chime', game)
+    this.milestone = reached
+  }
+
   private mark(key: Hold, pressed: boolean) {
     document.querySelector('[data-hold="' + key + '"]')?.classList.toggle('held', pressed)
   }
@@ -141,15 +202,35 @@ export class Controls {
   clear(game?: Match) {
     for (const key of this.held.values()) this.mark(key, false)
     this.held.clear()
+    this.pending = undefined
+    this.chargeStart = undefined
     this.drag = undefined
     game?.cancelCharge()
   }
 
   tick(game: Match) {
-    const move = Number(this.holding('right')) - Number(this.holding('left'))
-    const aim = Number(this.holding('up')) - Number(this.holding('down'))
+    const move = this.axis('left', 'right')
+    const aim = this.axis('down', 'up')
     if (aim && (!this.duel || this.duel.canAct) && ++this.repeat >= 21 && this.repeat % 3 === 0)
       game.aim(game.active.angle + aim)
-    return this.duel ? this.duel.tick(move) : game.tick(move)
+    const cue = this.duel ? this.duel.tick(move) : game.tick(move)
+    const pending = this.pending
+    if (pending) {
+      if (
+        pending.turn !== game.turn ||
+        performance.now() > pending.expires ||
+        (this.duel && !this.duel.canAct) ||
+        !game.active.hp
+      ) {
+        this.pending = undefined
+      } else if (game.ready) {
+        this.pending = undefined
+        this.held.set(pending.id, pending.key)
+        this.mark(pending.key, true)
+        this.repeat = 0
+        game.aim(game.active.angle + (pending.key === 'up' ? 1 : -1))
+      } else if (!canBufferAim(game)) this.pending = undefined
+    }
+    return cue
   }
 }

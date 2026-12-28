@@ -1,0 +1,12 @@
+{
+  "timedCharge": { "enabled": true },
+  "newestDirection": { "enabled": true },
+  "releaseAim": { "enabled": true, "centerDeadZoneViewPx": 3 },
+  "landingAim": { "enabled": true, "windowMs": 120 },
+  "chargeChimes": {
+    "enabled": true,
+    "pitchesHz": [440, 554, 659, 880],
+    "durationMs": 65,
+    "gainLinear": 0.035
+  }
+}
