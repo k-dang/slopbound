@@ -115,7 +115,9 @@ export class Match {
     const [left, right] = this.terrain.spawn
     this.skies = weatherSequence(seed, this.terrain.spawn)
     this.forecast =
-      mode === 'practice' ? [{ kind: 'clear', x: WIDTH / 2 }] : Array.from({ length: 3 }, () => this.skies.next().value)
+      mode === 'practice'
+        ? [{ kind: 'clear', x: WIDTH / 2, endsAt: Infinity }]
+        : Array.from({ length: 3 }, () => this.skies.next().value)
     this.units = [new Unit(left, first, 1, packs[0]), new Unit(right, other, -1, mode === 'solo' ? cpuPack : packs[1])]
     this.units.forEach((unit, side) => {
       unit.onArch = !!this.terrain.arch
@@ -157,13 +159,15 @@ export class Match {
     game.terrain.applyCuts(state.cuts)
     if (state.arch) game.terrain.arch?.applyCuts(state.arch)
     game.clampAim()
-    for (let i = 2; i <= state.turn; i += 2) game.advanceForecast()
+    game.advanceForecast()
     return game
   }
 
   private advanceForecast() {
-    this.forecast.shift()
-    this.forecast.push(this.skies.next().value)
+    while (this.turn >= this.weather.endsAt) {
+      this.forecast.shift()
+      this.forecast.push(this.skies.next().value)
+    }
   }
 
   private refillPractice() {
@@ -270,7 +274,12 @@ export class Match {
 
   setWeather(kind: Weather) {
     if (this.mode !== 'practice' || !this.ready) return
-    this.forecast[0] = { kind, x: WIDTH / 2, gust: kind === 'meteor' ? (this.baseWind > 0 ? -8 : 8) : undefined }
+    this.forecast[0] = {
+      kind,
+      x: WIDTH / 2,
+      endsAt: Infinity,
+      gust: kind === 'meteor' ? (this.baseWind > 0 ? -8 : 8) : undefined,
+    }
     if (this.item && this.itemIssue(this.item)) this.armed = undefined
   }
 
@@ -463,7 +472,7 @@ export class Match {
   private *planTurn() {
     // Simulate the next side of this round without changing the visible shooter or wind.
     const turn = this.turn + 1
-    const weather = this.forecast[turn % 2 ? 0 : 1]
+    const weather = turn < this.weather.endsAt ? this.weather : this.forecast[1]
     const wind = weather.gust ?? (this.random() % 17) - 8
     const [target, cpu] = this.units
     const hp = this.startHP(cpu, weather)
@@ -601,7 +610,7 @@ export class Match {
     this.turn++
     this.healed = 0
     if (this.mode !== 'practice') {
-      if (this.turn % 2 === 0) this.advanceForecast()
+      this.advanceForecast()
       this.healed = this.startHP(this.active, this.weather) - this.active.hp
       this.active.hp += this.healed
       this.active.shield = this.recharge(this.active)

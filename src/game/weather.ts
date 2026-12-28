@@ -14,7 +14,7 @@ export const skies = {
 } as const
 
 export type Weather = keyof typeof skies
-export type Cell = { kind: Weather; x: number; gust?: number }
+export type Cell = { kind: Weather; x: number; gust?: number; endsAt: number }
 export const orbitHeight = 284 * MAP_SCALE
 
 // Use a separate stream so opening the forecast or running CPU trials never changes wind.
@@ -23,18 +23,25 @@ export function* weatherSequence(seed: number, spawn: readonly [number, number])
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return (seed >>> 16) % size
   }
-  const opening: Weather[] = ['clear', 'force', 'lightning', 'tornado', 'orbit', 'meteor']
   const cycle: Weather[] = ['eclipse', 'moon', 'meteor', 'force', 'tornado', 'lightning', 'orbit']
-  let kind = opening[(seed >>> 0) % opening.length]
-  let remaining = cycle.filter(k => k !== kind)
+  let remaining = [...cycle]
+  let previous: Weather = 'clear'
+  let endsAt = 0
   while (true) {
-    const fraction = 0.25 + roll(3) * 0.25
-    const x = Math.round(spawn[0] + (spawn[1] - spawn[0]) * fraction)
-    yield { kind, x, gust: kind === 'meteor' ? (roll(2) ? 8 : -8) : undefined }
-    if (!remaining.length) remaining = [...cycle]
-    let index = roll(remaining.length)
-    if (remaining[index] === kind) index = (index + 1) % remaining.length
-    kind = remaining.splice(index, 1)[0]
+    endsAt += 4
+    yield { kind: 'clear', x: (spawn[0] + spawn[1]) / 2, endsAt }
+    const count = 2 + roll(2)
+    for (let i = 0; i < count; i++) {
+      if (!remaining.length) remaining = [...cycle]
+      let index = roll(remaining.length)
+      if (remaining[index] === previous) index = (index + 1) % remaining.length
+      const kind = remaining.splice(index, 1)[0]
+      const fraction = 0.25 + roll(3) * 0.25
+      const x = Math.round(spawn[0] + (spawn[1] - spawn[0]) * fraction)
+      endsAt += 2
+      yield { kind, x, endsAt, gust: kind === 'meteor' ? (roll(2) ? 8 : -8) : undefined }
+      previous = kind
+    }
   }
 }
 
