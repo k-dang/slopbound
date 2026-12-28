@@ -32,6 +32,8 @@ The Room Master picks a map or selects **Random map**. Choose your mobile, cosme
 | Zoom / fit map               | Wheel or − and + / 0     |
 | Pause / restart / sound      | P or Esc / R / M         |
 
+In the **Avatar Shop**, choose **Male** or **Female** below the preview. Switching models keeps your gear, and **Shuffle** keeps your model. Select **Equip look** to save both.
+
 ## Maps
 
 In Practice, start with clear weather and no wind. Keep the angle fixed and adjust power until you find the range. Then try changing the arc to get around cover.

@@ -19,7 +19,15 @@ export const mobiles = [
 ] as const
 export type Mobile = (typeof mobiles)[number]
 
-export type Outfit = { mobile: Mobile; hat: number; coat: number; eyes: number; wings: number }
+export const models = ['Male', 'Female'] as const
+export type Outfit = {
+  mobile: Mobile
+  model: (typeof models)[number]
+  hat: number
+  coat: number
+  eyes: number
+  wings: number
+}
 export type Weapon = 'bolt' | 'signature' | 'super'
 
 // Append in atlas order. Saved looks and room checkpoints refer to pieces by slot index.
@@ -359,25 +367,31 @@ export function mobileStats(name: Mobile) {
   return maxHp + ' HP · ' + (shield ? shield + ' shield · ' : '') + maxFuel + ' fuel'
 }
 
-export const pilot: Outfit = { mobile: 'Bastion', hat: 0, coat: 0, eyes: 0, wings: 1 }
-export const rival: Outfit = { mobile: 'Pip', hat: 1, coat: 1, eyes: 0, wings: 0 }
+export const pilot: Outfit = { mobile: 'Bastion', model: 'Male', hat: 0, coat: 0, eyes: 0, wings: 1 }
+export const rival: Outfit = { mobile: 'Pip', model: 'Male', hat: 1, coat: 1, eyes: 0, wings: 0 }
 
 // Original mobile blocks have 3 hats × 3 coats × 3 eyewear choices × 4 back choices.
 const firstId = 1296
 const outfits = 108
 
-export function riderId({ mobile, hat, coat, eyes, wings }: Outfit) {
+// Keep existing IDs intact. The model digit precedes the two-digit mobile and gear slots.
+const femaleOffset = 10_000_000_000
+
+export function riderId({ mobile, model, hat, coat, eyes, wings }: Outfit) {
   const index = mobiles.indexOf(mobile)
-  if (hat < 3 && coat < 3 && eyes < 3 && wings < 4) {
+  if (model === 'Male' && hat < 3 && coat < 3 && eyes < 3 && wings < 4) {
     return firstId + index * outfits + hat + 3 * (coat + 3 * (eyes + 3 * wings))
   }
   // Two digits per slot, with a one-based mobile prefix to stay clear of older saves.
-  return (index + 1) * 100_000_000 + hat * 1_000_000 + coat * 10_000 + eyes * 100 + wings
+  const offset = model === 'Female' ? femaleOffset : 0
+  return offset + (index + 1) * 100_000_000 + hat * 1_000_000 + coat * 10_000 + eyes * 100 + wings
 }
 
 export function decodeRider(id: number, fallback = pilot): Outfit {
   if (!Number.isInteger(id) || id < 0) return { ...fallback }
   if (id >= firstId + mobiles.length * outfits) {
+    const model = id >= femaleOffset ? 'Female' : 'Male'
+    if (model === 'Female') id -= femaleOffset
     const mobile = mobiles[Math.floor(id / 100_000_000) - 1]
     const hat = Math.floor(id / 1_000_000) % 100
     const coat = Math.floor(id / 10_000) % 100
@@ -391,13 +405,14 @@ export function decodeRider(id: number, fallback = pilot): Outfit {
       wings >= gear.wings.length
     )
       return { ...fallback }
-    return { mobile, hat, coat, eyes, wings }
+    return { mobile, model, hat, coat, eyes, wings }
   }
   // Keep the clothes when a saved mobile is unavailable. The first 324 IDs interleave three riders per look.
   const mobile = id < firstId ? fallback.mobile : mobiles[Math.floor((id - firstId) / outfits)]
   const look = id < 3 * outfits ? Math.floor(id / 3) : id % outfits
   return {
     mobile,
+    model: 'Male',
     hat: look % 3,
     coat: Math.floor(look / 3) % 3,
     eyes: Math.floor(look / 9) % 3,

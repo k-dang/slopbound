@@ -108,6 +108,7 @@ test('keeps a private room out of discovery and accepts its copied invite', asyn
     await guest.getByRole('button', { name: 'Join room' }).click()
     await expect(page.locator('.guest')).toContainText('Sky')
     await guest.click('#lobby [data-action=roster]')
+    await guest.getByRole('button', { name: 'Female' }).click()
     await guest.getByRole('button', { name: 'Pip', exact: true }).click()
     await guest.getByRole('button', { name: 'Collections' }).click()
     await guest.getByRole('button', { name: 'Frost Lord' }).click()
