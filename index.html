@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#102a78" />
     <title>Slopbound</title>
+    <link rel="stylesheet" href="/src/ui/base.css" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23d8fa39' stroke='%23061746' stroke-width='3' d='M24 3L31 16L46 19L35 30L38 45L24 38L10 45L13 30L2 19L17 16Z'/%3E%3C/svg%3E"
@@ -13,6 +14,18 @@
   <body>
     <svg width="0" height="0" aria-hidden="true">
       <defs>
+        <g id="shooting-star">
+          <path d="M2 19H33L22 35H14Z" fill="white" stroke="#061746" stroke-width="4" stroke-linejoin="round" />
+          <path d="M5 27H25" stroke="#061746" stroke-width="3" />
+          <path
+            d="M34 2L41 16 57 18 45 29 48 45 34 37 20 45 23 29 11 18 27 16Z"
+            fill="#d8fa39"
+            stroke="#061746"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <path d="M34 8L37 20 51 20 34 25 20 20 30 19Z" fill="#ffffbf" />
+        </g>
         <image id="item-atlas" width="1983" height="793" />
         <image id="companion-atlas" width="1254" height="1254" />
       </defs>
@@ -21,18 +34,9 @@
       <canvas id="world" aria-label="Slopbound battlefield"></canvas>
       <section id="home" aria-label="Home">
         <header>
-          <h1 aria-label="Slopbound">
+          <h1 class="logo" aria-label="Slopbound">
             <svg viewBox="0 0 60 50" aria-hidden="true">
-              <path d="M2 19H33L22 35H14Z" fill="white" stroke="#061746" stroke-width="4" stroke-linejoin="round" />
-              <path d="M5 27H25" stroke="#061746" stroke-width="3" />
-              <path
-                d="M34 2L41 16 57 18 45 29 48 45 34 37 20 45 23 29 11 18 27 16Z"
-                fill="#d8fa39"
-                stroke="#061746"
-                stroke-width="4"
-                stroke-linejoin="round"
-              />
-              <path d="M34 8L37 20 51 20 34 25 20 20 30 19Z" fill="#ffffbf" /></svg
+              <use href="#shooting-star" /></svg
             >Slop<span>bound</span>
           </h1>
           <button class="button" data-action="shop" aria-keyshortcuts="C">
@@ -340,7 +344,31 @@
         </div>
       </section>
       <dialog id="panel" aria-labelledby="panel-title"></dialog>
-      <div id="loading" role="status">Preparing the battlefield…</div>
+      <div id="loading">
+        <svg class="clouds" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            fill="#8ceaff"
+            d="M0 18 Q87 8 110 98 Q180 65 228 150 Q300 125 358 205 Q448 166 506 240 Q578 203 630 247 Q681 194 764 207 Q809 136 887 157 Q923 86 1004 111 Q1034 45 1103 63 Q1136 0 1200 0 V300 H0Z"
+          />
+          <path
+            fill="#52bbfa"
+            d="M0 39 Q88 27 108 127 Q172 83 222 172 Q299 147 349 232 Q440 186 506 259 Q584 226 632 267 Q683 212 774 230 Q812 160 900 185 Q930 105 1018 137 Q1047 68 1116 87 Q1140 25 1200 18 V300 H0Z"
+          />
+          <path
+            fill="#e6fcff"
+            d="M0 112 Q66 95 104 183 Q173 162 204 231 Q251 208 295 256 Q368 225 416 300 H689 Q731 250 798 273 Q850 194 921 226 Q973 155 1050 184 Q1104 86 1200 112 V300 H0Z"
+          />
+          <path
+            fill="#a6e5ff"
+            d="M0 151 Q66 139 96 213 Q165 192 192 262 Q247 232 288 286 Q355 255 383 300 H737 Q772 283 813 298 Q861 222 930 257 Q974 184 1069 220 Q1110 124 1200 143 V300 H0Z"
+          />
+        </svg>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 60 50"><use href="#shooting-star" /></svg>Slop<span>bound</span>
+        </div>
+        <progress id="loading-progress" value="0" aria-label="Game loading"></progress>
+        <div id="loading-message" role="status">Preparing the battlefield…</div>
+      </div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

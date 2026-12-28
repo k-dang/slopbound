@@ -1,6 +1,5 @@
 import itemAtlas from './assets/Items.png'
 import companionAtlas from './assets/Companions.webp'
-import './ui/base.css'
 import './ui/home.css'
 import './ui/battle.css'
 import './ui/panels.css'
@@ -29,8 +28,16 @@ import { World } from './view/world'
 import { FULL_MAP } from './view/camera'
 
 async function start() {
-  const world = await World.create(byId('world') as HTMLCanvasElement)
+  const progress = byId('loading-progress') as HTMLProgressElement
+  const world = await World.create(byId('world') as HTMLCanvasElement, (loaded, total) => {
+    progress.max = total + 3 // World, portraits and fonts
+    progress.value = loaded
+  })
+  progress.value++
   const portraits = await Portraits.create(world.art)
+  progress.value++
+  await document.fonts.ready
+  progress.value++
   const camera = world.camera
   const hud = new BattleUI(world.art)
   const sound = new Sound()
@@ -423,7 +430,7 @@ async function start() {
   world.canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault()
     if (game && !online.duel && !panel.open) openPause()
-    text(byId('loading'), 'Restoring graphics…')
+    text(byId('loading-message'), 'Restoring graphics…')
     byId('loading').hidden = false
   })
   world.canvas.addEventListener('webglcontextrestored', () => {
@@ -458,10 +465,12 @@ async function start() {
   const invite = new URLSearchParams(location.hash.slice(1)).get('room')
   if (invite) online.openInvite(invite)
   frame(performance.now())
+  progress.hidden = true
   byId('loading').hidden = true
 }
 
 start().catch(error => {
   console.error(error)
-  text(byId('loading'), 'Unable to start Slopbound. Reload to try again.')
+  byId('loading-progress').hidden = true
+  text(byId('loading-message'), 'Unable to start Slopbound. Reload to try again.')
 })

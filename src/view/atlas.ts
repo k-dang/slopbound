@@ -374,7 +374,8 @@ function landscapes(
   }
 }
 
-export async function loadArt() {
+export async function loadArt(onProgress?: (loaded: number, total: number) => void) {
+  let loaded = 0
   const [
     sky,
     cliff,
@@ -420,7 +421,11 @@ export async function loadArt() {
       wingsURL,
       moonURL,
       ferryURL,
-    ].map(texture),
+    ].map(async (url, _, urls) => {
+      const sheet = await texture(url)
+      onProgress?.(++loaded, urls.length)
+      return sheet
+    }),
   )
   for (const sheet of [
     gear,

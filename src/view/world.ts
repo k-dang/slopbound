@@ -25,10 +25,10 @@ export class World {
   private readonly platforms = new Graphics()
   private seats: { x: number; y: number; size: number }[] = []
 
-  static async create(canvas: HTMLCanvasElement) {
+  static async create(canvas: HTMLCanvasElement, onArtProgress?: (loaded: number, total: number) => void) {
     const app = new Application()
     const [art] = await Promise.all([
-      loadArt(),
+      loadArt(onArtProgress),
       app.init({
         canvas,
         width: VIEW_WIDTH,
