@@ -4,7 +4,7 @@ const baseURL = 'http://127.0.0.1:8791'
 
 export default defineConfig({
   testDir: 'e2e',
-  workers: 1,
+  workers: 2,
   webServer: {
     command: 'pnpm dev --mode e2e',
     url: baseURL + '/api/rooms',
@@ -12,7 +12,7 @@ export default defineConfig({
   use: {
     baseURL,
     viewport: { width: 1280, height: 720 },
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: { args: ['--enable-gpu'] },
     screenshot: 'only-on-failure',
   },
 })
