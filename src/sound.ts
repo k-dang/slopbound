@@ -139,9 +139,6 @@ export class Sound {
         tone(pitch, pitch, durationMs / 1000, gainLinear)
         break
       }
-      case 'click':
-        tone(860, 540, 0.09, 0.055)
-        break
       case 'swap':
         for (const n of [0, 1, 2]) tone(280 + n * 190, 1100 + n * 310, 0.35, 0.06, n * 0.046)
         break

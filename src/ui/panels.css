@@ -87,7 +87,8 @@ dialog .button {
   gap: 0.85em;
   margin-top: 1.45em;
 }
-#volume {
+.volume {
+  font: inherit;
   accent-color: var(--accent);
   flex: 1;
   min-width: 0;

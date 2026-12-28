@@ -70,10 +70,15 @@ async function start() {
   )
 
   function updateSettings() {
-    const slider = panel.querySelector<HTMLInputElement>('#volume')
-    if (slider) {
+    for (const slider of document.querySelectorAll<HTMLInputElement>('input.volume')) {
       slider.value = String(sound.enabled ? volume : 0)
-      text(byId('volume-value'), slider.value + '%')
+      const output = slider.parentElement?.querySelector('output')
+      if (output) text(output, slider.value + '%')
+      slider.oninput = () => {
+        sound.setVolume(slider.valueAsNumber / 100)
+        if (output) text(output, slider.value + '%')
+      }
+      slider.onchange = () => setVolume(slider.valueAsNumber)
     }
     const settings = [
       ['sound', sound.enabled ? 'volume-2' : 'volume-x', sound.enabled ? 'Mute sound' : 'Enable sound'],
@@ -210,15 +215,6 @@ async function start() {
     if (!game || game.phase === 'finished') return
     inputs.clear(game)
     pause(!!online.duel)
-    const slider = byId('volume') as HTMLInputElement
-    slider.oninput = () => {
-      sound.setVolume(slider.valueAsNumber / 100)
-      text(byId('volume-value'), slider.value + '%')
-    }
-    slider.onchange = () => {
-      setVolume(slider.valueAsNumber)
-      sound.play('click')
-    }
     updateSettings()
   }
 
@@ -359,7 +355,6 @@ async function start() {
       game.select(weapon as Weapon)
       if (matchMedia('(hover: none)').matches) hud.notify(kits[game.active.loadout.mobile][game.active.weapon].name)
     }
-    sound.play('click')
   })
   panel.addEventListener('cancel', event => {
     event.preventDefault()
@@ -400,6 +395,7 @@ async function start() {
     }
     if (online.visible) return
     if (!game) {
+      if (e.target instanceof HTMLInputElement) return
       if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') act(e.code === 'ArrowRight' ? 'next' : 'previous')
       return
     }
