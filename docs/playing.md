@@ -59,7 +59,7 @@ Check the dial each turn. Practice keeps the same base wind so you can hold your
 
 ## Mobiles
 
-Press **V** to compare HP, shields, fuel and attack delays. Firing charges your super. Watch for a ring of sparks when it's ready. Shields absorb damage before HP. Cyan fragments scatter when a shield breaks and sweep back in as it recharges.
+Press **V** to compare HP, shields, fuel and attack delays. Firing charges your super. The blue section of your health bar shows how much shield you have left. Shields absorb damage before HP and recover up to 5 points on your turn.
 
 Gold lettering celebrates hits from a high arc (66° or more) or an ultra-high arc (80° or more) after at least a second in flight. Try Sirocco in a headwind to bring a blade back through the target. For a backshot, face away and let the wind carry the shot behind you. These callouts award no extra damage.
 
