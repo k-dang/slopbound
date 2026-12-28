@@ -2,7 +2,7 @@
 
 [Set up Slopbound](../README.md#run-locally), then install Chromium once with `pnpm exec playwright install chromium`.
 
-Run `pnpm verify` locally without Cloudflare credentials. GitHub Actions runs the same checks on pull requests.
+Run `pnpm verify` locally for the full test suite and a deployment dry run. No Cloudflare credentials are required.
 
 | Command             | Purpose                                                                    |
 | ------------------- | -------------------------------------------------------------------------- |
@@ -31,7 +31,7 @@ Playwright starts its own `pnpm dev` server on port 8791 with temporary room sto
 | Build command          | `pnpm check && pnpm test:unit && pnpm build` |
 | Deploy command         | `pnpm exec cf deploy --prebuilt`             |
 
-Cloudflare builds and publishes every merge or direct push to `main` independently of GitHub Actions. To enforce browser tests before release, require the `verify` check and pull requests in the GitHub rules for `main`.
+Every merge or direct push to `main` triggers a Cloudflare build. Cloudflare deploys only after the checks, unit tests and build pass. Browser tests run locally with `pnpm test:browser` or `pnpm verify`.
 
 After publishing, check that two devices can join a private room, play a turn, reconnect and finish a match. Check that a public room appears in Quick join and a private room stays hidden.
 
