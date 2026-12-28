@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
-import type { Match } from '../game/match'
+import { RAD, type Match } from '../game/match'
 import { halfWidth, orbitHeight } from '../game/weather'
 import { WEATHER_BEAM_TICKS } from '../game/support'
 import { clamp, HEIGHT, WIDTH } from '../game/terrain'
@@ -157,20 +157,25 @@ export class Atmosphere {
     const alpha = kind === 'meteor' ? 0.18 : kind === 'moon' ? 0.38 : 0.58
     veil.rect(0, top, WIDTH, height).fill({ color: tint, alpha })
     if (kind === 'meteor') {
+      const { angle, x: wx, y: wy, strength } = game.wind
+      const travel = (Math.abs(wx) * WIDTH + Math.abs(wy) * height) / strength
+      const spread = (Math.abs(wy) * WIDTH + Math.abs(wx) * height) / strength
+      g.save()
+        .rotateTransform(-angle * RAD)
+        .translateTransform(WIDTH / 2, top + height / 2)
       for (let i = 0; i < 7; i++) {
         const f = (i * 0.47 + time * (0.37 + 0.035 * (i % 5))) % 1
-        const px = (f * 1.24 - 0.12) * WIDTH
-        const py = top + (f * 0.54 + 0.19 * Math.sin(i * 4) + 0.11) * height
-        const head = game.wind < 0 ? WIDTH - px : px
-        const tail = head - Math.sign(game.wind) * 152
-        g.poly([head, py - 5, tail, py - 57, head, py + 5])
+        const px = (f - 0.5) * (travel + 320)
+        const py = (i - 3) * spread * 0.13
+        g.poly([px, py - 5, px - 152, py, px, py + 5])
           .fill({ color: 0xff692c, alpha: 0.7 })
-          .moveTo(head, py)
-          .lineTo(tail * 0.6 + head * 0.4, py - 34)
+          .moveTo(px, py)
+          .lineTo(px - 92, py)
           .stroke({ color: 0xffdd6c, width: 3, alpha: 0.93 })
-          .circle(head, py, 5)
+          .circle(px, py, 5)
           .fill(0xfff4b2)
       }
+      g.restore()
       return
     }
     const moon = kind === 'moon'

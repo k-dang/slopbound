@@ -3,6 +3,7 @@ import { HZ, Match } from './match'
 import { collections, decodeRider, effects, effectSlots, mobiles, models, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
 import { skies, weatherSequence } from './weather'
+import { windAt } from './wind'
 
 function shoot(match: Match, ticks: number) {
   match.pressFire()
@@ -14,7 +15,8 @@ function shoot(match: Match, ticks: number) {
 
 it('resolves both charges, deforms the terrain and returns control after two quicker CPU shots', () => {
   const game = new Match('solo', 42)
-  expect(game.wind).toBe(5)
+  expect(game.wind).toEqual(windAt(5, 49))
+  game.wind = windAt(5)
   shoot(game, 138)
   expect(game.damage).toEqual([0, 41])
   expect(game.contact?.kind).toBe('split')
@@ -29,6 +31,7 @@ it('resolves both charges, deforms the terrain and returns control after two qui
 
 it('spreads the CPU reply over impact ticks without changing the live shot or delaying the turn', () => {
   const game = new Match('solo', 42, pilot, { ...rival, mobile: 'Quarry' })
+  const wind = game.wind
   shoot(game, 132)
   const heights = game.terrain.heights.slice()
   // Each successful Undercut trial cuts a single crater on the scratch terrain.
@@ -39,7 +42,7 @@ it('spreads the CPU reply over impact ticks without changing the live shot or de
       const before = craters.mock.calls.length
       game.tick()
       busiestTick = Math.max(busiestTick, craters.mock.calls.length - before)
-      if (i < 141) expect([game.phase, game.side, game.wind]).toEqual(['impact', 0, 5])
+      if (i < 141) expect([game.phase, game.side, game.wind]).toEqual(['impact', 0, wind])
     }
     expect(game.cpu).toBe(true)
     expect(game.terrain.heights).toEqual(heights)
@@ -106,19 +109,20 @@ it('opens with four clear turns, then applies Moon healing and Meteor wind', () 
   expect(game.units.map(u => u.hp)).toEqual([85, 90])
   miss()
   expect(game.weather).toBe(meteor)
-  expect(game.wind).toBe(-8)
+  expect(game.wind).toEqual(meteor.gust)
+  expect(game.wind.strength).toBe(8)
   game.arm('wind')
-  expect(game.wind).toBe(8)
+  expect(game.wind).toEqual(windAt(8, (meteor.gust!.angle + 180) % 360))
   miss()
-  expect(game.wind).toBe(-8)
+  expect(game.wind).toEqual(meteor.gust)
 })
 
 it('preserves practice wind and disarms items during Eclipse without spending them', () => {
   const m = new Match('practice', 5)
-  expect(m.wind).toBe(0)
+  expect(m.wind).toEqual(windAt(0))
   m.setWeather('meteor')
   m.arm('wind')
-  expect(m.wind).toBe(-8)
+  expect(m.wind).toEqual(windAt(8, 180))
   m.setWeather('eclipse')
   expect(m.item).toBeUndefined()
   expect(m.arm('power')).toContain('Eclipse')
@@ -126,14 +130,15 @@ it('preserves practice wind and disarms items during Eclipse without spending th
   m.select('super')
   expect(m.weapon).toBe('super')
   m.setWeather('clear')
-  expect(m.wind).toBe(0)
+  expect(m.wind).toEqual(windAt(0))
   m.arm('power')
   expect(m.item).toBe('power')
 })
 
 it('keeps practice wind fixed, resets HP, and allows a new target after a shot', () => {
   const game = new Match('practice', 42)
-  const wind = game.wind
+  const wind = windAt(5)
+  game.wind = wind
   game.select('super')
   shoot(game, 144)
   expect(game.damage[1]).toBe(62)
@@ -206,7 +211,7 @@ it('bounds movement, cancels a charge, and locks the barrel while charging', () 
 
 it('hands a local duel to the other rider after a miss and clears the miss on launch', () => {
   const game = new Match('local', 42)
-  game.wind = 4
+  game.wind = windAt(4)
   game.aim(38)
   shoot(game, 210)
   expect(game.missed).toBe(true)
@@ -317,7 +322,7 @@ it('turns in place with no fuel, locks facing on charge and remembers each playe
 
 it('hits a target on the left in Practice and bounds movement by position regardless of facing', () => {
   const game = new Match('practice', 42)
-  game.wind = 0
+  game.wind = windAt(0)
   game.turnAround()
   game.positionTarget(150)
   expect(game.target.facing).toBe(1)
@@ -337,6 +342,7 @@ it('hits a target on the left in Practice and bounds movement by position regard
 
 it('knocks out a healthy rider when a second salvo breaks through the island', () => {
   const game = new Match('local', 42, pilot, pilot)
+  game.wind = windAt(5)
   shoot(game, 133)
   expect(game.terrain.hasGround(game.target.x)).toBe(true)
   for (let i = 0; i < 150; i++) game.tick()
@@ -344,6 +350,7 @@ it('knocks out a healthy rider when a second salvo breaks through the island', (
   shoot(game, 210)
   for (let i = 0; i < 150; i++) game.tick()
   const hp = game.target.hp
+  game.wind = windAt(1, 180)
   shoot(game, 134)
   expect(game.damage[1]).toBeLessThan(hp)
   expect(game.terrain.hasGround(game.target.x)).toBe(false)

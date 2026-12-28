@@ -1,3 +1,4 @@
+import type { Wind } from './wind'
 import type { Weapon } from './riders'
 
 export const HZ = 120
@@ -72,9 +73,10 @@ export class Shot {
     this.vy = vy
   }
 
-  integrate(wind: number, gravity = 1) {
-    this.vx = Math.fround(this.vx + wind * STEP)
-    this.vy = Math.fround(this.vy + 425 * gravity * STEP)
+  integrate(wind: Wind, gravity = 1, drift = 1) {
+    const scale = 4.8 * drift
+    this.vx = Math.fround(this.vx + wind.x * scale * STEP)
+    this.vy = Math.fround(this.vy + (425 * gravity + wind.y * scale) * STEP)
     this.x = Math.fround(this.x + this.vx * STEP)
     this.y = Math.fround(this.y + this.vy * STEP)
   }

@@ -43,7 +43,9 @@ Press **C** at home, in a room or while aiming offline. Choose **Male** or **Fem
 
 Each attack has its own aiming arc. Face uphill to raise it or downhill to lower it. The dial follows the tilt of your mobile, so moving onto a slope or landing in a crater can change which shots you can make. Moving, turning and switching attacks keep your angle relative to the horizon when possible and move it to the nearest limit otherwise. Mix Shot uses the overlap of both attacks.
 
-In Practice, start with clear weather and no wind. Keep the angle fixed and adjust power until you find the range. Then try changing the arc to get around cover.
+The wind arrow points where the wind blows. The number shows strength from 0 (calm) to 8. Upward wind keeps shots in the air longer, downward wind brings them down sooner, and diagonal wind also pushes them sideways. The longer a shot stays airborne, the more it drifts.
+
+Check the dial each turn. Practice keeps the same base wind so you can hold your angle steady and adjust power until you find the range. Then try changing the arc to get around cover.
 
 | Map            | What to try                                                                |
 | -------------- | -------------------------------------------------------------------------- |

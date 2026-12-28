@@ -1,3 +1,4 @@
+import { windAt, type Wind } from './wind'
 import { HZ, type Shot } from './projectile'
 import type { Mobile } from './riders'
 import { MAP_SCALE } from './terrain'
@@ -14,7 +15,7 @@ export const skies = {
 } as const
 
 export type Weather = keyof typeof skies
-export type Cell = { kind: Weather; x: number; gust?: number; endsAt: number }
+export type Cell = { kind: Weather; x: number; gust?: Wind; endsAt: number }
 export const orbitHeight = 284 * MAP_SCALE
 
 // Use a separate stream so opening the forecast or running CPU trials never changes wind.
@@ -39,7 +40,7 @@ export function* weatherSequence(seed: number, spawn: readonly [number, number])
       const fraction = 0.25 + roll(3) * 0.25
       const x = Math.round(spawn[0] + (spawn[1] - spawn[0]) * fraction)
       endsAt += 2
-      yield { kind, x, endsAt, gust: kind === 'meteor' ? (roll(2) ? 8 : -8) : undefined }
+      yield { kind, x, endsAt, gust: kind === 'meteor' ? windAt(8, roll(360)) : undefined }
       previous = kind
     }
   }

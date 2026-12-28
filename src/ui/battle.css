@@ -83,11 +83,11 @@
   position: absolute;
   inset: 0;
 }
-#weather[data-direction='left'] .needle {
-  transform: scaleX(-1);
+#weather .needle {
+  transform: rotate(var(--direction));
   transform-origin: center;
 }
-#weather[data-direction='calm'] .needle {
+#weather[data-wind='0'] .needle {
   display: none;
 }
 #wind {

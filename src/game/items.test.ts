@@ -2,9 +2,12 @@ import { expect, it } from 'vite-plus/test'
 import { HZ, Match } from './match'
 import { readPack, starter, type Item } from './items'
 import { pilot, rival } from './riders'
+import { windAt } from './wind'
 
 function duel(...pack: Item[]) {
-  return new Match('local', 42, pilot, rival, [pack, ['wind']])
+  const m = new Match('local', 42, pilot, rival, [pack, ['wind']])
+  m.wind = windAt(5)
+  return m
 }
 
 function release(game: Match, ticks = 138) {
@@ -28,16 +31,17 @@ it('fits duplicate items into six slots, keeps their keys stable and spends only
   expect(readPack(JSON.stringify([...pack, 'wind']))).toEqual([...starter])
   expect(readPack('["unknown"]')).toEqual([...starter])
   const m = duel(...pack)
+  m.wind = windAt(5, 49)
   const rider = m.active
   expect(rider.items.map(p => p.slot)).toEqual([0, 2, 3, 4])
   m.arm('wind', 3)
-  expect([m.wind, m.delay]).toEqual([-5, 121])
+  expect([m.wind, m.delay]).toEqual([windAt(5, 229), 121])
   m.pressFire()
   m.arm('double')
   m.cancelCharge()
   expect(rider.items.some(p => p.used)).toBe(false)
   m.arm('wind', 3)
-  expect(m.wind).toBe(5)
+  expect(m.wind).toEqual(windAt(5, 49))
   m.arm('wind', 2)
   release(m)
   resolve(m)
@@ -129,7 +133,7 @@ it('cancels only an unlaunched shot on knockout', () => {
 
 it('keeps the first weapon’s effects and muzzle when Mix Shot switches to the other weapon', () => {
   const m = new Match('practice', 42, { ...pilot, mobile: 'Floe' })
-  m.wind = 0
+  m.wind = windAt(0)
   m.arm('combo')
   release(m, 146)
   const v = m.volley!

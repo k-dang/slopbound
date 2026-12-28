@@ -4,10 +4,11 @@ import { resolveBeam } from './support'
 import { Match } from './match'
 import { pilot, rival, mobiles, type Mobile, type Weapon } from './riders'
 import { arenaIds, MAP_SCALE, Terrain, WIDTH, type ArenaId } from './terrain'
+import { windAt } from './wind'
 
 function practice(mobile: Mobile, weapon: Weapon = 'signature', map: ArenaId = 'bay') {
   const m = new Match('practice', 42, { ...pilot, mobile }, rival, undefined, map)
-  m.wind = 0
+  m.wind = windAt(0)
   m.select(weapon)
   return m
 }
@@ -224,7 +225,7 @@ it('lets the rear charge travel through the first crater and rewards late arming
 
 it('keeps planted mines through the handoff, pursues an enemy, and detects stepping onto a mine', () => {
   const m = new Match('local', 42, { ...pilot, mobile: 'Tinker' })
-  m.wind = 0
+  m.wind = windAt(0)
   fire(m, 25, 0.72)
   expect(m.mines).toHaveLength(2)
   recover(m)
@@ -388,7 +389,7 @@ it('celebrates damaging high shots and distinguishes a returning blade from a ba
   ] as const) {
     const m = practice('Sirocco', 'bolt')
     m.positionTarget(m.active.x + gap)
-    m.wind = wind
+    m.wind = windAt(Math.abs(wind), wind < 0 ? 180 : 0)
     if (reverse) m.turnAround()
     const v = fire(m, angle, power)
     expect(v.damage[1]).toBeGreaterThan(0)
@@ -397,9 +398,29 @@ it('celebrates damaging high shots and distinguishes a returning blade from a ba
   expect(fire(practice('Sirocco', 'bolt'), 82, 0.65).trick).toBeUndefined()
 })
 
+it('lifts and pushes a shot along the wind direction without adding sideways drift in vertical wind', () => {
+  const m = practice('Bastion', 'bolt')
+  function afterOneSecond(strength: number, angle = 0) {
+    m.wind = windAt(strength, angle)
+    const volley = new Volley(m, 48, 0.6)
+    for (let i = 0; i < HZ; i++) volley.tick()
+    return volley.focus
+  }
+  const calm = afterOneSecond(0)
+  const up = afterOneSecond(8, 90)
+  const down = afterOneSecond(8, 270)
+  expect(up.x).toBe(calm.x)
+  expect(down.x).toBe(calm.x)
+  expect(up.y).toBeLessThan(calm.y)
+  expect(down.y).toBeGreaterThan(calm.y)
+  const diagonal = afterOneSecond(8, 45)
+  expect(diagonal.x).toBeGreaterThan(calm.x)
+  expect(diagonal.x - calm.x).toBeCloseTo(calm.y - diagonal.y, 2)
+})
+
 it('lets the wind reverse a high blade and closes Rill’s pair before its timed bomb bursts', () => {
   const m = practice('Sirocco', 'bolt')
-  m.wind = -8
+  m.wind = windAt(8, 180)
   const blade = finish(new Volley(m, 67, 0.88))
   expect(blade.focus.vx).toBeLessThan(0)
   const pair = new Volley(practice('Rill'), 70, 0.98)
@@ -459,7 +480,7 @@ it('strips shields outside direct damage range and restores only five points on 
   const m = new Match('local', 42, { ...pilot, mobile: 'Rune' }, { ...rival, mobile: 'Helio' })
   m.active.energy = 2
   m.select('super')
-  m.wind = 0
+  m.wind = windAt(0)
   fire(m, 48, 0.61)
   expect([m.target.shield, m.target.hp, m.active.shield]).toEqual([0, 85, 20])
   recover(m)

@@ -3,6 +3,7 @@ import { measureFlight } from './timing'
 import '@fontsource/lilita-one/latin-400.css'
 import { Match, HZ, type Point, type Shot } from '../src/game/match'
 import { items } from '../src/game/items'
+import { windAt } from '../src/game/wind'
 import { arenas, clamp, WIDTH, type ArenaId } from '../src/game/terrain'
 import { kits, mobiles, mobileStats, pilot, rival, type Mobile, type Weapon } from '../src/game/riders'
 import { fleet, frameCuts, payloadFrame } from '../src/view/fleet'
@@ -221,7 +222,7 @@ function prepare() {
   // Move onto the rise for high shots that the starting slope won't allow.
   if (angle > game.elevation()[1]) for (let i = 0; i < HZ; i++) game.tick(game.facing)
   if (range) game.positionTarget(game.active.x + range * game.facing)
-  game.wind = -headwind * game.facing
+  game.wind = windAt(headwind, game.facing === 1 ? 180 : 0)
   if (orbit) game.setWeather('orbit')
   game.aim(angle)
   // The J.D. reference shows two pulls in one turn.
@@ -230,7 +231,7 @@ function prepare() {
   game.power = power / 100
   gameTick = 0
   world?.camera.reset(game)
-  const wind = headwind ? 'Wind ' + headwind + (game.wind > 0 ? ' right' : ' left') : 'Calm'
+  const wind = headwind ? 'Wind ' + headwind + (game.wind.x > 0 ? ' right' : ' left') : 'Calm'
   const conditions = [game.active.angle + '°', power + '%', wind, 'Range ' + Math.round(game.gap)]
   if (game.item) conditions.push(items[game.item].name)
   if (orbit) conditions.push('Orbit weather')
