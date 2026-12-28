@@ -19,7 +19,9 @@ Open the local URL printed in the terminal. Multiplayer is enabled by default.
 
 ### Online duels
 
-[Watch a 36-second duel from both players’ perspectives](docs/slopbound-duel.mp4) (MP4, 7.8 MB).
+Watch a 36-second duel from both players’ perspectives.
+
+https://github.com/user-attachments/assets/7c5f7fbb-97ee-4f5f-95e0-fc51a8496d40
 
 To try a duel locally, open the game in two tabs. Choose **Multiplayer** in both, create a room in one and use **Quick join** in the other. See [Online duels](docs/playing.md#online-duels) for lobby controls and match rules.
 
