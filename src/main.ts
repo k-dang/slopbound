@@ -1,4 +1,5 @@
 import itemAtlas from './assets/Items.png'
+import companionAtlas from './assets/Companions.webp'
 import './ui/base.css'
 import './ui/home.css'
 import './ui/battle.css'
@@ -19,7 +20,9 @@ import { weatherMenu } from './ui/weather'
 import { byId, icons, read, save, text } from './ui/dom'
 import { Multiplayer } from './ui/multiplayer'
 import type { Duel } from './online/duel'
-import { chooseMap, finish, help, panel, pause, shop } from './ui/panels'
+import { chooseMap, finish, help, panel, pause } from './ui/panels'
+import { shop } from './ui/shop'
+import { Portraits } from './view/portraits'
 import { paintTile } from './view/atlas'
 import { paintArena } from './view/island'
 import { World } from './view/world'
@@ -27,6 +30,7 @@ import { FULL_MAP } from './view/camera'
 
 async function start() {
   const world = await World.create(byId('world') as HTMLCanvasElement)
+  const portraits = await Portraits.create(world.art)
   const camera = world.camera
   const hud = new BattleUI(world.art)
   const sound = new Sound()
@@ -37,6 +41,7 @@ async function start() {
   const packKeys = ['slopbound.items', 'slopbound.items.second']
   let packs: Packs = [readPack(read(packKeys[0])), readPack(read(packKeys[1]))]
   byId('item-atlas').setAttribute('href', itemAtlas)
+  byId('companion-atlas').setAttribute('href', companionAtlas)
   showHomeItems(packs[0])
   let arena: ArenaId = 'bay'
   let selectedMode: Mode = 'solo'
@@ -100,6 +105,7 @@ async function start() {
     const mobile = looks[0].mobile
     fleet.forEach((button, i) => button.setAttribute('aria-pressed', String(mobiles[i] === mobile)))
     text(byId('mobile-name'), mobile)
+    byId('mobile-name').dataset.shine = String(looks[0].nameplate ?? 0)
     const { signature, maxHp, maxFuel, shield } = kits[mobile]
     text(byId('mobile-shot'), signature.name)
     hpMeter.value = maxHp
@@ -267,7 +273,7 @@ async function start() {
         inputs.clear(game)
         const side = game?.side ?? 0
         const map = game?.terrain.id ?? (online.inLobby ? online.arena : arena)
-        shop(looks[side], world.art, map, action, look => {
+        shop(looks[side], world.art, portraits, map, action, look => {
           looks[side] = look
           setLook()
         })
@@ -439,7 +445,7 @@ async function start() {
         }
       }
       draw(elapsed)
-      if (game?.phase === 'finished' && !online.duel) finish(game, world.art)
+      if (game?.phase === 'finished' && !online.duel) finish(game, portraits)
     }
     requestAnimationFrame(frame)
   }

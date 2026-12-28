@@ -373,6 +373,8 @@
 }
 .seat-label strong {
   font: 1.65em/1.2 var(--display);
+}
+.seat-label strong[data-shine='0'] {
   text-shadow: 0 0.1em var(--ink);
 }
 .seat-label small {

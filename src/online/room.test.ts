@@ -28,6 +28,21 @@ function duel() {
 
 const shot: Fire = { type: 'fire', angle: 35, weapon: 'signature', charge: 138 }
 
+it('replays Teleport from a saved room with the same landing, outfit and spent slot', () => {
+  const look = { ...pilot, aura: 11, backdrop: 7, frame: 3, nameplate: 2 }
+  const game = new Match('local', 42, look, rival, [['teleport'], []])
+  const copy = Match.restore(JSON.parse(JSON.stringify(game.checkpoint())))
+  const action = { ...shot, slot: 0, charge: 65 }
+  expect(play(game, action)).toBe(true)
+  expect(play(copy, action)).toBe(true)
+  copy.resolveAction()
+  while (game.phase === 'flight' || game.phase === 'impact') game.tick()
+  expect(game.volley?.landing?.x).toBe(game.units[0].x)
+  expect(copy.units[0].loadout).toEqual(look)
+  expect(copy.units[0].items[0].used).toBe(true)
+  expect(copy.checkpoint()).toEqual(game.checkpoint())
+})
+
 it('restores both terrain layers, riders and the weather stream and resolves the same shot as live playback', () => {
   for (const map of arenaIds) {
     const game = new Match('local', 187, pilot, rival, undefined, map)

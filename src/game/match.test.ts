@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vite-plus/test'
 import { HZ, Match } from './match'
-import { collections, decodeRider, mobiles, models, pilot, riderId, rival } from './riders'
+import { collections, decodeRider, effects, effectSlots, mobiles, models, pilot, riderId, rival } from './riders'
 import { Terrain } from './terrain'
 
 function shoot(match: Match, ticks: number) {
@@ -218,6 +218,20 @@ it('round trips collections and mixed pieces without shifting mobile or slot IDs
   expect(riderId(mixed)).toBe(402_100_312)
   expect(decodeRider(402_100_312)).toEqual(mixed)
   expect(decodeRider(402_109_912, rival)).toEqual(rival)
+})
+
+it('packs all visual layers without changing legacy IDs or accepting unknown choices', () => {
+  const look = { ...pilot, model: 'Female' as const, mobile: 'Sabre' as const, ...collections.at(-1)!.look }
+  expect(riderId({ ...pilot, model: 'Female' })).toBe(10_100_000_001)
+  expect(decodeRider(10_100_000_001)).toEqual({ ...pilot, model: 'Female' })
+  expect(decodeRider(riderId({ ...pilot, nameplate: 1 }))).toEqual({ ...pilot, nameplate: 1 })
+  const styled = { ...look, ...Object.fromEntries(effectSlots.map(s => [s, effects[s].length - 1])) }
+  const id = riderId(styled)
+  expect(Number.isSafeInteger(id)).toBe(true)
+  expect(decodeRider(Number(JSON.stringify(id)))).toEqual(styled)
+  expect(riderId({ ...pilot, aura: 0 })).toBe(riderId(pilot))
+  expect(decodeRider(riderId({ ...look, aura: effects.aura.length }), rival)).toEqual(rival)
+  expect(decodeRider(Number.MAX_SAFE_INTEGER, rival)).toEqual(rival)
 })
 
 it('limits flat travel by tank size even at identical movement speeds', () => {

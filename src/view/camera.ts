@@ -2,6 +2,7 @@ import { RAD, STEP, type Match, type Point, type Shot } from '../game/match'
 import { clamp, distance, MAP_SCALE, WIDTH } from '../game/terrain'
 import { emitter, previousEmitter } from '../game/support'
 import { orbitHeight } from '../game/weather'
+import { replacesShot } from '../game/items'
 
 export const RIDER_SIZE = 146
 export const VIEW_WIDTH = 1600
@@ -55,8 +56,9 @@ export class Camera {
     let high = Infinity,
       west = Infinity,
       east = -Infinity
-    let sourceY =
-      game.item === 'swap' ? Infinity : (emitter(game.active.loadout.mobile, game.weapon, game.muzzle)?.y ?? Infinity)
+    let sourceY = replacesShot(game.item)
+      ? Infinity
+      : (emitter(game.active.loadout.mobile, game.weapon, game.muzzle)?.y ?? Infinity)
     if (game.weather.kind === 'orbit') sourceY = Math.min(sourceY, orbitHeight)
     if (flight) {
       for (const targets of [flight.shots, flight.fuses]) {
@@ -123,7 +125,9 @@ export class Camera {
     )
     let target = Math.min(this.requested, Math.max(FULL_MAP, fit))
     const top = this.horizon
-    if (high < groundLine) target = clamp((top - 157) / (groundLine - high), FULL_MAP, target)
+    const transforming = flight?.burst && (flight.mobile === 'Bastion' || flight.mobile === 'Sirocco')
+    const shotMargin = transforming ? 202 : 157
+    if (high < groundLine) target = clamp((top - shotMargin) / (groundLine - high), FULL_MAP, target)
     if (east > west) target = Math.min(target, Math.max(FULL_MAP, 1472 / (east - west)))
     this.zoom += (target - this.zoom) * 9 * STEP
     const half = VIEW_WIDTH / (2 * this.zoom)
@@ -141,7 +145,7 @@ export class Camera {
     const upper = this.bottom - footRoom - top - (feet - groundLine) * this.zoom
     const reserve = overhead ? skyMargin - top - (sourceY - groundLine) * this.zoom : 0
     let shift = clamp(Math.max(0, reserve), lower, upper)
-    if (flight) shift = Math.max(shift, 110 - top - (high - groundLine) * this.zoom)
+    if (flight) shift = Math.max(shift, shotMargin - top - (high - groundLine) * this.zoom)
     this.lift += (shift - this.lift) * 13 * STEP
   }
 

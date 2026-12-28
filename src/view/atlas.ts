@@ -22,6 +22,8 @@ import { fleet, frameCuts, payloadFrame } from './fleet'
 import riderURL from '../assets/Riders.png'
 import collectionsURL from '../assets/Collections.webp'
 import femaleHeadsURL from '../assets/FemaleHeads.webp'
+import backdropsURL from '../assets/Backdrops.webp'
+import companionsURL from '../assets/Companions.webp'
 
 // Frames are registered at the ground, hips, chin, wing pin and bridge of the glasses.
 function part(sheet: Texture, x: number, y: number, w: number, h: number, px: number, py: number, scale: number) {
@@ -381,6 +383,8 @@ export async function loadArt() {
     riders,
     collections,
     femaleHeads,
+    backdrops,
+    companions,
     fragments,
     foliage,
     ordnance,
@@ -402,6 +406,8 @@ export async function loadArt() {
       riderURL,
       collectionsURL,
       femaleHeadsURL,
+      backdropsURL,
+      companionsURL,
       fragmentsURL,
       plantsURL,
       ordnanceURL,
@@ -416,7 +422,20 @@ export async function loadArt() {
       ferryURL,
     ].map(texture),
   )
-  for (const sheet of [gear, mounts, riders, collections, femaleHeads, fragments, foliage, ordnance, arcana, decor]) {
+  for (const sheet of [
+    gear,
+    mounts,
+    riders,
+    collections,
+    femaleHeads,
+    companions,
+    backdrops,
+    fragments,
+    foliage,
+    ordnance,
+    arcana,
+    decor,
+  ]) {
     sheet.source.autoGenerateMipmaps = true
   }
   const maps = landscapes(sky, cliff, foliage, sun, sea, strata, decor, roost, wings, moon, ferry)
@@ -424,6 +443,7 @@ export async function loadArt() {
     new Texture({ source: fragments.source, frame: new Rectangle(x, y, w, h) })
   const rock = frame(544, 83, 388, 367)
   const shots = {
+    portal: new Texture({ source: companions.source, frame: new Rectangle(631, 647, 598, 598) }),
     glow: glowTexture(),
     debris: {
       bay: rock,
@@ -436,7 +456,28 @@ export async function loadArt() {
     glint: frame(1124, 96, 309, 327),
   }
   const layers = cast(mounts, riders, gear, collections, femaleHeads)
-  return { maps, shots, payloads: ammoSheets(ordnance, arcana), pieces: mountPieces(layers.mounts), cast: layers }
+  const friends = [
+    [120, 60, 454, 540],
+    [628, 81, 586, 472],
+    [31, 743, 566, 420],
+  ].map(([x, y, w, h]) => new Texture({ source: companions.source, frame: new Rectangle(x, y, w, h) }))
+  const scenes = Array.from(
+    { length: 6 },
+    (_, i) =>
+      new Texture({
+        source: backdrops.source,
+        frame: new Rectangle((i % 3) * 512 + 3, Math.floor(i / 3) * 512 + 3, 506, 506),
+      }),
+  )
+  return {
+    maps,
+    shots,
+    friends,
+    scenes,
+    payloads: ammoSheets(ordnance, arcana),
+    pieces: mountPieces(layers.mounts),
+    cast: layers,
+  }
 }
 
 export type Art = Awaited<ReturnType<typeof loadArt>>

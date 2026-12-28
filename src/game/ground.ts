@@ -2,6 +2,8 @@ import type { Volley } from './flight'
 import { HZ, STEP, type Mine, type Payload, type Shot } from './projectile'
 import { clamp, distance, type Terrain, WIDTH } from './terrain'
 
+export const TRACK_RANGE = 215
+
 export function onMine(terrain: Terrain, m: Mine, x: number, onArch: boolean) {
   const ground = terrain.beneath(m.x, m.y)
   return (
@@ -41,7 +43,7 @@ export function advanceMines(v: Volley) {
     }
     const x = v.positions[1 - m.owner]
     const dx = x - m.x
-    if (!v.ambush && v.ticks - v.latest.tick <= 0.4 * HZ && Math.abs(dx) < 215) {
+    if (!v.ambush && v.ticks - v.latest.tick <= 0.4 * HZ && Math.abs(dx) < TRACK_RANGE) {
       const next = m.x + Math.sign(dx) * Math.min(Math.abs(dx), 135 * STEP)
       if (ground.hasGround(next) && ground.floor(next) > ground.floor(m.x) - 8) m.x = next
     }

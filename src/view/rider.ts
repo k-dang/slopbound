@@ -1,9 +1,20 @@
 import { Container, Graphics, Sprite } from 'pixi.js'
-import { locomotion, type Outfit } from '../game/riders'
+import { gear, locomotion, type Outfit } from '../game/riders'
 import { type Match, STEP } from '../game/match'
 import { SWAP_TICKS } from '../game/flight'
 import { Mount } from './mount'
 import { type Art, riderLayers } from './atlas'
+import { Cosmetics, cosmeticTime, particle } from './cosmetics'
+import { flame, glint } from './effects'
+
+// Keep the health marker and status effects with the rider through both kinds of warp.
+export function riderOpacity(game: Match, side: number) {
+  const item = game.volley?.item
+  if (item !== 'swap' && !(item === 'teleport' && side === game.side)) return 1
+  if (game.phase === 'impact') return Math.min(1, game.ticks * STEP * 4)
+  if (game.phase !== 'flight') return 1
+  return item === 'swap' ? 1 - game.ticks / SWAP_TICKS : Math.max(0, 1 - game.ticks * STEP * 4)
+}
 
 export class Rider {
   readonly root = new Container()
@@ -11,6 +22,8 @@ export class Rider {
   private readonly parts = new Container()
   private readonly mount: Mount
   private readonly pilot = new Container()
+  private readonly cosmetics: Cosmetics
+  private readonly shine = new Graphics()
   private readonly wake = new Graphics()
   private readonly motes: { x: number; y: number; age: number; direction: number; index: number }[] = []
   private lastGame?: Match
@@ -28,10 +41,97 @@ export class Rider {
   constructor(art: Art) {
     this.art = art
     this.mount = new Mount(art.pieces)
-    this.root.addChild(this.shadow, this.wake, this.parts)
+    this.cosmetics = new Cosmetics(art)
+    const { behind, front, floor } = this.cosmetics
+    this.root.addChild(this.shadow, this.wake, floor, this.parts)
     this.parts.pivot.set(256, 475)
-    this.parts.addChild(this.mount.root, this.pilot)
+    behind.position.set(256, 246)
+    front.position.copyFrom(behind.position)
+    this.parts.addChild(behind, this.mount.root, this.pilot, front)
     this.layers = Array.from({ length: 5 }, () => this.pilot.addChild(new Sprite()))
+    this.pilot.addChild(this.shine)
+  }
+
+  private accessories(look: Outfit, t: number, swing: number) {
+    const [, coat, back, head, eyes] = this.layers
+    const g = this.shine.clear()
+    const blink = Math.max(0, Math.cos(t * 2.6)) ** 12
+    const kind = gear.wings[look.wings]
+    const flap = [
+      'Celestial',
+      'Nightwing',
+      'Monarch',
+      'Solar wings',
+      'Scarab wings',
+      'Burning wings',
+      'Crystal wings',
+    ].includes(kind)
+    back.angle = swing + (flap ? 12 : 3) * Math.sin(t * 4.2 + this.strokes / 22)
+    if (kind === 'Floating drone') {
+      back.y += Math.sin(t * 3.6) * 16
+      back.x += Math.cos(t * 1.7) * 10
+    }
+    // Keep highlights on the illustrated detail as its sprite pivots.
+    const spot = (part: Sprite, x: number, y: number) => {
+      part.updateLocalTransform()
+      return part.localTransform.apply({ x, y })
+    }
+    const shine = (part: Sprite, x: number, y: number, light: number, color = 0xffdb57) => {
+      const p = spot(part, x, y)
+      glint(g, p.x, p.y, light * 21, color, t * 0.72)
+    }
+    if (kind === 'Floating drone') {
+      const p = spot(back, 247, 174)
+      const dx = 52 + 9 * Math.sin(t * 4)
+      g.poly([p.x, p.y, p.x + dx, p.y + 22, p.x + dx, p.y + 43]).fill({ color: 0x38efff, alpha: 0.12 + blink * 0.3 })
+      glint(g, p.x, p.y, 6 + blink * 8, 0x44ffff)
+    } else if (kind === 'Ghostly flames' || kind === 'Burning wings') {
+      const ghost = kind === 'Ghostly flames'
+      for (let i = 0; i < 4; i++) {
+        const p = spot(back, 71 + i * 36, 104 + i * 21)
+        const u = (i * 0.37 + t * 0.83) % 1
+        particle(
+          g,
+          ghost ? 'Lost souls' : 'Embers',
+          p.x - 17 * Math.sin(4 * u),
+          p.y - 70 * u,
+          7 * Math.sin(u * Math.PI),
+          t,
+        )
+        flame(
+          g,
+          p.x,
+          p.y,
+          30 + 12 * Math.sin(i * 3 + t * 6),
+          -13,
+          ghost ? 0x65fff8 : 0xff620b,
+          ghost ? 0xbdfffa : 0xffef58,
+          0.63,
+        )
+      }
+    } else if (kind === 'Crossed swords') {
+      const u = (t * 0.57) % 1
+      shine(back, 50 + 239 * u, 305 - u * 266, Math.sin(Math.PI * u))
+    } else if (kind === 'Bamboo staff' || kind === 'Feather mantle') {
+      const u = (t * 0.45) % 1
+      const p = spot(back, 67, 69)
+      particle(
+        g,
+        kind === 'Bamboo staff' ? 'Bamboo leaves' : 'Feathers',
+        p.x + 11 * Math.cos(t * 3),
+        p.y + u * 108,
+        10 * Math.sin(u * Math.PI),
+        t,
+      )
+    } else if (flap) {
+      shine(back, 82, 74, blink, kind === 'Crystal wings' ? 0x5bdaff : 0xfff49b)
+      shine(back, 152, 151, Math.max(0, Math.cos(t * 2.6 - 0.5)) ** 12)
+    }
+    const jewel = jewels[gear.hat[look.hat]]?.[look.model]
+    if (jewel) shine(head, ...jewel, Math.max(0, Math.sin(t * 2.1)) ** 14, 0xbaffff)
+    if (gear.coat[look.coat] === 'Gilded plate') shine(coat, 134, 79, blink)
+    if (gear.coat[look.coat] === 'Jeweled robes') shine(coat, 208, 87, blink)
+    if (gear.eyes[look.eyes] === 'Monocle') shine(eyes, 139, 99, blink, 0xfff397)
   }
 
   // Spawn by distance, keep the wake in world space as the rider changes speed or reverses.
@@ -93,15 +193,10 @@ export class Rider {
     const age = game ? game.ticks * STEP : 0
     const hitAge = game?.hitAge(side) ?? Infinity
     const swapping = game?.volley?.item === 'swap'
-    this.root.alpha =
-      swapping && game.phase === 'flight'
-        ? 1 - game.ticks / SWAP_TICKS
-        : swapping && game.phase === 'impact'
-          ? Math.min(1, age * 4)
-          : 1
+    this.root.alpha = game ? riderOpacity(game, side) : 1
     const firing = game?.side === side && game.phase === 'flight' && !game.volley?.ambush && !swapping
     const charge = game?.side === side && game.phase === 'charge' ? game.power : 0
-    const kick = firing ? (0.6 + game.power * 0.65) * (game.active.weapon === 'super' ? 1.4 : 1) : 0
+    const kick = firing ? (0.6 + game.power * 0.65) * (game.volley?.burst ? 1.4 : 1) : 0
     const sinceLaunch = age - (game?.volley?.latest.tick ?? 0) * STEP
     const recoil = kick * Math.exp(-sinceLaunch * 9) * Math.sin(sinceLaunch * 20) * 1.85
     const hop = hitAge < 0.52 ? Math.sin(hitAge * 6) * 51 : 0
@@ -161,6 +256,8 @@ export class Rider {
     const shadowX = offset / scale
     const dropping = game?.dropTime[side] ?? 0
     this.shadow.visible = !dropping
+    this.cosmetics.floor.visible = !dropping
+    this.cosmetics.floor.rotation = Math.atan(slope)
     this.shadow.position.set(shadowX, -3 + shadowX * slope)
     this.shadow.rotation = Math.atan(slope)
     this.shadow.scale.set(1 - (rise + hop) * 0.003, 1)
@@ -198,7 +295,22 @@ export class Rider {
       layer.scale.set(part.scale)
       layer.position.set(x, y + (i < 3 ? bob : bob * 1.35))
     })
-    this.layers[2].angle = 16 * recoil - 13 * charge + (6 + effort * 9) * Math.sin(time * 4.2 + this.strokes / 22)
+    const t = cosmeticTime(time)
+    this.accessories(outfit, t, 16 * recoil - 13 * charge + effort * 9 * Math.sin(t * 4.2 + this.strokes / 22))
+    this.cosmetics.draw(outfit, t, game ? 'battle' : 'portrait')
     this.trail(mobile, x, feet, dx, dt, facing, scale, game?.terrain.id === 'sunspire')
   }
+}
+
+// Highlight positions within the different-sized head cells in the two atlases.
+const jewels: Record<string, Record<Outfit['model'], [number, number]>> = {
+  'Plumed helm': { Male: [191, 84], Female: [215, 89] },
+  'Spectral hood': { Male: [115, 124], Female: [144, 121] },
+  'Horned kabuto': { Male: [221, 94], Female: [233, 96] },
+  'Royal headdress': { Male: [234, 111], Female: [255, 111] },
+  'Cyber helmet': { Male: [62, 214], Female: [75, 214] },
+  'Demon horns': { Male: [224, 115], Female: [240, 116] },
+  'Feather crest': { Male: [155, 127], Female: [166, 129] },
+  'Ice crown': { Male: [230, 105], Female: [242, 99] },
+  'Top hat': { Male: [140, 126], Female: [160, 131] },
 }

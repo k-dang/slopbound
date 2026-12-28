@@ -152,6 +152,9 @@
   padding: 0.11em 0.4em;
   font: 0.86em/1 var(--display);
 }
+.marker em strong {
+  font-weight: inherit;
+}
 .marker.active::before,
 .marker i {
   grid-column: 1/-1;
@@ -207,11 +210,40 @@
   position: absolute;
   bottom: 105%;
   left: 50%;
+  transform: translateX(-50%);
   color: #fff152;
   font: 400 2.16em/1 var(--display);
   text-shadow: 0 0.09em #8b1305;
   -webkit-text-stroke: 0.15em #611c0a;
   animation: float-up 0.86s ease-out both;
+}
+.marker output[data-trick]::before {
+  content: '✦ ' attr(data-trick) ' ✦';
+  position: absolute;
+  bottom: 112%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 0.61em/1 var(--display);
+  color: #ffeb5c;
+  -webkit-text-stroke: 0.18em #602206;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.12em #aa4404,
+    0 0 0.43em #ffb01c;
+  animation: trick 0.72s ease-out both;
+}
+@keyframes trick {
+  0% {
+    transform: translateX(-50%) scale(0.5) rotate(-11deg);
+  }
+  32% {
+    transform: translateX(-50%) scale(1.18) rotate(-5deg);
+    color: white;
+  }
+  100% {
+    transform: translateX(-50%) scale(1) rotate(-5deg);
+  }
 }
 #cheer {
   position: absolute;

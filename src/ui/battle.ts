@@ -5,12 +5,14 @@ import { clamp } from '../game/terrain'
 import { paintPortrait, paintTile, type Art } from '../view/atlas'
 import { FULL_MAP, RIDER_SIZE, VIEW_WIDTH, type Camera } from '../view/camera'
 import { riderGround } from '../view/world'
-import { items } from '../game/items'
+import { riderOpacity } from '../view/rider'
+import { items, replacesShot } from '../game/items'
 import { ItemBar } from './items'
 import { paintForecast } from './weather'
 import { byId, text } from './dom'
 
 const percent = (amount: number) => Math.round(amount * 100) + '%'
+const teleportResult = (game: Match) => (game.volley?.landing ? 'Teleported!' : 'No landing · Stayed put')
 
 function riderLabel(game: Match, side: number, duel?: Duel) {
   if (duel) return side === duel.you ? 'You' : 'Rival'
@@ -24,7 +26,7 @@ function marker(side: string) {
   const shell = document.createElement('div')
   shell.className = 'marker ' + side
   shell.innerHTML =
-    '<em></em><div><span></span><b></b><small></small></div><i><u></u><s></s></i><output hidden></output>'
+    '<em><strong></strong></em><div><span></span><b></b><small></small></div><i><u></u><s></s></i><output hidden></output>'
   if (side === 'rival') {
     const cheer = document.createElement('aside')
     cheer.textContent = 'Nice shot!'
@@ -38,7 +40,7 @@ function marker(side: string) {
     max: team.querySelector('small')!,
     launchTick: 0,
     shell,
-    tag: shell.querySelector('em')!,
+    tag: shell.querySelector('strong')!,
     status: shell.querySelector('small')!,
     hp: shell.querySelector('b')!,
     name: shell.querySelector('span')!,
@@ -94,6 +96,10 @@ export class BattleUI {
     if (game.item && !(game.phase === 'impact' && game.volley?.ambush)) {
       const name = (game.cpu ? 'CPU · ' : '') + items[game.item].name
       if (game.item === 'swap') return game.phase === 'impact' ? 'Places swapped!' : name + ' · Replaces shot'
+      if (game.item === 'teleport') {
+        if (game.phase === 'impact') return teleportResult(game)
+        return name + (game.phase === 'flight' ? ' · In flight' : ' · Aim for open ground')
+      }
       if (game.item === 'combo' || game.item === 'double') {
         const shot = kits[game.active.loadout.mobile][game.weapon].name
         return name + ' · ' + shot + (game.phase === 'flight' ? (game.secondShot ? '  2/2' : '  1/2') : '')
@@ -125,6 +131,7 @@ export class BattleUI {
     if (!game.ready) return ''
     if (game.mode === 'practice') {
       if (game.volley?.item === 'swap') return 'Places swapped!'
+      if (game.volley?.item === 'teleport') return teleportResult(game)
       if (!game.active.last)
         return game.terrain.arch ? 'Tap the arch or deck to move your target' : 'Tap the ground to move your target'
       const result = game.missed
@@ -149,6 +156,7 @@ export class BattleUI {
       const x = camera.x(unit.x)
       const y = camera.y(riderGround(game, i)) - (RIDER_SIZE - 10) * camera.zoom - 4
       shell.toggleAttribute('hidden', y > camera.height - 98 || x < -60 || x > VIEW_WIDTH + 60)
+      shell.style.opacity = String(riderOpacity(game, i))
       const narrow = camera.height > 1450 && gap < 265 && i === 1
       const inset = camera.markerInset
       shell.style.left = (clamp(x, inset, VIEW_WIDTH - inset) / VIEW_WIDTH) * 100 + '%'
@@ -161,6 +169,8 @@ export class BattleUI {
       text(status, unit.frost ? ' ❄' + unit.frost : '')
       const label = riderLabel(game, i, this.duel)
       text(tag, this.duel?.names[i] ?? label)
+      const shine = String(unit.loadout.nameplate ?? 0)
+      if (tag.dataset.shine !== shine) tag.dataset.shine = shine
       text(player, label)
       text(score, String(unit.hp))
       text(marker.max, '/' + maxHp)
@@ -176,6 +186,9 @@ export class BattleUI {
           for (const animation of damage.getAnimations()) animation.currentTime = 0
         }
         marker.launchTick = hit.launchTick
+        const trick = i === game.side ? undefined : game.volley?.trick
+        if (trick) damage.dataset.trick = trick
+        else delete damage.dataset.trick
         text(damage, '−' + (game.damage[i] - hit.otherDamage))
         damage.removeAttribute('hidden')
       } else damage.toggleAttribute('hidden', true)
@@ -183,6 +196,7 @@ export class BattleUI {
     const praise =
       game.mode === 'solo' &&
       !game.cpu &&
+      !game.volley?.trick &&
       game.phase === 'impact' &&
       game.damage[1] >= 25 &&
       game.target.hp > 0 &&
@@ -287,7 +301,9 @@ export class BattleUI {
       const weapon = button.dataset.weapon as Weapon
       const locked = weapon === 'super' && !superReady
       button.toggleAttribute('disabled', !enabled || locked)
-      const selected = String(duel && !duel.mine ? p.weapon === weapon : game.item !== 'swap' && game.weapon === weapon)
+      const selected = String(
+        duel && !duel.mine ? p.weapon === weapon : !replacesShot(game.item) && game.weapon === weapon,
+      )
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected)
       const attack = kits[mobile][weapon]
       const range = game.elevation(weapon, p === game.active && game.item === 'combo', duel?.you).join('°–') + '°'
@@ -356,6 +372,11 @@ export class BattleUI {
     if (impact && game.volley?.planted && !total) {
       text(byId('fire-label'), 'Set')
       text(byId('fire-hint'), 'Mines')
+      return
+    }
+    if (impact && game.volley?.item === 'teleport') {
+      text(byId('fire-label'), game.volley.landing ? 'Warp' : 'Miss')
+      text(byId('fire-hint'), 'Teleport')
       return
     }
     text(

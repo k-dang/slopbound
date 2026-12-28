@@ -21,9 +21,18 @@ export const items = {
     tip: 'Reverse the wind for this shot. Check the compass before firing.',
   },
   swap: { name: 'Swap Gate', slots: 2, delay: 150, tip: 'Trade places instead of firing. Keep your super charge.' },
+  teleport: {
+    name: 'Teleport',
+    slots: 2,
+    delay: 100,
+    tip: 'Fire a portal onto open ground. A blocked landing or miss leaves you in place. Keep your super charge.',
+  },
 } as const
 
 export type Item = keyof typeof items
+export function replacesShot(item?: Item) {
+  return item === 'swap' || item === 'teleport'
+}
 export type PackedItem = { id: Item; slot: number; used: boolean }
 export const starter: readonly Item[] = ['double', 'power', 'dig', 'patch', 'wind']
 export const cpuPack: readonly Item[] = ['double', 'spark', 'repair']

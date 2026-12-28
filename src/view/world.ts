@@ -6,6 +6,7 @@ import { type Art, loadArt } from './atlas'
 import { Camera, FULL_MAP, RIDER_SIZE, VIEW_WIDTH } from './camera'
 import { Island } from './island'
 import { Rider } from './rider'
+import { Scenery } from './portraits'
 import { Shots } from './shots'
 import { Atmosphere } from './weather'
 
@@ -17,6 +18,7 @@ export class World {
   private readonly sky: Sprite
   private readonly island: Island
   private readonly riders: Rider[]
+  private readonly scenes: Scenery[]
   private readonly shots: Shots
   private readonly atmosphere: Atmosphere
   private readonly ground = new Container()
@@ -25,17 +27,20 @@ export class World {
 
   static async create(canvas: HTMLCanvasElement) {
     const app = new Application()
-    await app.init({
-      canvas,
-      width: VIEW_WIDTH,
-      height: 900,
-      preference: 'webgl',
-      autoStart: false,
-      antialias: true,
-      background: 0x323059,
-      powerPreference: 'low-power',
-    })
-    return new World(app, await loadArt())
+    const [art] = await Promise.all([
+      loadArt(),
+      app.init({
+        canvas,
+        width: VIEW_WIDTH,
+        height: 900,
+        preference: 'webgl',
+        autoStart: false,
+        antialias: true,
+        background: 0x323059,
+        powerPreference: 'low-power',
+      }),
+    ])
+    return new World(app, art)
   }
 
   private constructor(app: Application, art: Art) {
@@ -46,9 +51,17 @@ export class World {
     this.sky.anchor.set(0.5, 0)
     this.island = new Island(art, app.renderer.type === RendererType.CANVAS)
     this.riders = [new Rider(art), new Rider(art)]
+    this.scenes = this.riders.map(() => new Scenery(art))
     this.shots = new Shots(art)
     this.atmosphere = new Atmosphere(art.shots.glow)
-    this.ground.addChild(this.atmosphere.root, this.island.root, this.platforms, ...this.riders.map(r => r.root))
+    this.ground.addChild(
+      this.atmosphere.root,
+      this.island.root,
+      ...this.scenes.map(s => s.back),
+      this.platforms,
+      ...this.riders.map(r => r.root),
+      ...this.scenes.map(s => s.front),
+    )
     app.stage.addChild(this.sky, this.ground, this.shots.root)
   }
 
@@ -111,9 +124,14 @@ export class World {
     this.shots.root.visible = this.atmosphere.root.visible = this.island.root.visible = false
     this.platforms.visible = !!players.length
     this.riders.forEach((rider, i) => {
+      const scene = this.scenes[i]
       rider.root.visible = !!players[i] && !!this.seats[i]
-      if (!rider.root.visible) return
+      if (!rider.root.visible) {
+        scene.back.visible = scene.front.visible = false
+        return
+      }
       const { x, y, size } = this.seats[i]
+      scene.draw(players[i], time + i, x, y - size * 0.4, size * 1.06, size * 1.06)
       rider.draw(players[i], x, y, size, time + 1.7 * i, i, undefined, i ? -1 : 1)
     })
     this.app.render()
@@ -122,6 +140,7 @@ export class World {
   battle(match: Match, time: number, dragging: boolean, showAim = true) {
     const camera = this.camera
     this.platforms.visible = false
+    for (const scene of this.scenes) scene.back.visible = scene.front.visible = false
     this.island.root.visible = this.riders[0].root.visible = true
     this.backdrop(match.terrain.id, (WIDTH / 2 - camera.center) * FULL_MAP * 0.18, camera.lift * 0.24)
     this.ground.position.set(camera.x(0), camera.y(0))
@@ -134,7 +153,7 @@ export class World {
       this.riders[side].draw(unit.loadout, unit.x, feet, RIDER_SIZE, time + 1.7 * side, side, match)
     })
     this.shots.root.visible = true
-    this.shots.draw(match, camera, dragging, showAim)
+    this.shots.draw(match, camera, dragging, showAim, time)
     this.app.render()
   }
 }

@@ -3,7 +3,10 @@ import { pilot, riderId } from '../src/game/riders'
 
 async function browse(page: Page, name: string) {
   await page.addInitScript(
-    id => localStorage.setItem('driftshot.rider', String(id)),
+    id => {
+      localStorage.setItem('driftshot.rider', String(id))
+      localStorage.setItem('slopbound.items', JSON.stringify(['teleport']))
+    },
     riderId({ ...pilot, mobile: 'Flare' }),
   )
   await page.goto('/')
@@ -49,11 +52,15 @@ test('plays a public duel, reconnects, and alternates the opener for a ring-out 
     await expect(second.locator('#degrees')).toBeHidden()
     await first.keyboard.press('w')
     await first.keyboard.press('1')
+    await first.keyboard.press('5')
+    await expect(first.locator('#armed-item svg')).toHaveCount(1)
     await first.keyboard.down('Space')
     await expect(first.locator('#angle')).toHaveText('49°')
+    await expect(second.locator('#armed-item svg')).toHaveCount(0)
     await expect(second.locator('#power-value')).toHaveText('0%')
     await expect(second.locator('#angle')).toHaveText('48°')
     await first.keyboard.up('Space')
+    await expect(second.locator('#armed-item svg')).toHaveCount(1)
     await expect(second.locator('#fire')).toBeEnabled({ timeout: 12_000 })
     await second.keyboard.down('d')
     await expect(first.locator('#fuel-value')).not.toHaveText('240 / 240')
@@ -103,6 +110,7 @@ test('keeps a private room out of discovery and accepts its copied invite', asyn
   const guest = await browser.newPage({ viewport: { width: 390, height: 844 } })
   try {
     await guest.goto(invite)
+    await guest.locator('#loading[hidden]').waitFor({ state: 'attached' })
     await expect(guest.locator('#room-code')).toHaveValue(code)
     await guest.getByLabel('Display name').fill('Sky')
     await guest.getByRole('button', { name: 'Join room' }).click()
@@ -112,8 +120,14 @@ test('keeps a private room out of discovery and accepts its copied invite', asyn
     await guest.getByRole('button', { name: 'Pip', exact: true }).click()
     await guest.getByRole('button', { name: 'Collections' }).click()
     await guest.getByRole('button', { name: 'Frost Lord' }).click()
+    await guest.getByRole('button', { name: 'Effects', exact: true }).click()
+    await guest.getByRole('button', { name: 'Backdrops' }).click()
+    await guest.getByRole('button', { name: 'Winter Night' }).click()
+    await guest.getByRole('button', { name: 'Names', exact: true }).click()
+    await guest.getByRole('button', { name: 'Gold shimmer' }).click()
     await guest.getByRole('button', { name: 'Equip look' }).click()
     await expect(page.locator('.guest .chassis')).toHaveText('Pip')
+    await expect(page.locator('.guest strong')).toHaveAttribute('data-shine', '1')
     await guest.click('#leave-room')
     await page.click('#leave-room')
   } finally {
