@@ -21,6 +21,7 @@ import arcanaURL from '../assets/Arcana.png'
 import { fleet, frameCuts, payloadFrame } from './fleet'
 import riderURL from '../assets/Riders.png'
 import collectionsURL from '../assets/Collections.webp'
+import femaleHeadsURL from '../assets/FemaleHeads.webp'
 
 // Frames are registered at the ground, hips, chin, wing pin and bridge of the glasses.
 function part(sheet: Texture, x: number, y: number, w: number, h: number, px: number, py: number, scale: number) {
@@ -52,7 +53,7 @@ function steeringColumn() {
   return part(Texture.from(canvas), 0, 0, 112, 156, 0, 138, 0.5)
 }
 
-function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Texture) {
+function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Texture, femaleHeads: Texture) {
   const mounts = {} as Record<Mobile, ReturnType<typeof part>>
   for (const name of mobiles) {
     const [x, y, w, h, center, feet, , , scale] = fleet[name]
@@ -72,6 +73,13 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
   // Two rows each of heads, bodies and accessories. The monocle occupies the last cell.
   const piece = (i: number, px: number, py: number, scale: number) =>
     part(collections, (i % 5) * 336, Math.floor(i / 5) * 336, 336, 336, px, py, scale)
+  const male = [
+    part(riders, 12, 0, 390, 387, 232, 353, 0.54),
+    part(riders, 402, 0, 445, 387, 253, 353, 0.54),
+    part(riders, 848, 0, 406, 387, 217, 353, 0.54),
+    ...Array.from({ length: 10 }, (_, i) => piece(i, 194, 280, 0.72)),
+  ]
+  const female = male.map((_, i) => part(femaleHeads, (i % 5) * 352, Math.floor(i / 5) * 352, 352, 352, 206, 285, 0.7))
   return {
     column: steeringColumn(),
     mounts,
@@ -81,12 +89,7 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
       part(riders, 848, 406, 402, 391, 167, 253, 0.445),
       ...Array.from({ length: 10 }, (_, i) => piece(10 + i, 151, 210, 0.58)),
     ],
-    heads: [
-      part(riders, 12, 0, 390, 387, 232, 353, 0.54),
-      part(riders, 402, 0, 445, 387, 253, 353, 0.54),
-      part(riders, 848, 0, 406, 387, 217, 353, 0.54),
-      ...Array.from({ length: 10 }, (_, i) => piece(i, 194, 280, 0.72)),
-    ],
+    heads: (model: Outfit['model']) => (model === 'Female' ? female : male),
     wings: [
       part(riders, 0, 807, 405, 425, 358, 330, 0.415),
       part(riders, 409, 807, 431, 425, 365, 330, 0.415),
@@ -102,8 +105,8 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
       piece(28, 266, 249, 0.55),
     ],
     glasses: [
-      part(gear, 64, 56, 176, 78, 86, 37, 0.63),
-      part(gear, 320, 56, 176, 78, 86, 37, 0.65),
+      part(gear, 64, 56, 176, 78, 100, 37, 0.63),
+      part(gear, 320, 56, 176, 78, 100, 37, 0.65),
       piece(29, 292, 162, 0.19),
     ],
   }
@@ -119,7 +122,7 @@ export function riderLayers(art: Art, look: Outfit) {
     { part: art.cast.column, x: x + 34, y: y + 9 },
     { part: coats[look.coat], x, y },
     { part: wings[look.wings - 1], x: x - 34, y: y - 49 },
-    { part: heads[look.hat], x: x + 16, y: y - 71 },
+    { part: heads(look.model)[look.hat], x: x + 16, y: y - 71 },
     { part: glasses[look.eyes - 1], x: x + 40, y: y - 117 },
   ]
 }
@@ -377,6 +380,7 @@ export async function loadArt() {
     mounts,
     riders,
     collections,
+    femaleHeads,
     fragments,
     foliage,
     ordnance,
@@ -397,6 +401,7 @@ export async function loadArt() {
       vanguardURL,
       riderURL,
       collectionsURL,
+      femaleHeadsURL,
       fragmentsURL,
       plantsURL,
       ordnanceURL,
@@ -411,7 +416,7 @@ export async function loadArt() {
       ferryURL,
     ].map(texture),
   )
-  for (const sheet of [gear, mounts, riders, collections, fragments, foliage, ordnance, arcana, decor]) {
+  for (const sheet of [gear, mounts, riders, collections, femaleHeads, fragments, foliage, ordnance, arcana, decor]) {
     sheet.source.autoGenerateMipmaps = true
   }
   const maps = landscapes(sky, cliff, foliage, sun, sea, strata, decor, roost, wings, moon, ferry)
@@ -430,7 +435,7 @@ export async function loadArt() {
     drop: frame(108, 66, 285, 400),
     glint: frame(1124, 96, 309, 327),
   }
-  const layers = cast(mounts, riders, gear, collections)
+  const layers = cast(mounts, riders, gear, collections, femaleHeads)
   return { maps, shots, payloads: ammoSheets(ordnance, arcana), pieces: mountPieces(layers.mounts), cast: layers }
 }
 

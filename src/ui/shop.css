@@ -94,6 +94,24 @@ dialog.shop {
 .fitting {
   grid-template-rows: minmax(0, 1fr) 9em;
 }
+.try-on {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5em;
+}
+.models {
+  display: flex;
+  gap: 0.5em;
+}
+.models .button {
+  flex: 1;
+  min-width: 0;
+  padding: 0.15em;
+}
+.models canvas {
+  width: 1.8em;
+  height: 1.8em;
+}
 .stage {
   container-type: size;
   position: relative;
@@ -353,6 +371,11 @@ dialog.shop {
     grid-template-columns: 50% minmax(0, 1fr);
     gap: 0.6em;
     padding: 0.68em;
+  }
+  .models .button {
+    font-size: 1.2em;
+    min-height: 2.6em;
+    gap: 0.2em;
   }
   #gear-list {
     grid-template: repeat(4, 1fr) / 100%;

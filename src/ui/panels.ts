@@ -1,5 +1,5 @@
 import { CircleMinus, createElement } from 'lucide'
-import { collections, gear, mobiles, kits, mobileStats, type Outfit } from '../game/riders'
+import { collections, gear, mobiles, models, kits, mobileStats, type Outfit } from '../game/riders'
 import type { Match } from '../game/match'
 import { arenas, arenaIds, type ArenaId } from '../game/terrain'
 import { paintArena } from '../view/island'
@@ -67,7 +67,7 @@ const categories = {
   mobile: 'Mobiles',
 }
 type Category = keyof typeof categories
-type Slot = keyof Outfit
+type Slot = keyof typeof gear | 'mobile'
 const cosmetics = Object.keys(gear) as (keyof typeof gear)[]
 
 export function shop(
@@ -79,7 +79,14 @@ export function shop(
 ) {
   const look = { ...equipped }
   const { heads, coats, glasses, wings, mounts } = art.cast
-  const pieces = { hat: heads, coat: coats, eyes: [null, ...glasses], wings: [null, ...wings] }
+  const pieces = {
+    get hat() {
+      return heads(look.model)
+    },
+    coat: coats,
+    eyes: [null, ...glasses],
+    wings: [null, ...wings],
+  }
   let category: Category = open === 'shop' ? 'collections' : 'mobile'
 
   content(
@@ -92,7 +99,15 @@ export function shop(
     </header>
     <div class="shop-body">
       <section class="fitting frame">
-        <div class="stage">${portrait}<button class="pill" id="mount-name" aria-label="Choose mobile"><span></span><i data-lucide="chevron-right"></i></button></div>
+        <div class="try-on">
+          <div class="stage">${portrait}<button class="pill" id="mount-name" aria-label="Choose mobile"><span></span><i data-lucide="chevron-right"></i></button></div>
+          <div class="models" role="group" aria-label="Rider model">${models
+            .map(
+              model =>
+                `<button class="button"><canvas width="96" height="96" aria-hidden="true"></canvas>${model}</button>`,
+            )
+            .join('')}</div>
+        </div>
         <div id="gear-list"></div>
         <div id="ability" hidden>
           <div id="limits"></div><div id="ratings"></div>
@@ -127,6 +142,7 @@ export function shop(
   const tabs = panel.querySelectorAll<HTMLButtonElement>('[data-category]')
   const attacks = ability.querySelectorAll('button')
   const preview = panel.querySelector<HTMLCanvasElement>('.portrait')!
+  const modelButtons = panel.querySelectorAll<HTMLButtonElement>('.models button')
   const selected = (slot: Slot) => (slot === 'mobile' ? mobiles.indexOf(look.mobile) : look[slot])
 
   function tile(width: number, height = width) {
@@ -142,7 +158,7 @@ export function shop(
     button.className = 'choice pick'
     button.style.setProperty('--tint', color)
     const rider = tile(192)
-    paintPortrait(rider, { mobile: look.mobile, ...outfit }, art, 'rider')
+    paintPortrait(rider, { ...look, ...outfit }, art, 'rider')
     const strip = document.createElement('div')
     strip.className = 'set-pieces'
     const names = []
@@ -210,7 +226,11 @@ export function shop(
 
   function refresh() {
     paintPortrait(preview, look, art)
-    preview.setAttribute('aria-label', [look.mobile, ...cosmetics.map(s => gear[s][look[s]])].join(', '))
+    preview.setAttribute('aria-label', [look.model, look.mobile, ...cosmetics.map(s => gear[s][look[s]])].join(', '))
+    modelButtons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(look.model === models[i]))
+      paintTile(button.querySelector('canvas')!, heads(models[i])[look.hat].texture)
+    })
     byId('mount-name').querySelector('span')!.textContent = look.mobile
     if (category === 'mobile') {
       const kit = kits[look.mobile]
@@ -252,6 +272,12 @@ export function shop(
     refresh()
   }
 
+  modelButtons.forEach((button, i) => {
+    button.onclick = () => {
+      look.model = models[i]
+      browse(category)
+    }
+  })
   tabs.forEach(b => {
     b.onclick = () => browse(b.dataset.category as Category)
   })
