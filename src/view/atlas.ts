@@ -1,6 +1,6 @@
 import { Rectangle, Texture } from 'pixi.js'
 import { arenas, ART_HEIGHT, ART_WIDTH, MAP_SCALE } from '../game/terrain'
-import { mobiles, type Mobile, type Outfit, type Weapon } from '../game/riders'
+import { gear as wardrobe, mobiles, type Mobile, type Outfit, type Weapon } from '../game/riders'
 import { mountPieces } from './mount'
 import skyURL from '../assets/Bay.png'
 import cliffURL from '../assets/BayCliff.png'
@@ -18,8 +18,9 @@ import fragmentsURL from '../assets/Fragments.png'
 import vanguardURL from '../assets/Vanguard.png'
 import ordnanceURL from '../assets/Ordnance.png'
 import arcanaURL from '../assets/Arcana.png'
-import { fleet, frameCuts, payloadFrame } from './fleet'
+import { fleet, frameCuts, payloadFrame, seats } from './fleet'
 import riderURL from '../assets/Riders.png'
+import ridingURL from '../assets/Riding.webp'
 import collectionsURL from '../assets/Collections.webp'
 import femaleHeadsURL from '../assets/FemaleHeads.webp'
 import backdropsURL from '../assets/Backdrops.webp'
@@ -31,42 +32,28 @@ function part(sheet: Texture, x: number, y: number, w: number, h: number, px: nu
   return { texture, px, py, scale }
 }
 
-// The stem joins the shared handle grips to each saddle.
-function steeringColumn() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 112
-  canvas.height = 156
-  const ctx = canvas.getContext('2d')!
-  ctx.lineCap = ctx.lineJoin = 'round'
-  for (const [width, color] of [
-    [26, '#31162c'],
-    [15, '#75463a'],
-    [7, '#ffbc4c'],
-  ] as const) {
-    ctx.strokeStyle = color
-    ctx.lineWidth = width
-    ctx.beginPath()
-    ctx.moveTo(18, 138)
-    ctx.lineTo(87, 90)
-    ctx.lineTo(76, 29)
-    ctx.lineTo(101, 15)
-    ctx.stroke()
-  }
-  return part(Texture.from(canvas), 0, 0, 112, 156, 0, 138, 0.5)
-}
-
 function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Texture, femaleHeads: Texture) {
   const mounts = {} as Record<Mobile, ReturnType<typeof part>>
   for (const name of mobiles) {
     const [x, y, w, h, center, feet, , , scale] = fleet[name]
     const cut = frameCuts[name]
-    if (cut) {
+    if (cut || name === 'Sirocco') {
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d')!
       ctx.drawImage(sheet.source.resource, x, y, w, h, 0, 0, w, h)
-      ctx.clearRect(...cut)
+      if (cut) ctx.clearRect(...cut)
+      if (name === 'Sirocco') {
+        // Round the dorsal fin down to the saddle so it clears the pilot's chin.
+        const ridge = 'M219 68 Q276 51 332 85'
+        ctx.globalCompositeOperation = 'destination-out'
+        ctx.fill(new Path2D(ridge + ' L354 0 H140 V62 H219Z'))
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.strokeStyle = '#130f17'
+        ctx.lineWidth = 4
+        ctx.stroke(new Path2D(ridge))
+      }
       const isolated = Texture.from(canvas)
       isolated.source.autoGenerateMipmaps = true
       mounts[name] = part(isolated, 0, 0, w, h, center - x, feet - y, scale)
@@ -83,7 +70,6 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
   ]
   const female = male.map((_, i) => part(femaleHeads, (i % 5) * 352, Math.floor(i / 5) * 352, 352, 352, 206, 285, 0.7))
   return {
-    column: steeringColumn(),
     mounts,
     coats: [
       part(riders, 0, 406, 409, 391, 180, 253, 0.445),
@@ -114,19 +100,74 @@ function cast(sheet: Texture, riders: Texture, gear: Texture, collections: Textu
   }
 }
 
-export function riderLayers(art: Art, look: Outfit) {
+// Draw the cockpit rim and rein in saddle coordinates, independently of the pilot's lean.
+function fitting(path: string, colors: string[], width: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 576
+  canvas.height = 320
+  const ctx = canvas.getContext('2d')!
+  ctx.scale(2, 2)
+  ctx.translate(88, 56)
+  ctx.lineCap = 'round'
+  const shape = new Path2D(path)
+  colors.forEach((color, i) => {
+    ctx.strokeStyle = color
+    ctx.lineWidth = width - i * 4
+    ctx.stroke(shape)
+    ctx.translate(0, -1.5)
+  })
+  return part(Texture.from(canvas), 0, 0, 576, 320, 176, 112, 0.5)
+}
+
+function ridingPoses(sheet: Texture) {
+  // Each row packs two coats with three poses apiece, registered on a 512-unit artboard.
+  const cell = 288
+  const k = cell / 512
+  const pose = (column: number, px: number, py: number, scale: number, headX: number, headY: number) => ({
+    bodies: wardrobe.coat.map((_, coat) => {
+      const i = coat * 3 + column
+      return part(sheet, (i % 6) * cell, Math.floor(i / 6) * cell, cell, cell, px * k, py * k, scale / k)
+    }),
+    headX,
+    headY,
+  })
+  const styles = {
+    forward: pose(0, 274, 356, 0.44, 24, -55),
+    cockpit: pose(1, 282, 383, 0.43, 16, -66),
+    straddle: pose(2, 196, 341, 0.39, 34, -74),
+  }
+  const rim = fitting('M-62 -7 Q-55 12 -36 12 H39 Q60 12 67 -7', ['#1c1021', '#743412', '#c97b28', '#ffd77a'], 17)
+  const poses = {} as Record<Mobile, ReturnType<typeof pose> & { front?: ReturnType<typeof part> }>
+  for (const mobile of mobiles) {
+    const { pose, rein } = seats[mobile]
+    let front = pose === 'cockpit' ? rim : undefined
+    if (rein) {
+      const [x, y] = rein
+      front = fitting(`M86 -25 Q106 ${y * 0.52} ${x} ${y} a7 7 0 1 0 1 -1`, ['#241125', '#894427', '#ecad60'], 11)
+    }
+    poses[mobile] = { ...styles[pose], front }
+  }
+  return poses
+}
+
+export function riderLayers(art: Art, look: Outfit, mounted = true) {
   const { mounts, coats, heads, wings, glasses } = art.cast
   const [, , , , center, feet, seatX, seatY, scale] = fleet[look.mobile]
   const x = 256 + (seatX - center) * scale
   const y = 475 + (seatY - feet) * scale
-  return [
-    { part: mounts[look.mobile], x: 256, y: 475 },
-    { part: art.cast.column, x: x + 34, y: y + 9 },
-    { part: coats[look.coat], x, y },
-    { part: wings[look.wings - 1], x: x - 34, y: y - 49 },
-    { part: heads(look.model)[look.hat], x: x + 16, y: y - 71 },
-    { part: glasses[look.eyes - 1], x: x + 40, y: y - 117 },
-  ]
+  const seat = mounted ? art.poses[look.mobile] : undefined
+  const headX = x + (seat?.headX ?? 16)
+  const headY = y + (seat?.headY ?? -71)
+  return {
+    base: { part: mounts[look.mobile], x: 256, y: 475 },
+    layers: [
+      { part: (seat?.bodies ?? coats)[look.coat], x, y },
+      { part: wings[look.wings - 1], x: headX - 50, y: headY + 22 },
+      { part: heads(look.model)[look.hat], x: headX, y: headY },
+      { part: glasses[look.eyes - 1], x: headX + 24, y: headY - 46 },
+    ] as const,
+    seat,
+  }
 }
 
 export function paintPortrait(
@@ -139,17 +180,22 @@ export function paintPortrait(
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.save()
   ctx.imageSmoothingQuality = 'high'
-  const layers = riderLayers(art, look)
-  const hips = layers[2],
-    head = layers[4]
-  const extra = Math.max(0, head.part.py * head.part.scale - head.y + 8)
+  const { base, layers: pilot, seat } = riderLayers(art, look, crop === 'full')
+  const [hips, back, head] = pilot
+  const left = back.part ? back.part.px * back.part.scale - back.x + 4 : 0
+  const extra = Math.max(0, head.part.py * head.part.scale - head.y + 8, left * 2)
   const size = crop === 'face' ? 244 : crop === 'rider' ? 340 : 512 + extra
   ctx.scale(canvas.width / size, canvas.height / size)
   if (crop === 'face') ctx.translate(138 - head.x, 204 - head.y)
   else if (crop === 'rider') ctx.translate((look.wings ? 207 : 172) - hips.x, 274 - hips.y)
   else ctx.translate(extra / 2, extra)
-  const start = crop === 'face' ? 4 : crop === 'rider' ? 2 : 0
-  for (const { part, x, y } of layers.slice(start)) {
+  const layers =
+    crop === 'full'
+      ? [base, ...pilot, { part: seat?.front, x: hips.x, y: hips.y }]
+      : crop === 'face'
+        ? pilot.slice(2)
+        : pilot
+  for (const { part, x, y } of layers) {
     if (!part) continue
     const { texture, px, py, scale } = part
     const f = texture.frame
@@ -384,6 +430,7 @@ export async function loadArt(onProgress?: (loaded: number, total: number) => vo
     riders,
     collections,
     femaleHeads,
+    riding,
     backdrops,
     companions,
     fragments,
@@ -407,6 +454,7 @@ export async function loadArt(onProgress?: (loaded: number, total: number) => vo
       riderURL,
       collectionsURL,
       femaleHeadsURL,
+      ridingURL,
       backdropsURL,
       companionsURL,
       fragmentsURL,
@@ -433,6 +481,7 @@ export async function loadArt(onProgress?: (loaded: number, total: number) => vo
     riders,
     collections,
     femaleHeads,
+    riding,
     companions,
     backdrops,
     fragments,
@@ -481,6 +530,7 @@ export async function loadArt(onProgress?: (loaded: number, total: number) => vo
     scenes,
     payloads: ammoSheets(ordnance, arcana),
     pieces: mountPieces(layers.mounts),
+    poses: ridingPoses(riding),
     cast: layers,
   }
 }

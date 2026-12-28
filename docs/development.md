@@ -16,7 +16,7 @@ Run `pnpm verify` locally for the full test suite and a deployment dry run. No C
 | `pnpm build`        | Build the production game client and Worker locally without deploying      |
 | `pnpm verify`       | Run checks, tests and a Cloudflare deployment dry run                      |
 
-Playwright starts its own `pnpm dev` server on port 8791 with temporary room storage. You can leave your development server running.
+Local multiplayer rooms and match checkpoints are cleared when `pnpm dev` stops. Playwright starts its own `pnpm dev` server on port 8791, so you can leave your development server running.
 
 ## Automatic releases
 
