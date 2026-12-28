@@ -103,6 +103,7 @@ svg {
   pointer-events: none;
 }
 #game button,
+#home .volume,
 dialog {
   pointer-events: auto;
 }
