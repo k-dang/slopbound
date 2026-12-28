@@ -145,6 +145,34 @@ it('rejects wrong seats, stale shots, excessive movement, and unavailable items 
   expect(typeof command(data, board.side, fire, battle.opens + 3000)).toBe('string')
 })
 
+it('closes an idle lobby 15 minutes after the last join or accepted lobby action', () => {
+  const data = open()
+  const idle = 15 * 60_000
+  expect(nextDeadline(data)).toBe(idle)
+  join(data, data.view.code, guest, 1000)
+  expect(nextDeadline(data)).toBe(idle + 1000)
+  command(data, 1, { type: 'ready', ready: true, map: 'bay' }, 2000)
+  command(data, 1, { type: 'map', map: 'random' }, 3000)
+  disconnect(data, 0, 4000)
+  join(data, data.view.code, { type: 'resume', token: data.tokens[0] }, 5000)
+  expect(nextDeadline(data)).toBe(idle + 2000)
+  expect(expire(data, idle + 1999)).toBeUndefined()
+  expect(expire(data, idle + 2000)?.closed).toBe('Room closed due to inactivity')
+  expect(data.tokens).toEqual([])
+  expect(listing(data.view)).toBeUndefined()
+})
+
+it('ignores lobby inactivity during a match and starts a fresh timer when it ends', () => {
+  const data = duel()
+  const idle = 15 * 60_000
+  const battle = data.view.battle!
+  battle.deadline = idle + TURN_MS
+  expect(nextDeadline(data)).toBe(battle.deadline)
+  expect(expire(data, idle)).toBeUndefined()
+  command(data, 0, { type: 'surrender', match: battle.id }, idle + 1000)
+  expect(nextDeadline(data)).toBe(2 * idle + 1000)
+})
+
 it('holds a disconnected seat and resumes from the saved movement with the same time left', () => {
   const data = duel()
   const battle = data.view.battle!
