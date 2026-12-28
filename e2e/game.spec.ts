@@ -19,6 +19,23 @@ async function advance(page: Page, ms: number) {
   for (let left = ms; left > 0; left -= 100) await page.clock.fastForward(Math.min(left, 100))
 }
 
+test('pause volume survives mute and reload, including when set to zero', async ({ page }) => {
+  await startPractice(page, 'Bastion')
+  await page.keyboard.press('p')
+  const volume = page.getByRole('slider', { name: 'Volume' })
+  await volume.fill('35')
+  await volume.press('m')
+  await expect(volume).toHaveValue('0')
+  await page.getByRole('button', { name: 'Enable sound' }).click()
+  await expect(volume).toHaveValue('35')
+  await volume.press('Home')
+  await startPractice(page, 'Bastion')
+  await page.keyboard.press('p')
+  await expect(volume).toHaveValue('0')
+  await page.keyboard.press('m')
+  await expect(volume).toHaveValue('35')
+})
+
 test('wins a seeded solo game with two salvos and a super, then starts a clean rematch', async ({ page }) => {
   test.setTimeout(60_000)
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })

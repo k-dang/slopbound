@@ -42,7 +42,9 @@ async function start() {
   const hud = new BattleUI(world.art)
   const sound = new Sound()
   // Keep the original storage keys so existing profiles survive the title change.
-  sound.enabled = read('driftshot.sound') !== 'off'
+  const savedVolume = Number(read('slopbound.volume'))
+  let volume = savedVolume > 0 && savedVolume <= 100 ? savedVolume : 100
+  sound.setVolume(read('driftshot.sound') === 'off' ? 0 : volume / 100)
   const riderKeys = ['driftshot.rider', 'driftshot.second']
   const looks = [pilot, rival].map((fallback, i) => decodeRider(Number(read(riderKeys[i]) ?? -1), fallback))
   const packKeys = ['slopbound.items', 'slopbound.items.second']
@@ -68,6 +70,11 @@ async function start() {
   )
 
   function updateSettings() {
+    const slider = panel.querySelector<HTMLInputElement>('#volume')
+    if (slider) {
+      slider.value = String(sound.enabled ? volume : 0)
+      text(byId('volume-value'), slider.value + '%')
+    }
     const settings = [
       ['sound', sound.enabled ? 'volume-2' : 'volume-x', sound.enabled ? 'Mute sound' : 'Enable sound'],
       [
@@ -129,6 +136,7 @@ async function start() {
     const look = looks[side]
     save(riderKeys[side], String(riderId(look)))
     game?.outfit(look)
+    if (game) sound.prepare(game)
     online.equip()
     updateHome()
   }
@@ -182,6 +190,7 @@ async function start() {
     panel.close()
     pausedForHelp = false
     game = next
+    if (game) sound.prepare(game)
     byId('home').hidden = !!game || online.visible
     byId('battle').hidden = !game
     byId('battle').classList.toggle('online', !!online.duel)
@@ -201,6 +210,26 @@ async function start() {
     if (!game || game.phase === 'finished') return
     inputs.clear(game)
     pause(!!online.duel)
+    const slider = byId('volume') as HTMLInputElement
+    slider.oninput = () => {
+      sound.setVolume(slider.valueAsNumber / 100)
+      text(byId('volume-value'), slider.value + '%')
+    }
+    slider.onchange = () => {
+      setVolume(slider.valueAsNumber)
+      sound.play('click')
+    }
+    updateSettings()
+  }
+
+  function setVolume(value: number) {
+    if (value > 0 && value !== volume) {
+      volume = value
+      save('slopbound.volume', String(volume))
+    }
+    sound.setVolume(value / 100)
+    sound.unlock(game)
+    save('driftshot.sound', sound.enabled ? 'on' : 'off')
     updateSettings()
   }
 
@@ -236,10 +265,7 @@ async function start() {
         }
         break
       case 'sound':
-        sound.enabled = !sound.enabled
-        sound.unlock()
-        save('driftshot.sound', sound.enabled ? 'on' : 'off')
-        updateSettings()
+        setVolume(sound.enabled ? 0 : volume)
         break
       case 'fullscreen':
         if (document.fullscreenElement) void document.exitFullscreen()
@@ -318,7 +344,7 @@ async function start() {
     }
   }
 
-  window.addEventListener('pointerdown', () => sound.unlock(), { capture: true })
+  window.addEventListener('pointerdown', () => sound.unlock(game), { capture: true })
   document.addEventListener('click', event => {
     const b = (event.target as Element).closest('button')
     if (!b || b.disabled || b.dataset.hold) return
@@ -340,9 +366,10 @@ async function start() {
     close()
   })
   window.addEventListener('keydown', e => {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
+    if ((e.target instanceof HTMLInputElement && e.target.type !== 'range') || e.target instanceof HTMLSelectElement)
+      return
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
-    sound.unlock()
+    sound.unlock(game)
     if (e.code === 'KeyM') {
       act('sound')
       return
