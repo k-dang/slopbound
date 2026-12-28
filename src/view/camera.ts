@@ -1,4 +1,4 @@
-import { ELEVATION, RAD, STEP, type Match, type Point, type Shot } from '../game/match'
+import { RAD, STEP, type Match, type Point, type Shot } from '../game/match'
 import { clamp, distance, MAP_SCALE, WIDTH } from '../game/terrain'
 import { emitter, previousEmitter } from '../game/support'
 import { orbitHeight } from '../game/weather'
@@ -160,7 +160,8 @@ export class Camera {
     const dy = dial.y - cursor.y
     const r = distance(dx, dy)
     const angle = Math.atan2(dy, dx) / RAD
-    if (r < 3 || (!dragging && (angle < -6 || angle > 96 || r > dial.radius + 14))) return
-    return clamp(Math.round(angle), ELEVATION.min, ELEVATION.max)
+    const [min, max] = game.elevation()
+    if (r < 3 || (!dragging && (angle < min - 6 || angle > max + 6 || r > dial.radius + 14))) return
+    return angle
   }
 }

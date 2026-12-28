@@ -81,12 +81,12 @@ it('fires both salvos into the live terrain with a single delay and energy gain'
   release(m)
   expect(resolve(m)).toEqual(['signature', 'signature'])
   expect(m.terrain.revision).toBe(4)
-  expect([m.damage[1], m.active.hp, m.target.energy, m.target.readyAt]).toEqual([70, 40, 1, 176])
+  expect([m.damage[1], m.active.hp, m.target.energy, m.target.readyAt]).toEqual([62, 48, 1, 176])
   const n = duel('combo')
   n.arm('combo')
   release(n)
   expect(resolve(n)).toEqual(['signature', 'bolt'])
-  expect([n.damage[1], n.target.readyAt, n.target.weapon]).toEqual([72, 166, 'signature'])
+  expect([n.damage[1], n.target.readyAt, n.target.weapon]).toEqual([67, 166, 'signature'])
 })
 
 it('keeps a mixed follow-up visible after firing out of bounds', () => {
@@ -110,7 +110,7 @@ it('cancels only an unlaunched shot on knockout', () => {
   near.target.hp = 10
   near.target.x = 605
   near.select('bolt')
-  near.aim(8)
+  near.aim(10)
   near.arm('double')
   release(near, 61)
   expect(resolve(near)).toEqual(['bolt'])
@@ -158,7 +158,7 @@ it('trades HP or delay for extra damage and applies recovery only on release', (
     g.active.hp = 80
     g.arm(id)
     expect(g.active.hp).toBe(80)
-    release(g)
+    release(g, 140)
     expect(g.active.hp).toBe(expected)
     resolve(g)
     expect(g.damage[1]).toBe(id === 'power' || id === 'blood' ? 60 : 45)

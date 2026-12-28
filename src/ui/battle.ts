@@ -290,9 +290,10 @@ export class BattleUI {
       const selected = String(duel && !duel.mine ? p.weapon === weapon : game.item !== 'swap' && game.weapon === weapon)
       if (button.getAttribute('aria-pressed') !== selected) button.setAttribute('aria-pressed', selected)
       const attack = kits[mobile][weapon]
+      const range = game.elevation(weapon, p === game.active && game.item === 'combo', duel?.you).join('°–') + '°'
       const tip = locked
         ? attack.name + ' · Fire ' + (2 - p.energy) + ' more to charge'
-        : attack.name + ' · ' + attack.delay + ' delay · ' + attack.tip
+        : attack.name + ' · ' + range + ' · ' + attack.delay + ' delay · ' + attack.tip
       if (button.title !== tip) {
         button.title = tip
         button.setAttribute('aria-label', attack.name + (locked ? ' (' + p.energy + '/2)' : ''))

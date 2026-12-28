@@ -39,10 +39,11 @@ it.each(arenaIds)('matches CPU trials to live flight for all 48 weapons on %s', 
       const arena = new Terrain(map)
       m.mines.push({ x: 560, y: m.terrain.floor(560) - 12, owner: 1 })
       const snapshot = structuredClone([m.units, m.mines])
-      const trial = finish(new Volley(m, 45, 0.64, arena))
+      const angle = m.active.angle
+      const trial = finish(new Volley(m, angle, 0.64, arena))
       expect(m.terrain.revision).toBe(0)
       expect([m.units, m.mines]).toEqual(snapshot)
-      const actual = fire(m, 45, 0.64)
+      const actual = fire(m, angle, 0.64)
       expect(actual.blasts).toEqual(trial.blasts)
       expect(actual.damage).toEqual(trial.damage)
       expect(actual.positions).toEqual(trial.positions)
@@ -81,10 +82,10 @@ it('changes a shot only after it enters the weather column', () => {
 })
 
 it('adds one delayed strike per projectile and leaves room for later chain blasts', () => {
-  const base = fire(practice('Pip', 'super'), 48, 0.71)
+  const base = fire(practice('Pip', 'super'), 32, 0.77)
   const charged = practice('Pip', 'super')
   charged.setWeather('lightning')
-  const chain = fire(charged, 48, 0.71)
+  const chain = fire(charged, 32, 0.77)
   const bolts = chain.blasts.filter(b => b.weather)
   expect(bolts).toHaveLength(1)
   expect(bolts[0].effect).toBe('lightning')
@@ -94,7 +95,7 @@ it('adds one delayed strike per projectile and leaves room for later chain blast
 
   const rack = practice('Ruckus')
   rack.setWeather('lightning')
-  const volley = fire(rack, 40, 0.7)
+  const volley = fire(rack, 37, 0.71)
   expect(volley.blasts.filter(b => b.weather)).toHaveLength(6)
   expect(volley.latest.weatherDamage[1]).toBe(16)
 })
@@ -119,18 +120,18 @@ it('keeps both wings standing after four deep craters on Ember Roost', () => {
 })
 
 it('drops a rider through the lanterns and lets a high shot reach the deck through the opening', () => {
-  const m = practice('Bastion', 'bolt', 'moonwake')
+  const m = practice('Floe', 'bolt', 'moonwake')
   const x = m.target.x,
     deck = m.terrain.floor(x)
   expect(m.feet(1)).toBeLessThan(deck)
-  expect(fire(m, 28, 0.68).damage[1]).toBeGreaterThan(0)
+  expect(fire(m, 38, 0.59).damage[1]).toBeGreaterThan(0)
   expect(m.target.onArch).toBe(false)
   expect(m.feet(1)).toBe(deck)
   expect(m.fall[1]).toBeGreaterThan(150)
   expect(m.dropTime[1]).toBe(0)
   recover(m)
   expect(m.fall[1]).toBe(0)
-  expect(fire(m, 68, 0.73).damage[1]).toBeGreaterThan(0)
+  expect(fire(m, 65, 0.69).damage[1]).toBeGreaterThan(0)
 })
 
 it('shields a lower rider until the arch above is cut, independently of damage to the hull', () => {

@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { ELEVATION, RAD, STEP, type Match, type Point, type Shot } from '../game/match'
+import { RAD, STEP, type Match, type Point, type Shot } from '../game/match'
 import type { Mobile, Weapon } from '../game/riders'
 import { SWAP_TICKS } from '../game/flight'
 import type { Blast } from '../game/projectile'
@@ -70,8 +70,9 @@ export class Shots {
     const angle = game.active.angle * RAD
     g.position.set(x, y)
     g.scale.set(facing, 1)
-    const lo = -ELEVATION.max * RAD,
-      hi = -ELEVATION.min * RAD
+    const [min, max] = game.elevation()
+    const lo = -max * RAD,
+      hi = -min * RAD
     g.moveTo(0, 0)
       .arc(0, 0, r, lo, hi)
       .closePath()

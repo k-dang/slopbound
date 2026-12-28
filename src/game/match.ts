@@ -1,14 +1,13 @@
 import { clamp, Terrain, WIDTH, type ArenaId } from './terrain'
 import { cpuPack, items, packItems, starter, type Item, type PackedItem } from './items'
-import { kits, mobiles, pilot, rival, type Outfit, type Weapon } from './riders'
-import { HZ, STEP, Volley, muzzleFor } from './flight'
+import { kits, locomotion, mobiles, pilot, rival, type Outfit, type Weapon } from './riders'
+import { HZ, RAD, STEP, Volley, muzzleFor } from './flight'
 import type { Mine } from './projectile'
 import { onMine } from './ground'
 import { moonRecovery, weatherSequence, type Cell, type Weather } from './weather'
 
 export { HZ, RAD, STEP, type Point, type Shot } from './flight'
 export type { Weapon } from './riders'
-export const ELEVATION = { min: 8, max: 83 }
 const chargeRate = 0.55
 export const FULL_CHARGE = Math.ceil(HZ / chargeRate)
 const impactTicks = Math.ceil(1.18 * HZ)
@@ -117,10 +116,10 @@ export class Match {
     this.forecast =
       mode === 'practice' ? [{ kind: 'clear', x: WIDTH / 2 }] : Array.from({ length: 3 }, () => this.skies.next().value)
     this.units = [new Unit(left, first, 1, packs[0]), new Unit(right, other, -1, mode === 'solo' ? cpuPack : packs[1])]
-    if (this.terrain.arch)
-      this.units.forEach(unit => {
-        unit.onArch = true
-      })
+    this.units.forEach((unit, side) => {
+      unit.onArch = !!this.terrain.arch
+      unit.angle = clamp(unit.angle, ...this.elevation(unit.weapon, false, side))
+    })
     this.fuel = this.maxFuel
     if (mode === 'practice') this.refillPractice()
     this.baseWind = (this.random() % 17) - 8
@@ -156,6 +155,7 @@ export class Match {
     game.mines = structuredClone(state.mines)
     game.terrain.applyCuts(state.cuts)
     if (state.arch) game.terrain.arch?.applyCuts(state.arch)
+    game.clampAim()
     for (let i = 2; i <= state.turn; i += 2) game.advanceForecast()
     return game
   }
@@ -247,6 +247,19 @@ export class Match {
     return this.ground(side).floor(this.units[side].x)
   }
 
+  stance(side: number) {
+    const { x, facing, loadout } = this.units[side]
+    const motion = locomotion(loadout.mobile)
+    const offset = loadout.mobile === 'Helio' ? -11 : 0
+    const half = motion === 'roll' ? 17 : 24
+    const ground = this.ground(side)
+    const front = ground.floor(x + facing * (offset + half))
+    const back = ground.floor(x + facing * (offset - half))
+    const slope = clamp((front - back) / (2 * half), -0.43, 0.43)
+    const tilt = Math.atan(slope) * (motion === 'hover' || motion === 'swim' ? 0.54 : 1)
+    return { offset, slope, tilt }
+  }
+
   hitAge(side: number) {
     const v = this.volley
     const hit = v?.lastHit[side]
@@ -286,6 +299,7 @@ export class Match {
     const issue = this.itemIssue(id)
     if (issue) return issue
     this.armed = entry ?? { id, slot: -1, used: false }
+    this.clampAim()
   }
 
   outfit(look: Outfit) {
@@ -294,7 +308,6 @@ export class Match {
     const changed = unit.loadout.mobile !== look.mobile
     unit.loadout = { ...look }
     if (!changed) return
-    unit.weapon = 'signature'
     if (this.mode === 'practice') {
       this.refillPractice()
       this.fuel = this.maxFuel
@@ -305,21 +318,40 @@ export class Match {
       unit.shield = Math.min(unit.shield, kit.shield ?? 0)
       this.fuel = Math.min(this.fuel, kit.maxFuel)
     }
-    if (this.item && this.itemIssue(this.item)) this.armed = undefined
+    this.select('signature')
   }
 
   select(weapon: Weapon) {
     if (!this.ready || (weapon === 'super' && !this.superReady)) return
     this.active.weapon = weapon
+    this.clampAim()
     if (this.item && this.itemIssue(this.item)) this.armed = undefined
   }
 
+  elevation(weapon = this.active.weapon, combo = this.item === 'combo', side = this.side): [number, number] {
+    const kit = kits[this.units[side].loadout.mobile]
+    let [min, max] = kit[weapon].elevation
+    if (combo && weapon !== 'super') {
+      min = Math.max(kit.bolt.elevation[0], kit.signature.elevation[0])
+      max = Math.min(kit.bolt.elevation[1], kit.signature.elevation[1])
+    }
+    // Screen Y grows down, while positive launch angles point up.
+    const rise = Math.round(-this.stance(side).tilt / RAD)
+    return [min + rise, max + rise]
+  }
+
+  private clampAim(degrees = this.active.angle) {
+    this.active.angle = clamp(Math.round(degrees), ...this.elevation())
+  }
+
   aim(degrees: number) {
-    if (this.ready) this.active.angle = clamp(Math.round(degrees), ELEVATION.min, ELEVATION.max)
+    if (this.ready) this.clampAim(degrees)
   }
 
   turnAround() {
-    if (this.ready) this.active.facing = this.facing === 1 ? -1 : 1
+    if (!this.ready) return
+    this.active.facing = this.facing === 1 ? -1 : 1
+    this.clampAim()
   }
 
   positionTarget(x: number, onArch = !!this.terrain.arch?.hasGround(x)) {
@@ -360,6 +392,7 @@ export class Match {
       this.settle(this.side, start)
       return 'hit'
     }
+    this.clampAim()
     if (landing) this.settle(this.side, start)
     if (this.mines.some(m => m.owner !== this.side && onMine(this.terrain, m, dest, unit.onArch))) {
       this.volley = new Volley(this, 0, 0, this.terrain, true)
@@ -453,11 +486,13 @@ export class Match {
     const preferred = 33 + (this.random() % 29)
     const ground = new Terrain(this.terrain.id)
     let best = Infinity
-    let choice = { angle: 45, power: 0.85 }
+    const [min, max] = this.elevation(weapon, false, 1)
+    let choice = { angle: clamp(45, min, max), power: 0.85 }
     let trials = 0
-    for (let angle = 24; angle <= 72; angle += 6) {
+    for (let i = 0; i <= 8; i++) {
+      const angle = Math.round(min + ((max - min) * i) / 8)
       for (let power = 8; power <= 100; power += 2) {
-        // Three trials per tick fit all 423 into the 142-tick impact animation.
+        // Three trials per tick fit up to 423 into the 142-tick impact animation.
         if (trials && trials % 3 === 0) yield
         trials++
         ground.copyFrom(this.terrain)
@@ -499,6 +534,7 @@ export class Match {
     this.volley = undefined
     this.armed = undefined
     this.active.weapon = 'bolt'
+    this.clampAim()
     this.active.readyAt = Math.max(this.active.readyAt, this.target.readyAt - this.delay)
     this.nextTurn()
   }
@@ -545,13 +581,16 @@ export class Match {
     this.phase = 'aim'
     this.ticks = this.power = 0
     if (this.volley?.ambush) {
+      this.clampAim()
       if (this.item && this.itemIssue(this.item)) this.armed = undefined
       return
     }
     const next = this.nextSide
     this.active.readyAt += this.delay
-    if (this.mode !== 'practice' && this.active.weapon === 'super' && this.item !== 'swap')
+    if (this.mode !== 'practice' && this.active.weapon === 'super' && this.item !== 'swap') {
       this.active.weapon = 'signature'
+      this.clampAim()
+    }
     this.armed = undefined
     this.itemHP = 0
     this.current = next
@@ -569,6 +608,7 @@ export class Match {
       this.armed = this.plan.item
       this.wind = this.plan.wind
     } else if (this.mode !== 'practice') this.wind = (this.random() % 17) - 8
+    this.clampAim()
   }
 
   pressFire() {

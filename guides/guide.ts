@@ -12,23 +12,23 @@ type Study = [role: string, hue: string, power: number, terrain: number, basic: 
 
 // Each example is a real launch. Pick shots that show the trick, even when that
 // means leaving a mine on the ground instead of scoring a direct hit.
-const arc: Aim = [54, 68]
+const arc: Aim = [42, 66]
 const studies: Record<Mobile, Study> = {
-  Bastion: ['Twin-stage artillery', '#ffb269', 4, 5, arc, arc, arc],
-  Tinker: ['Mine layer', '#ffcd57', 4, 4, [52, 66], [54, 64], [56, 57]],
-  Ruckus: ['Rocket buggy', '#ff9185', 4, 4, [46, 66], [40, 70], [48, 66]],
-  Quarry: ['Burrowing pangolin', '#faac7a', 5, 4, [54, 71], [50, 56], [54, 71]],
-  Beacon: ['Airborne spotter', '#caa2ff', 4, 2, arc, [56, 69], arc],
-  Squall: ['Storm lion', '#ffd469', 4, 3, arc, arc, [48, 68]],
-  Rune: ['Shield hunter', '#6cecff', 4, 3, arc, [50, 66], arc],
+  Bastion: ['Twin-stage artillery', '#ffb269', 4, 5, [47, 66], arc, [47, 66]],
+  Tinker: ['Mine layer', '#ffcd57', 4, 4, arc, [42, 63], [42, 57]],
+  Ruckus: ['Rocket buggy', '#ff9185', 4, 4, [37, 69], [37, 71], [26, 75]],
+  Quarry: ['Burrowing pangolin', '#faac7a', 5, 4, [42, 69], [42, 54], [42, 69]],
+  Beacon: ['Airborne spotter', '#caa2ff', 4, 2, [46, 66], [46, 67], [46, 66]],
+  Squall: ['Storm lion', '#ffd469', 4, 3, [37, 67], [37, 68], [37, 68]],
+  Rune: ['Shield hunter', '#6cecff', 4, 3, arc, [42, 67], arc],
   Flux: ['Magnetic tug', '#70e7d2', 3, 2, arc, [40, 64], arc],
-  Helio: ['Solar battery', '#ffb653', 4, 3, [48, 68], [52, 71], arc],
+  Helio: ['Solar battery', '#ffb653', 4, 3, [48, 66], [48, 66], [43, 68]],
   Sirocco: ['Wind rider', '#ffa768', 5, 2, [50, 76], [50, 76], [50, 76]],
-  Pip: ['Seed juggler', '#aedf69', 4, 4, [54, 71], [48, 69], [48, 71]],
-  Rill: ['Twin jet orca', '#69d9ff', 4, 3, arc, [48, 67], [32, 71]],
-  Tumbler: ['Rolling trapper', '#e1a2ff', 4, 3, arc, [56, 67], [48, 60]],
-  Floe: ['Frost breaker', '#a1edff', 3, 3, [50, 66], [54, 70], [54, 70]],
-  Flare: ['Fire caller', '#ff9166', 5, 3, arc, [48, 64], arc],
+  Pip: ['Seed juggler', '#aedf69', 4, 4, [42, 69], [42, 70], [32, 77]],
+  Rill: ['Twin jet orca', '#69d9ff', 4, 3, [51, 67], [48, 67], [35, 70]],
+  Tumbler: ['Rolling trapper', '#e1a2ff', 4, 3, [52, 67], [52, 62], [48, 60]],
+  Floe: ['Frost breaker', '#a1edff', 3, 3, [50, 66], [54, 70], [52, 68]],
+  Flare: ['Fire caller', '#ff9166', 5, 3, [54, 68], [48, 64], [54, 68]],
   Sabre: ['Blade summoner', '#ffe086', 5, 2, [48, 68], [48, 68], [46, 66]],
 }
 
@@ -152,14 +152,14 @@ function launch() {
   const [angle, power] = studies[mobile].slice(4)[weapons.indexOf(weapon)] as Aim
   game = new Match('practice', 42, { ...pilot, mobile })
   game.wind = mobile === 'Sirocco' ? -3 : 0
-  game.aim(angle)
   game.select(weapon)
+  game.aim(angle)
   game.pressFire()
   game.power = power / 100
   game.releaseFire()
   elapsed = 0
   const wind = game.wind ? 'Wind 3 left' : 'Calm'
-  el('conditions').textContent = angle + '°  ·  ' + power + '%  ·  ' + wind
+  el('conditions').textContent = game.active.angle + '°  ·  ' + power + '%  ·  ' + wind
 }
 
 function attack(choice: Weapon) {

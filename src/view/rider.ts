@@ -1,29 +1,9 @@
 import { Container, Graphics, Sprite } from 'pixi.js'
-import type { Mobile, Outfit } from '../game/riders'
+import { locomotion, type Outfit } from '../game/riders'
 import { type Match, STEP } from '../game/match'
 import { SWAP_TICKS } from '../game/flight'
-import { clamp } from '../game/terrain'
 import { Mount } from './mount'
 import { type Art, riderLayers } from './atlas'
-
-function locomotion(mobile: Mobile) {
-  switch (mobile) {
-    case 'Bastion':
-    case 'Ruckus':
-    case 'Helio':
-    case 'Tumbler':
-      return 'roll'
-    case 'Rill':
-      return 'swim'
-    case 'Beacon':
-    case 'Sirocco':
-    case 'Flux':
-    case 'Flare':
-      return 'hover'
-    default:
-      return 'walk'
-  }
-}
 
 export class Rider {
   readonly root = new Container()
@@ -156,12 +136,7 @@ export class Rider {
     const tank = motion === 'roll',
       fish = motion === 'swim',
       walker = motion === 'walk'
-    const ground = game?.ground(side)
-    const center = mobile === 'Helio' ? x - facing * 11 : x
-    const half = tank ? 17 : 24
-    const front = ground?.floor(center + facing * half) ?? feet
-    const back = ground?.floor(center - facing * half) ?? feet
-    const slope = clamp((front - back) / (2 * half), -0.43, 0.43)
+    const { slope, tilt, offset } = game?.stance(side) ?? { slope: 0, tilt: 0, offset: 0 }
     const stride = (this.travel * facing) / (scale * this.art.cast.mounts[mobile].scale)
     const stroke = time * 3.6 + this.strokes / 7.5
     const swim = Math.sin(stroke)
@@ -183,7 +158,7 @@ export class Rider {
           : 1.7 * Math.sin(time * 3) - 6 * Math.cos(stride / 65 + 0.5) * this.speed
     this.root.position.set(x, feet)
     this.root.scale.set(facing * scale, scale)
-    const shadowX = ((center - x) * facing) / scale
+    const shadowX = offset / scale
     const dropping = game?.dropTime[side] ?? 0
     this.shadow.visible = !dropping
     this.shadow.position.set(shadowX, -3 + shadowX * slope)
@@ -196,7 +171,7 @@ export class Rider {
     )
     this.parts.rotation =
       dropping * 1.6 +
-      Math.atan(slope) * (tank || walker ? 1 : 0.54) +
+      tilt +
       ((pitch +
         2 * charge -
         (tank ? 4 : 9) * recoil +

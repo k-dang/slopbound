@@ -26,7 +26,7 @@ function duel() {
   return room
 }
 
-const shot: Fire = { type: 'fire', angle: 48, weapon: 'signature', charge: 138 }
+const shot: Fire = { type: 'fire', angle: 35, weapon: 'signature', charge: 138 }
 
 it('restores both terrain layers, riders and the weather stream and resolves the same shot as live playback', () => {
   for (const map of arenaIds) {
@@ -38,7 +38,7 @@ it('restores both terrain layers, riders and the weather stream and resolves the
       const copy = Match.restore(JSON.parse(JSON.stringify(game.checkpoint())))
       expect(copy.forecast).toEqual(game.forecast)
       expect(copy.wind).toBe(game.wind)
-      const action = i ? shot : { ...shot, slot: 0 }
+      const action = { ...shot, angle: game.active.angle, slot: i ? undefined : 0 }
       expect(play(game, action)).toBe(true)
       expect(play(copy, action)).toBe(true)
       const duration = copy.resolveAction()
@@ -73,6 +73,33 @@ it('allows one guest, protects the host controls, resets readiness and promotes 
   command(data, 0, { type: 'leave' }, 0)
   expect(view.players).toEqual([guest.profile])
   expect(data.tokens).toEqual([token])
+})
+
+it('checks the requested shot and both Mix Shot arcs before accepting an angle', () => {
+  const game = new Match('local', 42, pilot, rival, [['combo'], []])
+  game.select('bolt')
+  game.aim(47)
+  expect(game.arm('combo')).toBeUndefined()
+  expect(game.active.angle).toBe(42)
+  game.arm('combo')
+  expect(play(game, { ...shot, angle: 47 })).toBe(false)
+  expect(play(game, { ...shot, weapon: 'bolt', angle: 47, slot: 0 })).toBe(false)
+  expect(play(game, { ...shot, weapon: 'bolt', angle: 47 })).toBe(true)
+})
+
+it('restores a cut slope before validating the angle and reverses it on a stationary turn', () => {
+  const game = new Match('local', 42)
+  const x = game.active.x
+  game.terrain.crater(x - 17, game.feet(0), 24)
+  game.aim(90)
+  const high = game.active.angle
+  expect(high).toBeGreaterThan(50)
+  const copy = Match.restore(game.checkpoint())
+  expect(copy.active.angle).toBe(high)
+  expect(play(copy, { type: 'move', steps: 0, facing: -1 })).toBe(true)
+  expect(copy.active.angle).toBeLessThan(50)
+  expect(play(copy, { ...shot, angle: high })).toBe(false)
+  expect(play(game, { ...shot, angle: high })).toBe(true)
 })
 
 it('rejects wrong seats, stale shots, excessive movement, and unavailable items without changing the board', () => {
