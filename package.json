@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev",
+    "studio": "vp dev --mode studio --open /guides/",
     "check": "vp check",
     "fmt": "vp fmt",
     "test": "pnpm test:unit && pnpm test:browser",
     "test:unit": "vp test run",
     "test:browser": "playwright test",
     "build": "cf build",
-    "verify": "pnpm check && pnpm test && cf deploy --dry-run",
-    "guides": "vp build --mode guide"
+    "verify": "pnpm check && pnpm test && cf deploy --dry-run"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "6.0.0",
@@ -27,7 +27,6 @@
     "@types/node": "24.19.5",
     "cf": "1.4.0",
     "vite": "catalog:",
-    "vite-plugin-singlefile": "2.3.4",
     "vite-plus": "catalog:"
   },
   "engines": {

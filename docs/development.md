@@ -7,14 +7,14 @@ Run `pnpm verify` locally for the full test suite and a deployment dry run. No C
 | Command             | Purpose                                                                    |
 | ------------------- | -------------------------------------------------------------------------- |
 | `pnpm dev`          | Run the game and multiplayer services locally                              |
-| `pnpm check`        | Check formatting, lint and types across the game, Worker, guides and tests |
+| `pnpm studio`       | Start the local server and open Mobile Studio in your browser              |
+| `pnpm check`        | Check formatting, lint and types across the game, Worker, studio and tests |
 | `pnpm fmt`          | Format the repository                                                      |
 | `pnpm test`         | Run the unit tests followed by the browser tests                           |
 | `pnpm test:unit`    | Run simulation and room tests with Vitest                                  |
 | `pnpm test:browser` | Test all game modes in Chromium against an isolated local Worker           |
 | `pnpm build`        | Build the production game client and Worker locally without deploying      |
 | `pnpm verify`       | Run checks, tests and a Cloudflare deployment dry run                      |
-| `pnpm guides`       | Build the mobile guide with animated shot demonstrations                   |
 
 Playwright starts its own `pnpm dev` server on port 8791 with temporary room storage. You can leave your development server running.
 
@@ -37,9 +37,15 @@ After publishing, check that two devices can join a private room, play a turn, r
 
 To roll back, merge a revert into `main`. Reverting code does not revert saved room data, so check compatibility with existing rooms when changing the saved format.
 
-## Guides
+## Mobile Studio
 
-Open `guides/MobileGuide.html` after running `pnpm guides`. The reference library in `guides/ShotLibrary.html` needs no build.
+Run `pnpm studio` from the project root. The studio opens in your browser and updates as you edit the source. It runs independently of `pnpm dev`. Press Ctrl+C in the terminal to stop it.
+
+Select a mobile and a shot to compare it with its GunBound clip, diagram and aiming tips. The studio loads the selected clip from the local server. Use the buttons below the footage to pause at key moments. Projectile GIFs and links to full videos and other sources require an internet connection.
+
+Every mobile uses the game's practice renderer. Bastion's super and Quarry's burrow use the slopes on Shell Shoals to match the clips' high arcs. The other examples use Windmill Bay. **Follow 2×** tracks the shot up close and **Trajectory** shows its path. The studio measures each launch and adjusts playback to line up events such as splits and impacts with the reference footage. The game clock shows elapsed time since firing.
+
+Each example uses the game's aiming limits, terrain, wind and target placement. The conditions below the shot show the range in world units and any modifiers. Orbit weather supplies the extra green beam in clips that show Thor. Flux uses Double Tap for the two pulls in J.D.'s second shot.
 
 ## Multiplayer
 
@@ -66,6 +72,6 @@ Moon’s browser replays the accepted shot. Both browsers then apply the board s
 ## Artwork
 
 - **Maps** — Align the terrain with the 1,600 × 900 artwork. Use world coordinates for spawn points.
-- **Mobiles** — The game and guide share sprite frames and pivots. Keep projectile sprites in roster order.
+- **Mobiles** — The game and studio share sprite frames and pivots. Keep projectile sprites in roster order.
 - **Riders** — Each hat includes the rider’s face. Keep both models in the same hat order and align their eyes with the shared glasses.
 - **Avatar effects** — Keep effect slots, widths and choice order stable in `src/game/riders.ts`. Saved looks and online rooms share the same numeric IDs. `Backdrops.webp` has six scenes in a three-column grid. `Companions.webp` holds the three companions and Teleport icon.

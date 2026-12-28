@@ -2,11 +2,21 @@ import type { Weapon } from './riders'
 
 export const HZ = 120
 export const STEP = 1 / HZ
+export const ARM_TICKS = 2 * HZ
+export const TRAIL_TICKS = 54
+export const BRAID_TICKS = 112
 export const RAD = Math.PI / 180
 export type Point = { x: number; y: number }
 
 // A projectile and all its delayed effects belong to the same launch, even in Mix Shot.
-export type Launch = { weapon: Weapon; muzzle: Point; tick: number; damage: number[]; weatherDamage: number[] }
+export type Launch = {
+  weapon: Weapon
+  muzzle: Point
+  tick: number
+  damage: number[]
+  weatherDamage: number[]
+  bladeHit?: boolean
+}
 export type Payload = Point & { launch: Launch }
 
 export type Beam = Payload & {
@@ -19,10 +29,10 @@ export type Beam = Payload & {
 export type Mine = Point & { owner: number }
 export type Burst = {
   weather?: boolean
-  effect?: 'mine' | 'frost' | 'drain' | 'dispel' | 'field' | 'pull' | 'push' | 'laser' | 'lightning'
+  effect?: 'primer' | 'mine' | 'frost' | 'drain' | 'dispel' | 'field' | 'pull' | 'push' | 'laser' | 'lightning'
   from?: Point
 }
-export type Blast = Point & Burst & { tick: number; radius: number }
+export type Blast = Point & Burst & { tick: number; radius: number; crater: number; weapon: Weapon }
 export type Fuse =
   | (Payload & {
       tick: number

@@ -1,10 +1,12 @@
 import type { Volley } from './flight'
 import type { Mobile, Weapon } from './riders'
-import { HZ, RAD, Shot, STEP } from './projectile'
+import { ARM_TICKS, HZ, RAD, Shot, STEP } from './projectile'
 import { bite, magnet, roll, walk } from './ground'
 import { support, weatherImpact } from './support'
 import { crossWeather } from './weather'
 import { clamp, HEIGHT, WIDTH } from './terrain'
+
+const WATER_CHANGE = 2.4
 
 export function physical(mobile: Mobile, weapon: Weapon) {
   if (mobile === 'Floe') return weapon === 'bolt'
@@ -20,7 +22,9 @@ export function deploy(v: Volley, origin: Shot) {
   const aim = Math.atan2(origin.vy, origin.vx * v.facing)
   let count = 1,
     spread = 0,
-    scatter = 0
+    scatter = 0,
+    interval = 0,
+    group = 1
   switch (mobile) {
     case 'Tinker':
       count = basic ? 3 : burst ? 1 : 2
@@ -28,34 +32,32 @@ export function deploy(v: Volley, origin: Shot) {
       break
     case 'Ruckus':
       count = basic ? 4 : burst ? 9 : 6
-      spread = basic ? 3.2 : burst ? 2.65 : 3.8
-      scatter = basic ? 0.022 : burst ? 0.014 : 0.021
+      group = weapon === 'signature' ? 3 : 1
+      interval = burst ? 12 : 24
+      // Each grenade trio leaves on the same heading at three different speeds.
+      spread = basic ? 2.4 : burst ? 1.15 : 0
+      scatter = basic ? 0.033 : burst ? 0 : 0.076
       break
     case 'Flare':
       if (weapon === 'signature') {
         count = 4
-        spread = 4
-        scatter = 0.026
+        group = 2
+        interval = 42
       }
       break
     case 'Sirocco':
       if (weapon === 'signature') {
         count = 4
-        spread = 0.54
-        scatter = 0.007
+        interval = 5
       }
       break
     case 'Tumbler':
-      if (weapon === 'signature') {
-        count = 4
-        spread = 1.5
-        scatter = 0.023
-      }
+      if (weapon === 'signature') count = 4
       break
     case 'Beacon':
       if (weapon === 'signature') {
         count = 3
-        scatter = 0.035
+        interval = 24
       }
       break
     case 'Pip':
@@ -65,13 +67,19 @@ export function deploy(v: Volley, origin: Shot) {
     case 'Rill':
       if (weapon === 'signature') count = 2
   }
+  // Grenades repeat the same three-way fan. The two fire streams each get a follow-up.
+  const lanes = group > 1 ? group : count
   for (let i = 0; i < count; i++) {
-    const lane = i - (count - 1) / 2
+    // Interleave the three rows of the rocket rack as it empties.
+    const index = mobile === 'Ruckus' && burst ? (i % 3) * 3 + Math.floor(i / 3) : i
+    const lane = (index % lanes) - (lanes - 1) / 2
     const angle = aim + lane * spread * RAD
     const velocity = speed * (1 + lane * scatter)
     const s = new Shot(origin, v.facing * velocity * Math.cos(angle), velocity * Math.sin(angle), origin.launch)
     s.lane = lane
-    v.shots.push(s)
+    if (mobile === 'Flare') s.vx *= 1 + lane * 0.14
+    if (mobile === 'Tumbler') s.vy *= 1 + lane * 0.046
+    v.release(s, Math.floor(i / group) * interval)
   }
 }
 
@@ -81,18 +89,28 @@ function weave(v: Volley, s: Shot) {
   let x = 0,
     y = 0
   if (v.mobile === 'Tinker') {
-    const a = t * 10 + (s.lane * Math.PI * 2) / 3
-    const r = 30 * Math.min(1, t * 5)
+    const a = t * 15 + (s.lane * Math.PI * 2) / 3
+    const r = 16 * Math.min(1, t * 6)
     x = Math.cos(a) * r
     y = Math.sin(a) * r
   } else if (v.mobile === 'Pip') {
-    const r = 49 * s.lane * Math.min(1, t * 6)
-    x = Math.sin(t * 5.5) * r
-    y = Math.cos(t * 5.5) * r
+    // The seeds open along the firing direction, then stack vertically.
+    const r = 82 * s.lane * Math.min(1, t / 0.64)
+    x = Math.cos(t * 2.7) * r
+    y = Math.sin(t * 2.7) * r
   } else {
-    const radius = v.mobile === 'Rill' ? 46 * clamp((2.4 - t) / 1.35, 0, 1) : 33
-    y = s.lane * 2 * radius * Math.sin(t * 8)
-    x = y * 0.42
+    // Weave across the flight path, so a steep shot winds from side to side too.
+    let halfTurns = t / 0.235
+    let radius = 33
+    if (v.mobile === 'Rill') {
+      // One long opening loop, then quick crossings and a smooth final convergence.
+      halfTurns = Math.min(1, t / 0.44) + clamp((t - 0.44) / 0.22, 0, 6.5)
+      radius = 53 * clamp((WATER_CHANGE - t) / 0.55, 0, 1)
+    }
+    const wave = s.lane * 2 * radius * Math.sin(Math.PI * halfTurns)
+    const speed = Math.max(1, Math.hypot(s.vx, s.vy))
+    x = (-s.vy * wave) / speed
+    y = (Math.abs(s.vx) * wave) / speed
   }
   s.x += v.facing * (x - s.offsetX)
   s.y += y - s.offset
@@ -149,7 +167,7 @@ function traceTerrain(v: Volley, s: Shot, fromX: number, fromY: number) {
 function splitWater(v: Volley, s: Shot) {
   for (let i = 0; i < 6; i++) {
     const lane = i - 2.5
-    const drop = new Shot(s, s.vx + v.facing * lane * 52, s.vy + 50 - Math.abs(lane) * 30, s.launch)
+    const drop = new Shot(s, s.vx - v.facing * lane * 18, s.vy + lane * 48, s.launch)
     drop.triggered = true
     drop.charged = s.charged
     drop.force = s.force
@@ -203,10 +221,10 @@ export function advancePayload(v: Volley, s: Shot) {
   // A fireball summoned just outside the map can still enter from the side.
   if (s.x < 0 || s.x >= WIDTH) return false
   if (burst && !s.triggered) {
-    if ((mobile === 'Bastion' && s.ticks >= HZ * 2) || (mobile === 'Sirocco' && s.ticks >= HZ * 2.2)) {
+    if ((mobile === 'Bastion' || mobile === 'Sirocco') && s.ticks >= ARM_TICKS) {
       s.triggered = true
       v.mark(s, 'split')
-    } else if (mobile === 'Rill' && s.ticks >= HZ * 1.8) {
+    } else if (mobile === 'Rill' && s.ticks >= HZ * WATER_CHANGE) {
       splitWater(v, s)
       return true
     } else if (mobile === 'Beacon') {
@@ -234,7 +252,7 @@ export function advancePayload(v: Volley, s: Shot) {
     return true
   }
   if (mobile === 'Bastion' && weapon === 'signature' && !s.triggered) {
-    v.blast(s, 19, 94, 58)
+    v.blast(s, 19, 94, 58, { effect: 'primer' })
     s.triggered = true
     s.impactTick = s.ticks
     s.vx *= 0.72
@@ -293,7 +311,7 @@ function impact(v: Volley, s: Shot, basic: boolean) {
     case 'Pip':
       if (burst) {
         v.blast(s, 17, 116, 54)
-        for (let i = 1; i <= 3; i++) v.schedule(s, 'chain', i * 17)
+        for (let i = 1; i <= 3; i++) v.schedule(s, 'chain', i * 34)
       } else v.blast(s, basic ? 32 : 17, 97, basic ? 62 : 40)
       break
     case 'Rill':

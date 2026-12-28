@@ -53,7 +53,7 @@ test('wins a seeded solo game with two salvos and a super, then starts a clean r
   await expect(sky).toHaveText('Clear')
   await expect(hp).toHaveText(['67', '57'])
   await expect(page.locator('.team b')).toHaveText(['67', '57'])
-  await fire(1300)
+  await fire(1250)
   await expect(sky).toHaveText('Lightning')
   await expect(page.locator('#weather')).toHaveAccessibleName('Wind 5 left')
   await expect(hp).toHaveText(['67', '39'])

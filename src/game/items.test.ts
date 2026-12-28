@@ -195,7 +195,7 @@ it('enlarges craters independently of damage and adds one delayed strike per vol
   expect(dig.damage).toEqual(plain.damage)
   expect(dig.terrain.floor(dig.target.x)).toBeGreaterThan(plain.terrain.floor(plain.target.x))
   const blasts = storm.volley!.blasts
-  expect(blasts.map(b => b.effect)).toEqual([undefined, undefined, 'lightning'])
+  expect(blasts.map(b => b.effect)).toEqual(['primer', undefined, 'lightning'])
   expect(blasts[2].tick).toBeGreaterThan(blasts[1].tick)
   expect(storm.damage[1]).toBe(plain.damage[1] + 16)
   expect(storm.active.items.some(p => p.used)).toBe(false)

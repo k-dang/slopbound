@@ -16,6 +16,7 @@ type Phase = 'aim' | 'charge' | 'flight' | 'impact' | 'finished'
 export type Cue =
   | 'swap'
   | 'launch'
+  | 'round'
   | 'skip'
   | 'dig'
   | 'stick'
