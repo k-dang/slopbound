@@ -1,6 +1,7 @@
 import tuning from '../game-feel.tuning.json'
 import type { Portraits } from '../view/portraits'
 import type { Match } from '../game/match'
+import { MAX_VOLLEY_DAMAGE } from '../game/flight'
 import { arenas, arenaIds, type ArenaId } from '../game/terrain'
 import { paintArena } from '../view/island'
 import type { Art } from '../view/atlas'
@@ -81,8 +82,9 @@ export function help() {
       <dl>
         <dt>Online duels</dt><dd>You have 20 seconds per turn. Miss three turns in a row and you forfeit.</dd>
         <dt>Delay</dt><dd>The rider with less total delay goes next. A quick shot can earn another turn. Ties pass to the other rider.</dd>
-        <dt>Sudden ×2</dt><dd>In solo matches and duels, damage doubles starting in round six.</dd>
-        <dt>Health &amp; shields</dt><dd>The blue shield absorbs damage before you lose HP. It recovers up to 5 points on your turn.</dd>
+        <dt>Damage limit</dt><dd>One attack deals at most ${MAX_VOLLEY_DAMAGE} damage per rider, including follow-up shots and weather strikes.</dd>
+        <dt>Sudden ×2</dt><dd>In solo matches and duels, damage doubles starting in round six. The damage limit still applies.</dd>
+        <dt>Health &amp; shields</dt><dd>The blue shield absorbs damage before you lose HP. It recovers up to 3 points on your turn.</dd>
       </dl>
     </section>
     <button class="button primary" data-action="close">Got it</button>`,

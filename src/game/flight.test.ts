@@ -67,7 +67,7 @@ it('changes a shot only after it enters the weather column', () => {
   const normal = shoot('clear')
   const force = shoot('force')
   expect(force.blasts).toEqual(normal.blasts)
-  expect(normal.damage[1]).toBe(32)
+  expect(normal.damage[1]).toBe(18)
   expect(force.damage[1]).toBeGreaterThan(normal.damage[1])
   expect(force.damage[1]).toBeLessThanOrEqual(Math.round(normal.damage[1] * 1.4))
   const folded = shoot('tornado')
@@ -92,6 +92,8 @@ it('adds one delayed strike per projectile and leaves room for later chain blast
   expect(bolts[0].effect).toBe('lightning')
   expect(bolts[0].tick).toBeGreaterThan(chain.blasts[0].tick)
   expect(bolts[0].tick).toBeLessThan(chain.blasts.at(-1)!.tick)
+  expect(base.damage[1]).toBe(49)
+  expect(chain.latest.weatherDamage[1]).toBe(16)
   expect(chain.damage[1]).toBe(base.damage[1] + 16)
 
   const rack = practice('Ruckus')
@@ -178,7 +180,7 @@ it('leaves the Sunspire furnace standing when the same blasts break a shoulder',
   }
   expect(deck.hasGround(shoulder)).toBe(false)
   expect(deck.hasGround(furnace)).toBe(true)
-  expect(fire(practice('Bastion', 'bolt', 'sunspire'), 40, 0.67).damage[1]).toBe(32)
+  expect(fire(practice('Bastion', 'bolt', 'sunspire'), 40, 0.67).damage[1]).toBe(18)
 })
 
 it('cuts a low shot through the center stone on Shell Shoals, while a high arc clears it', () => {
@@ -186,8 +188,8 @@ it('cuts a low shot through the center stone on Shell Shoals, while a high arc c
   expect(fire(m, 18, 1).damage[1]).toBe(0)
   expect(m.terrain.floor(WIDTH / 2)).toBeGreaterThan(m.terrain.base.surface[WIDTH / 4])
   recover(m)
-  expect(fire(m, 18, 1).damage[1]).toBe(32)
-  expect(fire(practice('Bastion', 'bolt', 'shoals'), 40, 0.73).damage[1]).toBe(32)
+  expect(fire(m, 18, 1).damage[1]).toBe(18)
+  expect(fire(practice('Bastion', 'bolt', 'shoals'), 40, 0.73).damage[1]).toBe(18)
 })
 
 it('lets rounds fall through a channel and repairs the central ledge without filling either channel', () => {
@@ -335,14 +337,14 @@ it('hits from below when Quarry aims short, and lets only the phase shot hit thr
   expect(v.focus.trail[0]).toEqual({ x: entry.x, y: entry.y })
   expect(v.focus.trail.some(p => p.y > entry.y + 50)).toBe(true)
   expect(v.blasts[0].x).toBeGreaterThan(entry.x + 120)
-  expect(v.damage[1]).toBeGreaterThan(40)
+  expect(v.damage[1]).toBe(29)
   const blocked = (weapon: Weapon) => {
     const m = practice('Quarry', weapon)
     m.terrain.heights.fill(350, 350, 410)
     return finish(new Volley(m, 25, 0.83))
   }
   expect(blocked('bolt').damage[1]).toBe(0)
-  expect(blocked('super').damage[1]).toBeGreaterThan(50)
+  expect(blocked('super').damage[1]).toBe(46)
 })
 
 it('tests secondary paths against cover and uses a different origin for each support weapon', () => {
@@ -476,7 +478,7 @@ it('pulls toward a landing, and knocks a healthy rider through a narrow hole alo
   expect(n.terrain.hasGround(n.target.x)).toBe(true)
 })
 
-it('strips shields outside direct damage range and restores only five points on the next turn', () => {
+it('strips shields outside direct damage range and restores only three points on the next turn', () => {
   const m = new Match('local', 42, { ...pilot, mobile: 'Rune' }, { ...rival, mobile: 'Helio' })
   m.active.energy = 2
   m.select('super')
@@ -484,9 +486,9 @@ it('strips shields outside direct damage range and restores only five points on 
   fire(m, 48, 0.61)
   expect([m.target.shield, m.target.hp, m.active.shield]).toEqual([0, 85, 20])
   recover(m)
-  expect([m.side, m.active.shield]).toEqual([1, 5])
+  expect([m.side, m.active.shield]).toEqual([1, 3])
   m.outfit({ ...rival, mobile: 'Rune' })
-  expect(m.active.shield).toBe(5)
+  expect(m.active.shield).toBe(3)
 })
 
 it('stacks frost for later physical shots and changes Floe’s release height', () => {
@@ -502,8 +504,8 @@ it('stacks frost for later physical shots and changes Floe’s release height', 
   m.select('bolt')
   expect(m.muzzle.y).toBeLessThan(low - 32)
   const v = new Volley(m, 25, 0.7)
-  v.blast({ x: m.target.x, y: m.terrain.floor(m.target.x) - 40 }, 34, 100, 0)
-  expect(v.damage[1]).toBe(46)
+  v.blast({ x: m.target.x, y: m.terrain.floor(m.target.x) - 40 }, 20, 100, 0)
+  expect(v.damage[1]).toBe(27)
 })
 
 it('allows consecutive CPU shots when the opening super costs more time, then returns control', () => {

@@ -1,10 +1,10 @@
 export const CAPACITY = 6
 
 export const items = {
-  double: { name: 'Double Tap', slots: 2, delay: 65, tip: 'Fire the same weapon twice, one second apart.' },
-  combo: { name: 'Mix Shot', slots: 2, delay: 55, tip: 'Fire 1 then 2, or 2 then 1, one second apart.' },
+  double: { name: 'Double Tap', slots: 2, delay: 65, tip: 'Fire weapon 1 or 2 twice, one second apart.' },
+  combo: { name: 'Mix Shot', slots: 2, delay: 30, tip: 'Fire 1 then 2, or 2 then 1, one second apart.' },
   blood: { name: 'Blood Rush', slots: 1, delay: 0, tip: 'Spend 8 HP for 33% more damage. Requires 9 HP.' },
-  power: { name: 'Overload', slots: 1, delay: 80, tip: 'Deal 33% more damage without spending HP.' },
+  power: { name: 'Overload', slots: 1, delay: 17, tip: 'Deal 33% more damage without spending HP.' },
   dig: { name: 'Excavator', slots: 1, delay: 50, tip: 'Cut 25% larger craters. Break the rock under a rider.' },
   spark: {
     name: 'Storm Call',

@@ -85,12 +85,33 @@ it('fires both salvos into the live terrain with a single delay and energy gain'
   release(m)
   expect(resolve(m)).toEqual(['signature', 'signature'])
   expect(m.terrain.revision).toBe(4)
-  expect([m.damage[1], m.active.hp, m.target.energy, m.target.readyAt]).toEqual([62, 48, 1, 176])
+  expect([m.damage[1], m.active.hp, m.target.energy, m.target.readyAt]).toEqual([37, 73, 1, 176])
   const n = duel('combo')
   n.arm('combo')
   release(n)
   expect(resolve(n)).toEqual(['signature', 'bolt'])
-  expect([n.damage[1], n.target.readyAt, n.target.weapon]).toEqual([67, 166, 'signature'])
+  expect([n.damage[1], n.target.readyAt, n.target.weapon]).toEqual([39, 141, 'signature'])
+})
+
+it('prevents Double Tap with a super in either selection order', () => {
+  const m = duel('double')
+  m.active.energy = 2
+  m.arm('double')
+  m.select('super')
+  expect(m.item).toBeUndefined()
+  expect(m.arm('double')).toContain('weapon 1 or 2')
+  expect(m.active.items[0].used).toBe(false)
+})
+
+it('shares the damage limit across both launches of a sudden-death double shot', () => {
+  const m = duel('double')
+  m.turn = 10
+  const defender = m.target
+  m.arm('double')
+  release(m, 136)
+  expect(resolve(m)).toEqual(['signature', 'signature'])
+  expect(m.damage[1]).toBe(80)
+  expect(defender.hp).toBe(30)
 })
 
 it('keeps a mixed follow-up visible after firing out of bounds', () => {
@@ -142,7 +163,7 @@ it('keeps the first weapon’s effects and muzzle when Mix Shot switches to the 
   expect(v.latest.muzzle.y).toBeLessThan(first.muzzle.y)
   resolve(m)
   expect(v.blasts.map(b => b.effect)).toEqual(['frost', undefined])
-  expect(v.damage[1]).toBe(68)
+  expect(v.damage[1]).toBe(40)
 })
 
 it('trades HP or delay for extra damage and applies recovery only on release', () => {
@@ -165,7 +186,7 @@ it('trades HP or delay for extra damage and applies recovery only on release', (
     release(g, 140)
     expect(g.active.hp).toBe(expected)
     resolve(g)
-    expect(g.damage[1]).toBe(id === 'power' || id === 'blood' ? 60 : 45)
+    expect(g.damage[1]).toBe(id === 'power' || id === 'blood' ? 36 : 27)
   }
 })
 

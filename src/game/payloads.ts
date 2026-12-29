@@ -150,7 +150,7 @@ function traceTerrain(v: Volley, s: Shot, fromX: number, fromY: number) {
       v.exit = { shot: s, tick: v.ticks }
       v.mark(s, 'exit')
       weatherImpact(v, s)
-      v.blast(s, 48, 119, 83)
+      v.blast(s, 29, 119, 83)
       return true
     }
     // Keep the entry height and direction when shooting up through a bank.
@@ -252,7 +252,7 @@ export function advancePayload(v: Volley, s: Shot) {
     return true
   }
   if (mobile === 'Bastion' && weapon === 'signature' && !s.triggered) {
-    v.blast(s, 19, 94, 58, { effect: 'primer' })
+    v.blast(s, 11, 94, 58, { effect: 'primer' })
     s.triggered = true
     s.impactTick = s.ticks
     s.vx *= 0.72
@@ -269,28 +269,28 @@ function impact(v: Volley, s: Shot, basic: boolean) {
   const { mobile, burst } = v
   switch (mobile) {
     case 'Bastion':
-      if (basic) v.blast(s, 32, 131, 94)
-      else if (burst) v.blast(s, s.triggered ? 62 : 34, s.triggered ? 149 : 100, s.triggered ? 106 : 65)
-      else v.blast(s, 26, 108, 70)
+      if (basic) v.blast(s, 18, 131, 94)
+      else if (burst) v.blast(s, s.triggered ? 46 : 25, s.triggered ? 149 : 100, s.triggered ? 106 : 65)
+      else v.blast(s, 16, 108, 70)
       break
     case 'Tinker':
-      if (basic) v.blast(s, 12, 92, 62)
-      else if (burst) v.blast(s, 59, 146, 95)
+      if (basic) v.blast(s, 7, 92, 62)
+      else if (burst) v.blast(s, 44, 146, 95)
       else {
         v.schedule(s, 'plant', 23)
         v.mark(s, 'stick')
       }
       break
     case 'Ruckus':
-      v.blast(s, basic ? 11 : burst ? 10 : 9, basic ? 87 : 94, basic ? 40 : burst ? 42 : 38)
+      v.blast(s, basic ? 6 : burst ? 8 : 6, basic ? 87 : 94, basic ? 40 : burst ? 42 : 38)
       break
     case 'Quarry':
-      v.blast(s, burst ? 61 : 33, burst ? 133 : 99, burst ? 78 : 64)
+      v.blast(s, burst ? 46 : 20, burst ? 133 : 99, burst ? 78 : 64)
       break
     case 'Beacon':
     case 'Flux':
       if (basic) {
-        v.blast(s, mobile === 'Beacon' ? 20 : 18, 99, 49)
+        v.blast(s, mobile === 'Beacon' ? 12 : 11, 99, 49)
         v.schedule(s, 'echo', 25)
       } else if (mobile === 'Flux') magnet(v, s)
       else support(v, s)
@@ -301,32 +301,32 @@ function impact(v: Volley, s: Shot, basic: boolean) {
       support(v, s)
       break
     case 'Rune':
-      if (burst) v.blast(s, 47, 112, 63, { effect: 'dispel' })
-      else v.blast(s, basic ? 31 : 23, basic ? 101 : 89, basic ? 75 : 48)
+      if (burst) v.blast(s, 35, 112, 63, { effect: 'dispel' })
+      else v.blast(s, basic ? 18 : 14, basic ? 101 : 89, basic ? 75 : 48)
       break
     case 'Sirocco':
-      if (burst) v.blast(s, s.triggered ? 64 : 34, s.triggered ? 134 : 96, s.triggered ? 75 : 49)
-      else v.blast(s, basic ? 35 : 13, 93, basic ? 57 : 33)
+      if (burst) v.blast(s, s.triggered ? 48 : 25, s.triggered ? 134 : 96, s.triggered ? 75 : 49)
+      else v.blast(s, basic ? 21 : 8, 93, basic ? 57 : 33)
       break
     case 'Pip':
       if (burst) {
-        v.blast(s, 17, 116, 54)
+        v.blast(s, 13, 116, 54)
         for (let i = 1; i <= 3; i++) v.schedule(s, 'chain', i * 34)
-      } else v.blast(s, basic ? 32 : 17, 97, basic ? 62 : 40)
+      } else v.blast(s, basic ? 19 : 10, 97, basic ? 62 : 40)
       break
     case 'Rill':
-      if (burst) v.blast(s, s.triggered ? 12 : 33, 99, s.triggered ? 34 : 56)
-      else v.blast(s, basic ? 31 : 23, basic ? 108 : 96, basic ? 66 : 51)
+      if (burst) v.blast(s, s.triggered ? 9 : 25, 99, s.triggered ? 34 : 56)
+      else v.blast(s, basic ? 18 : 14, basic ? 108 : 96, basic ? 66 : 51)
       break
     case 'Tumbler':
-      v.blast(s, basic ? 29 : 14, basic ? 103 : 91, basic ? 53 : 38)
+      v.blast(s, basic ? 17 : 8, basic ? 103 : 91, basic ? 53 : 38)
       break
     case 'Floe':
-      if (basic) v.blast(s, 34, 100, 78)
-      else v.blast(s, burst ? 49 : 30, burst ? 137 : 101, burst ? 73 : 48, { effect: 'frost' })
+      if (basic) v.blast(s, 20, 100, 78)
+      else v.blast(s, burst ? 37 : 18, burst ? 137 : 101, burst ? 73 : 48, { effect: 'frost' })
       break
     case 'Flare':
       if (burst) support(v, s)
-      else v.blast(s, basic ? 36 : 13, 100, basic ? 67 : 44)
+      else v.blast(s, basic ? 21 : 8, 100, basic ? 67 : 44)
   }
 }

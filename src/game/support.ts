@@ -56,30 +56,30 @@ export function support(v: Volley, p: Payload) {
   v.mark(p, 'stick')
   switch (v.mobile) {
     case 'Beacon':
-      add('laser', origin!, v.burst ? 41 : 17, 17)
+      add('laser', origin!, v.burst ? 32 : 10, 17)
       break
     case 'Squall':
-      if (basic) add('lightning', { x, y: y - 480 }, 31, 16)
+      if (basic) add('lightning', { x, y: y - 480 }, 19, 16)
       else if (!v.burst) {
-        for (const sign of [1, -1]) add('lightning', { x: x + sign * 480, y: y - 440 }, 23, 16)
+        for (const sign of [1, -1]) add('lightning', { x: x + sign * 480, y: y - 440 }, 14, 16)
       } else {
         const radius = 210
-        v.blast(p, 12, radius, 45, { effect: 'field' })
+        v.blast(p, 9, radius, 45, { effect: 'field' })
         v.game.units.forEach((unit, i) => {
           if (v.separation(p, unit) < radius) {
             const u = v.positions[i]
-            add('lightning', { x: u, y: y - 480 }, 48, 28, { x: u, y: v.ground(i).floor(u) - 40 })
+            add('lightning', { x: u, y: y - 480 }, 36, 28, { x: u, y: v.ground(i).floor(u) - 40 })
           }
         })
       }
       break
     case 'Helio':
-      if (basic) add('laser', origin!, 34, 17)
+      if (basic) add('laser', origin!, 20, 17)
       else if (!v.burst) {
-        for (let i = 0; i < 3; i++) add('laser', origin!, 16, 15 + i * 13, { x: x + (i - 1) * 12, y })
+        for (let i = 0; i < 3; i++) add('laser', origin!, 10, 15 + i * 13, { x: x + (i - 1) * 12, y })
       } else {
         for (let i = -2; i <= 2; i++) {
-          add('laser', { x: clamp(x + i * 44 * v.facing, 0, WIDTH), y: y - 430 }, 15, 20 + (i + 2) * 12, {
+          add('laser', { x: clamp(x + i * 44 * v.facing, 0, WIDTH), y: y - 430 }, 11, 20 + (i + 2) * 12, {
             x: x + i * 12 * v.facing,
             y,
           })
@@ -89,18 +89,18 @@ export function support(v: Volley, p: Payload) {
     case 'Flare':
       for (let i = -2; i <= 2; i++) {
         const a = i * 0.55
-        add('dive', { x: x + Math.sin(a) * 344, y: y - Math.cos(a) * 344 }, 13, 36)
+        add('dive', { x: x + Math.sin(a) * 344, y: y - Math.cos(a) * 344 }, 10, 36)
       }
       break
     case 'Sabre':
       if (v.burst) {
         for (let i = -3; i <= 3; i++) {
           const u = x + i * 26 * v.facing
-          add('blade', { x: u, y: y - 456 }, 10, 18 + (i + 3) * 12, { x: x + i * 7 * v.facing, y })
+          add('blade', { x: u, y: y - 456 }, 8, 18 + (i + 3) * 12, { x: x + i * 7 * v.facing, y })
         }
       } else {
         // A leading blade, then one or two close pairs from the same sword.
-        const damage = basic ? 12 : 10
+        const damage = basic ? 7 : 6
         add('blade', origin!, damage, 12)
         for (let i = 1; i <= (basic ? 1 : 2); i++) {
           for (const side of [-1, 1]) add('blade', origin!, damage, 12 + i * 18, { x: x + side * 15, y })
@@ -126,7 +126,7 @@ export function resolveBeam(v: Volley, beam: Beam) {
 
   const p = rayContact(v, beam)
   if (p) {
-    v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 25 ? 57 : 34, {
+    v.blast(p, damage, kind === 'laser' ? 90 : 102, damage > 16 ? 57 : 34, {
       from,
       effect: kind,
       weather: beam.weather,
