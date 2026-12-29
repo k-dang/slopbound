@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
+import { arc, glint } from './effects'
 import type { Mobile } from '../game/riders'
 
 type Joint = [pivotX: number, pivotY: number, outline: string]
@@ -171,7 +172,7 @@ export class Mount {
         first.angle = 7 * stride + 2 * sway
         second.angle = -first.angle
         third.angle = first.angle - 5 * recoil
-        g.circle(86, 83, 6 + 3 * pulse).fill({ color: 0xffeb8e, alpha: 0.65 })
+        glint(g, 86, 83, 4 + 8 * pulse, 0xffc635, 0.25, 0.85)
         break
       case 'Ruckus':
         first.rotation = travel / 56
@@ -188,17 +189,22 @@ export class Mount {
         break
       case 'Beacon':
         first.angle = sway * (2 + 3 * effort) - 3 * recoil
-        g.circle(285, 80, 11 + pulse * 5).fill({ color: 0xfffecc, alpha: 0.3 + 0.55 * pulse })
+        glint(g, 285, 80, 10 + 12 * pulse, 0xffdd62, time * 0.61, 0.5 + 0.4 * pulse)
         break
       case 'Flux':
         first.angle = -3 * charge + 3 * recoil
         for (const x of [97, 230]) {
           const length = 18 + pulse * 6 + effort * 22 + charge * 9
-          g.poly([x - 17, 236, x, 236 + length, x + 17, 236]).fill(0x10daff)
-          g.poly([x - 8, 236, x, 236 + length * 0.7, x + 8, 236]).fill(0xfaffff)
+          g.moveTo(x - 17, 236)
+            .quadraticCurveTo(x - 16, 236 + length * 0.78, x, 236 + length)
+            .quadraticCurveTo(x + 16, 236 + length * 0.78, x + 17, 236)
+            .fill(0x19ceff)
+            .stroke({ color: 0x30265e, width: 2 })
+            .moveTo(x - 10, 236)
+            .quadraticCurveTo(x, 236 + length * 1.35, x + 10, 236)
+            .fill(0xeaffff)
         }
-        if (charge)
-          g.moveTo(332, 102).lineTo(316, 117).lineTo(339, 127).lineTo(329, 146).stroke({ color: 0xbfffff, width: 4 })
+        if (charge) arc(g, 332, 102, -3, 44, Math.floor(time * 14), 5)
         break
       case 'Helio':
         first.rotation = travel / 50

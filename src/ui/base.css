@@ -200,12 +200,12 @@ dialog {
 @keyframes name-neon {
   from {
     text-shadow:
-      0 0 0.12em #170746,
+      0 0.09em #481b63,
       0 0 0.28em #fb4efa;
   }
   to {
     text-shadow:
-      0 0 0.13em #041641,
+      0 0.09em #142b7c,
       0 0 0.43em #33ecff;
   }
 }
@@ -220,13 +220,15 @@ dialog {
   animation: name-shimmer 4s linear infinite;
 }
 [data-shine='1'] {
-  background-image: linear-gradient(105deg, #ffcc34 38%, #ffe761 46%, white 50%, #ffe761 54%, #ffcc34 62%);
+  background-image:
+    linear-gradient(110deg, transparent 42%, #fffacc 48%, white 50%, transparent 56%),
+    linear-gradient(#fff6a6 12%, #ffdc54 49%, #f39827 52%, #ffe366 90%);
   background-size: 300% 100%;
   animation-timing-function: ease-in-out;
   animation-duration: 2.8s;
 }
 [data-shine='2'] {
-  background-image: repeating-linear-gradient(90deg, #ff91bb, #ffdf77 12%, #80ffba 25%, #82edff 37%, #ff91bb 50%);
+  background-image: repeating-linear-gradient(90deg, #ff95aa, #ffe478 12%, #85ffac 25%, #89edff 37%, #ff95aa 50%);
 }
 [data-shine='3'] {
   -webkit-text-stroke: 0.05em #00ddff;

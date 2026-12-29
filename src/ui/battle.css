@@ -213,8 +213,10 @@
   transform: translateX(-50%);
   color: #fff152;
   font: 400 2.16em/1 var(--display);
-  text-shadow: 0 0.09em #8b1305;
-  -webkit-text-stroke: 0.15em #611c0a;
+  text-shadow:
+    0 0.07em #e56219,
+    0 0.12em #51172a;
+  -webkit-text-stroke: 0.15em #51172a;
   animation: float-up 0.86s ease-out both;
 }
 .marker output[data-trick]::before {
@@ -276,10 +278,18 @@
   transform: skew(32deg) rotate(19deg);
 }
 @keyframes float-up {
-  from {
-    transform: translate(-50%, 0) scale(1.32);
+  0% {
+    transform: translateX(-50%) scale(0.88, 0.72);
+    color: white;
   }
-  to {
+  13% {
+    transform: translate(-50%, -0.44em) scale(1.26, 1.36) rotate(-4deg);
+    color: #fffcc6;
+  }
+  35% {
+    transform: translate(-50%, -0.71em) scale(1.04);
+  }
+  100% {
     transform: translate(-50%, -1.2em);
   }
 }

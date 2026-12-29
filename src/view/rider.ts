@@ -6,7 +6,7 @@ import { Mount } from './mount'
 import { type Art, mountedScale, riderLayers } from './atlas'
 import { seats } from './fleet'
 import { Cosmetics, cosmeticTime, particle } from './cosmetics'
-import { flame, glint } from './effects'
+import { bubble, flame, glint, puff } from './effects'
 
 // Keep the health marker and status effects with the rider through both kinds of warp.
 export function riderOpacity(game: Match, side: number) {
@@ -168,17 +168,12 @@ export class Rider {
       const py = (m.y - feet - t * (15 + (m.index % 3) * 7)) / scale
       const r = ((3 + (m.index % 3)) * (1 - t ** 2)) / scale
       if (dust) {
-        g.circle(px, py, r * 1.55).fill({ color: steel ? 0xb7a799 : 0xffdf9b, alpha: 0.8 * (1 - t) })
-        g.circle(px - 10, py - 8, r).fill({ color: steel ? 0xffebc4 : 0xfff4ce, alpha: 0.75 * (1 - t) })
+        puff(g, px, py, r * 2.1, steel ? 0xb7a799 : 0xffdf9b, 0.87 * (1 - t))
+        if (steel) glint(g, px + r, py - r, 1.33 * r, 0xffac2b, t, 1 - t)
       } else if (motion === 'swim') {
-        g.circle(px, py, r)
-          .fill({ color: 0x32cced, alpha: 0.7 * (1 - t) })
-          .stroke({ color: 0xd5ffff, width: 4, alpha: 1 - t })
-        g.circle(px - r * 0.3, py - r * 0.35, r * 0.26).fill(0xffffff)
+        bubble(g, px, py, r * 1.34, 0x32cced, 0.86 * (1 - t))
       } else {
-        g.star(px, py, 4, r * 1.65, r * 0.6, t)
-          .fill(0xffd549)
-          .stroke({ color: 0xffffff, width: 3, alpha: 1 - t })
+        glint(g, px, py, r * 1.92, 0xffc526, t, 1 - t)
       }
     }
   }

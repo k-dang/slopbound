@@ -15,6 +15,7 @@ import wingsURL from '../assets/Wings.webp'
 import moonURL from '../assets/Moonwake.webp'
 import ferryURL from '../assets/Ferry.webp'
 import headsURL from '../assets/Heads.webp'
+import impactsURL from '../assets/Impacts.svg'
 import iconsURL from '../assets/Icons.webp'
 import vanguardURL from '../assets/Vanguard.webp'
 import ordnanceURL from '../assets/Ordnance.webp'
@@ -271,6 +272,7 @@ const sheets = {
   riding: ridingURL,
   backdrops: backdropsURL,
   icons: iconsURL,
+  impacts: impactsURL,
   ordnance: ordnanceURL,
   arcana: arcanaURL,
 }
@@ -341,15 +343,28 @@ export async function loadArt(onProgress?: (loaded: number, total: number) => vo
     },
   }
 
-  // Items, companions and fragments occupy the first three rows of Icons.webp.
-  const icon = (i: number) =>
-    new Texture({
-      source: textures.icons.source,
-      frame: new Rectangle((i % 6) * 256, Math.floor(i / 6) * 256, 256, 256),
+  const cell = (sheet: Texture, i: number) => {
+    const columns = sheet.width / 256
+    return new Texture({
+      source: sheet.source,
+      frame: new Rectangle((i % columns) * 256, Math.floor(i / columns) * 256, 256, 256),
     })
+  }
+  const icon = (i: number) => cell(textures.icons, i)
   const shots = {
+    flash: cell(textures.impacts, 0),
+    bloom: cell(textures.impacts, 1),
+    exhaust: cell(textures.impacts, 2),
+    leaf: cell(textures.impacts, 3),
+    splash: cell(textures.impacts, 4),
+    ice: cell(textures.impacts, 5),
+    slash: cell(textures.impacts, 6),
+    spark: cell(textures.impacts, 7),
     portal: icon(10),
     satellite: icon(22),
+    meteor: icon(23),
+    moon: icon(24),
+    eclipse: icon(25),
     glow: glowTexture(),
     debris: {
       bay: icon(16),

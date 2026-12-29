@@ -5,14 +5,15 @@ import { WEATHER_BEAM_TICKS } from '../game/support'
 import { clamp, HEIGHT, WIDTH } from '../game/terrain'
 import type { Art } from './atlas'
 import type { Camera } from './camera'
-
-const tau = Math.PI * 2
+import { arc, glint, shockwave, tau } from './effects'
+import { cosmeticTime } from './cosmetics'
 
 function vortex(g: Graphics, x: number, top: number, foot: number, half: number, time: number) {
   // Spin the ribbons up a tapered core. The two straight edges mark the actual reflection points.
-  const pitch = 59
-  const radius = (y: number) => half * (0.31 + 0.84 * clamp((foot - y) / 480, 0, 1))
-  const center = (y: number) => x + 8 * Math.sin((foot - y) * 0.018 + time * 3)
+  const pitch = 101
+  const radius = (y: number) =>
+    half * (0.26 + 0.64 * clamp((foot - y) / 520, 0, 1)) * (0.94 + 0.06 * Math.cos(y * 0.036 - time * 3))
+  const center = (y: number) => x + 7 * Math.sin((foot - y) * 0.018 + time * 3)
   const outline: number[] = []
   for (const side of [-1, 1]) {
     for (let i = 0; i <= 28; i++) {
@@ -20,22 +21,50 @@ function vortex(g: Graphics, x: number, top: number, foot: number, half: number,
       outline.push(center(y) + radius(y) * side, y)
     }
   }
-  g.poly(outline).fill({ color: 0x2376c4, alpha: 0.51 })
-  for (let y = foot + pitch - ((time * 94) % pitch); y > top - 8; y -= pitch) {
+  g.poly(outline).fill({ color: 0x255b9b, alpha: 0.59 })
+  for (let y = foot + pitch - ((time * 107) % pitch); y > top - pitch; y -= pitch) {
     const left = center(y) - radius(y)
-    const mid = y - pitch * 0.52
+    const mid = y - pitch * 0.41
     const right = center(mid) + radius(mid)
     const next = center(y - pitch) - radius(y - pitch)
+    const w = right - left
     g.moveTo(right, mid)
-      .bezierCurveTo(right, mid - 20, next, y - pitch - 21, next, y - pitch)
-      .stroke({ color: 0x195ea3, width: 12, alpha: 0.46, cap: 'round' })
-    g.moveTo(left, y)
-      .bezierCurveTo(left, y + 19, right, y - 4, right, mid)
-      .bezierCurveTo(right + 3, y + 8, left + 7, y + 42, left, y)
-      .fill({ color: 0x9affff, alpha: 0.92 })
-    g.moveTo(left, y)
-      .bezierCurveTo(left, y + 19, right, y - 4, right, mid)
-      .stroke({ color: 0xffffff, width: 3, alpha: 0.94, cap: 'round' })
+      .bezierCurveTo(right, mid - 28, next, y - pitch - 25, next, y - pitch)
+      .stroke({ color: 0x143670, width: 21, alpha: 0.47, cap: 'round' })
+      .moveTo(left, y - 22)
+      .bezierCurveTo(left + 0.12 * w, y - 4, right - 0.11 * w, mid - 15, right, mid - 28)
+      .bezierCurveTo(right + 0.21 * w, mid + 21, left + 0.38 * w, y + 17, left + 0.08 * w, y + 12)
+      .quadraticCurveTo(left - 0.13 * w, y + 6, left, y - 22)
+      .fill({ color: 0x37bbf1, alpha: 0.93 })
+      .stroke({ color: 0x1b476c, width: 3.5, alpha: 0.84, join: 'round' })
+      .moveTo(left, y - 22)
+      .bezierCurveTo(left + 0.12 * w, y - 4, right - 0.11 * w, mid - 15, right, mid - 28)
+      .bezierCurveTo(right + 0.08 * w, mid + 2, left - 0.03 * w, y + 24, left, y - 22)
+      .fill({ color: 0xe5ffff, alpha: 0.95 })
+      .moveTo(left + 0.26 * w, y + 5)
+      .quadraticCurveTo(left + 0.95 * w, y - 18, right - 1, mid - 3)
+      .stroke({ color: 0xbbf9ff, width: 3, alpha: 0.81, cap: 'round' })
+    const a = y * 0.044 + time * 9
+    const px = center(y) + Math.cos(a) * half * 0.85
+    glint(g, px, y - 24, 9 + 4 * Math.sin(a), 0x83f9ff, a)
+  }
+}
+
+function sunlight(g: Graphics, x: number, top: number, span: number, half: number, time: number) {
+  for (let i = 0; i < 13; i++) {
+    const u = (i * 0.618 + time * (0.31 + 0.037 * (i % 4))) % 1
+    const px = x + Math.cos(i * 5.7 + time * 0.34) * half * 0.83
+    const py = top + span * (1 - u)
+    const f = Math.sin(u * Math.PI)
+    const r = (7 + (i % 3) * 2) * f
+    g.moveTo(px, py - 18)
+      .quadraticCurveTo(px + 2 * r, py, px, py + 139)
+      .quadraticCurveTo(px - 2 * r, py, px, py - 18)
+      .fill({ color: 0xffdd50, alpha: f * 0.79 })
+      .moveTo(px, py - 10)
+      .lineTo(px, py + 87)
+      .stroke({ color: 0xffffce, width: 4, alpha: f * 0.85 })
+    glint(g, px, py, 1.74 * r, 0xffad16, 0.08, f)
   }
 }
 
@@ -45,18 +74,33 @@ export class Atmosphere {
   private readonly veil = this.root.addChild(new Graphics())
   private readonly light: Sprite
   private readonly satellite: Sprite
+  private readonly skyDisc: Sprite
+  private readonly meteors = new Container()
+  private readonly shots: Art['shots']
   private readonly g = this.root.addChild(new Graphics())
 
-  constructor({ glow, satellite }: Art['shots']) {
+  constructor(shots: Art['shots']) {
+    this.shots = shots
+    const { glow, satellite, meteor } = shots
     this.light = this.root.addChildAt(new Sprite(glow), 1)
     this.light.anchor.set(0.5)
     this.satellite = this.root.addChildAt(new Sprite(satellite), 2)
     // The lens is the source of the orbital beam.
     this.satellite.anchor.set(0.35, 0.6)
     this.satellite.setSize(111)
+    this.skyDisc = this.root.addChildAt(new Sprite(), 2)
+    this.skyDisc.anchor.set(0.5)
+    this.root.addChild(this.meteors)
+    for (let i = 0; i < 7; i++) {
+      const stone = this.meteors.addChild(new Sprite(meteor))
+      stone.anchor.set(0.32, 0.68)
+      stone.rotation = -Math.PI * 0.75
+      stone.setSize(35 + 13 * (i % 3))
+    }
   }
 
   draw(game: Match, camera: Camera, time: number, sky: Sprite) {
+    time = cosmeticTime(time)
     const { kind, x } = game.weather
     this.root.visible = kind !== 'clear'
     if (!this.root.visible) return
@@ -65,50 +109,43 @@ export class Atmosphere {
     const glow = this.light
     glow.visible = kind !== 'meteor'
     this.satellite.visible = kind === 'orbit'
+    this.skyDisc.visible = false
+    this.meteors.visible = kind === 'meteor'
     const top = -camera.y(0) / camera.zoom
     const height = camera.height / camera.zoom
     const half = halfWidth(kind)
     if (half) {
       const hue = kind === 'force' ? 0xff9717 : kind === 'lightning' ? 0x7140ff : 0x46e8ff
       const edge = kind === 'force' ? 0xfff9a0 : kind === 'lightning' ? 0xc1ceff : 0xe3ffff
-      const bottom = Math.min(HEIGHT, top + height)
-      const span = bottom - top
-      glow.position.set(x, top + span / 2)
-      glow.setSize(half * 3.4, span * 2.4)
+      const bottom = top + height
+      glow.position.set(x, top + height / 2)
+      glow.setSize(half * 3.4, height * 2.4)
       glow.tint = hue
       glow.alpha = 0.42 + 0.07 * Math.sin(time * 4.7)
-      veil.rect(x - half, top, half * 2, span).fill({ color: hue, alpha: 0.18 })
+      veil.rect(x - half, top, half * 2, height).fill({ color: hue, alpha: 0.18 })
       for (const side of [-1, 1]) {
-        g.rect(x + side * half - 1, top, 2, span).fill({ color: edge, alpha: 0.76 })
+        g.rect(x + side * half - 1, top, 2, height).fill({ color: edge, alpha: 0.76 })
       }
       if (kind === 'force') {
-        for (let i = -3; i <= 3; i++) {
-          const u = time * 2.5 + i * 4.9
-          g.rect(x + i * 21 - 5 + 4 * Math.cos(u), top, 10, span).fill({
-            color: 0xfffeac,
-            alpha: 0.14 + 0.12 * Math.cos(u),
-          })
+        for (const u of [-0.7, -0.31, 0.02, 0.51, 0.78]) {
+          const w = 13 + 9 * Math.sin(time * 2 + u * 13)
+          veil.rect(x + u * half - w / 2, top, w, height).fill({ color: 0xfff487, alpha: 0.21 })
         }
+        sunlight(g, x, top, height, half, time)
       } else if (kind === 'lightning') {
-        const pulse = time * 2.8
-        const bolt: number[] = []
-        for (let i = 0; top + i * 31 < bottom + 40; i++) {
-          bolt.push(x + half * (0.42 * Math.sin(i * 17 + pulse * 4) + 0.31 * Math.sin(i * 12.3)), top + i * 31)
+        // Anchor the bolt to the map so following a high shot doesn't drag it up the sky.
+        const phase = Math.floor(time * 7)
+        for (let y = Math.floor(top / 240) * 240; y < bottom; y += 240) {
+          const seed = phase + y * 0.14
+          const start = x + half * 0.3 * Math.sin(seed)
+          const end = x + half * 0.3 * Math.sin(phase + (y + 240) * 0.14)
+          arc(g, start, y, end - start, 240, seed, 11, 0.87, 0x9784ff)
+          arc(g, start, y, Math.sin(y + seed) * half * 0.56, 91, seed + 3, 4, 0.83)
+          glint(g, start, y, 13, 0xb1f5ff, seed, 0.86)
         }
-        g.poly(bolt, false).stroke({ width: 12, color: 0x6685ff, alpha: 0.45, join: 'round' })
-        g.poly(bolt, false).stroke({ width: 3.6, color: 0xedffff, alpha: 0.9, join: 'round' })
       } else {
         const foot = game.terrain.hasGround(x) ? game.terrain.floor(x) : HEIGHT
         vortex(g, x, top, foot, half, time)
-      }
-      for (let i = 0; i < 22; i++) {
-        const u = (i * 0.618 + time * (0.13 + 0.02 * (i % 5))) % 1
-        const angle = time * 6 + i * 41
-        const px = x + half * 0.89 * Math.cos(kind === 'tornado' ? angle : i * 76 + time * 0.25)
-        g.star(px, bottom - u * span, 4, 4 + 4 * Math.sin(i * 2 + time * 2), 1.8, angle * 0.2).fill({
-          color: i % 3 ? 0xffffff : edge,
-          alpha: 0.84,
-        })
       }
       return
     }
@@ -129,16 +166,14 @@ export class Atmosphere {
       this.satellite.rotation = -0.47 + 0.08 * Math.sin(time * 2)
       g.circle(x, orbitHeight, 4 + pulse + charge * 8).fill({ color: 0xf0ffff, alpha: 0.6 + 0.4 * charge })
       const a = time * 2.7
-      g.star(x + Math.cos(a) * 49, orbitHeight + Math.sin(a) * 26, 4, 8, 3).fill(0xffffff)
+      glint(g, x + Math.cos(a) * 49, orbitHeight + Math.sin(a) * 26, 11, 0x8dffef, a)
       if (charge) {
         const r = 86 - charge * 68
-        g.circle(x, orbitHeight, r)
-          .stroke({ color: 0xd4ffff, width: 5, alpha: 0.83 })
-          .star(x, orbitHeight, 8, 12 + charge * 42, 4 + charge * 14, time * 5)
-          .fill(0xffffff)
+        shockwave(g, x, orbitHeight, r, 1, 0x9cffad, 0.86)
+        glint(g, x, orbitHeight, 14 + charge * 42, 0x82ff97, time * 5)
         for (let i = 0; i < 6; i++) {
           const angle = a + (i * tau) / 6
-          g.circle(x + r * Math.cos(angle), orbitHeight + r * Math.sin(angle), 6).fill(0xffffff)
+          glint(g, x + r * Math.cos(angle), orbitHeight + r * Math.sin(angle), 9, 0x6fffed, angle)
         }
       }
       return
@@ -150,21 +185,24 @@ export class Atmosphere {
       const { angle, x: wx, y: wy, strength } = game.wind
       const travel = (Math.abs(wx) * WIDTH + Math.abs(wy) * height) / strength
       const spread = (Math.abs(wy) * WIDTH + Math.abs(wx) * height) / strength
+      this.meteors.position.set(WIDTH / 2, top + height / 2)
+      this.meteors.rotation = -angle * RAD
       g.save()
         .rotateTransform(-angle * RAD)
         .translateTransform(WIDTH / 2, top + height / 2)
-      for (let i = 0; i < 7; i++) {
+      this.meteors.children.forEach((stone, i) => {
         const f = (i * 0.47 + time * (0.37 + 0.035 * (i % 5))) % 1
-        const px = (f - 0.5) * (travel + 320)
+        const px = (f - 0.5) * (travel + 440)
         const py = (i - 3) * spread * 0.13
-        g.poly([px, py - 5, px - 152, py, px, py + 5])
-          .fill({ color: 0xff692c, alpha: 0.7 })
+        stone.position.set(px, py)
+        const length = 118 + 31 * (i % 3)
+        g.poly([px, py - 9, px - length, py, px, py + 9])
+          .fill({ color: 0xff692c, alpha: 0.66 })
           .moveTo(px, py)
-          .lineTo(px - 92, py)
-          .stroke({ color: 0xffdd6c, width: 3, alpha: 0.93 })
-          .circle(px, py, 5)
-          .fill(0xfff4b2)
-      }
+          .lineTo(px - length * 0.71, py)
+          .stroke({ color: 0xffef91, width: 4, alpha: 0.96 })
+        glint(g, px - length * 0.6, py + Math.sin(i + time * 9) * 15, 9, 0xffb043, time)
+      })
       g.restore()
       return
     }
@@ -180,32 +218,24 @@ export class Atmosphere {
     glow.tint = moon ? 0xa5ffeb : 0xff8731
     glow.alpha = 0.8
     glow.setSize(radius * 5 + Math.sin(time * 2) * 12)
-    if (moon && painted) {
-      g.star(cx - radius * 0.88, y + 8, 4, 13 + Math.sin(time * 3) * 5, 4).fill(0xecfff7)
-    } else if (moon) {
-      g.moveTo(cx + 9, y - radius)
-        .arc(cx, y, radius, -1.31, -5.96, true)
-        .bezierCurveTo(cx - 7, y + 19, cx - 13, y - 16, cx + 9, y - radius)
-        .fill(0xe2fff4)
-    } else {
-      for (let i = 0; i < 20; i++) {
-        const a = (tau * i) / 20 + time * 0.08
-        g.moveTo(cx, y)
-          .lineTo(cx + Math.cos(a) * radius * 1.38, y + Math.sin(a) * radius * 1.38)
-          .stroke({ width: 3, color: 0xffdfa1, alpha: 0.25 })
-      }
-      g.circle(cx, y, radius)
-        .fill(0x221732)
-        .stroke({ color: 0xffd05b, width: 4.5 })
-        .star(cx - radius * 0.7, y - radius * 0.72, 4, 18, 5)
-        .fill(0xfff9c1)
+    if (!moon || !painted) {
+      this.skyDisc.visible = true
+      this.skyDisc.texture = moon ? this.shots.moon : this.shots.eclipse
+      this.skyDisc.position.set(cx, y)
+      this.skyDisc.setSize(radius * 2.47)
     }
-    for (let i = 0; i < 30; i++) {
+    if (!moon) {
+      for (let i = 0; i < 12; i++) {
+        const a = (tau * i) / 12 + time * 0.22
+        const size = 9 + 4 * Math.cos(3 * time + i)
+        glint(g, cx + Math.cos(a) * radius * 1.19, y + Math.sin(a) * radius * 1.19, size, 0xff9b29, a, 0.84)
+      }
+    }
+    glint(g, cx - radius * 0.88, y + 8, 15 + Math.sin(time * 3) * 6, moon ? 0xbfffe7 : 0xffb535, time * 0.28)
+    for (let i = 0; i < 24; i++) {
       const px = ((i * 0.618) % 1) * WIDTH
-      g.star(px, top + ((i * 0.23713) % 1) * height * 0.68, 4, 3 + (i % 4), 1.6).fill({
-        color: moon ? 0xb1ffe8 : 0xffddb1,
-        alpha: 0.54 + 0.4 * Math.sin(i * 6.1 + time * 1.8),
-      })
+      const py = top + ((i * 0.23713) % 1) * height * 0.68
+      glint(g, px, py, 5 + (i % 5), moon ? 0xb1ffe8 : 0xffddb1, i, 0.55 + 0.42 * Math.sin(i * 6.1 + time * 1.8))
     }
   }
 }

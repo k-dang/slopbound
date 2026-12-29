@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 512 256" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="heat" cy=".58" r=".52">
+      <stop stop-color="#fffce4"/>
+      <stop offset=".33" stop-color="#fff66b"/>
+      <stop offset=".62" stop-color="#ffae18"/>
+      <stop offset=".88" stop-color="#fb4e0a"/>
+      <stop offset="1" stop-color="#c52b13"/>
+    </radialGradient>
+    <radialGradient id="flash" cy=".55" r=".48">
+      <stop stop-color="white"/>
+      <stop offset=".5" stop-color="#fff79a"/>
+      <stop offset="1" stop-color="#ffb81f"/>
+    </radialGradient>
+    <linearGradient id="leaf" x2=".6" y2="1">
+      <stop stop-color="#efff76"/>
+      <stop offset=".48" stop-color="#a6df23"/>
+      <stop offset="1" stop-color="#479615"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#e8ffff"/>
+      <stop offset=".35" stop-color="#4beaff"/>
+      <stop offset=".76" stop-color="#1386f6"/>
+      <stop offset="1" stop-color="#3351cf"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".3" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".49" stop-color="#9cf7ff"/>
+      <stop offset="1" stop-color="#3c85f8"/>
+    </linearGradient>
+    <linearGradient id="blade" x2=".8" y2=".8">
+      <stop stop-color="#726780"/>
+      <stop offset=".33" stop-color="#fff"/>
+      <stop offset=".74" stop-color="#eae9ff"/>
+      <stop offset="1" stop-color="#857ea9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- First contact. Broken edges keep the flash legible over bright skies. -->
+  <g fill="url(#heat)" stroke="#80271a" stroke-width="2.6">
+    <path d="M30 69 6 54 37 55Q27 40 18 18L49 42 53 27 61 34 73 5 75 38 86 29 84 44 116 26 96 56 123 60 97 73 108 85 87 82 94 113 71 93 64 120 54 94 25 110 35 86 5 91Z"/>
+    <path fill="url(#flash)" stroke="none" d="M40 67 22 59 49 60 32 36 56 54 68 27 67 53 99 39 81 61 108 62 83 72 86 93 67 81 64 106 58 82 37 99 48 75 24 82Z"/>
+    <path fill="#fff" stroke="none" d="M41 70Q61 66 52 46Q64 63 82 47Q69 63 92 69Q66 67 68 90Q63 70 41 70"/>
+  </g>
+
+  <!-- Billowing second frame of the blast. -->
+  <g transform="translate(128)" fill="url(#heat)" stroke="#692021" stroke-width="3">
+    <path d="M36 101C18 107 7 92 15 78 4 76 1 60 15 53Q8 40 18 29 18 37 27 36C23 20 44 11 52 23 53 16 64 16 60 5 77 8 81 20 79 28 91 17 107 25 104 42 118 39 125 59 114 67Q125 76 116 90 115 83 109 85C111 100 96 106 89 101 88 118 64 124 54 108Q41 115 36 101Z"/>
+    <path fill="#ff7511" stroke="none" d="M30 92Q16 88 23 73 7 69 20 54 13 62 26 63 18 43 40 43 30 28 52 26 46 33 57 39 74 31 67 17 85 31 70 47 93 24 101 44 94 39 91 48 116 51 104 67 105 59 95 62 111 75 98 90 100 79 90 82 85 105 69 97 59 116 49 94Z"/>
+    <path fill="url(#flash)" stroke="none" d="M32 83C19 71 33 60 42 68Q26 53 45 48 40 54 52 55 47 43 64 34 60 44 69 49 90 38 89 56 84 49 79 61 95 54 100 72 94 67 86 72 99 87 78 89 85 83 72 82 76 102 54 98 61 94 52 85 37 96 32 83Z"/>
+    <path fill="#fffdeb" stroke="none" d="M37 75Q40 65 53 69 46 58 58 56 62 49 68 54 69 63 78 60 75 64 88 70 74 68 76 76 67 74 63 88 57 75 48 82 52 73 37 75Z"/>
+    <path fill="none" stroke="#ffbb33" stroke-width="2.5" d="M31 33Q35 23 43 24M84 32Q96 26 99 38M12 64Q12 59 16 58M67 108Q77 111 82 102"/>
+    <path fill="#ff8f13" stroke-width="2" d="M22 17 14 9Q10 20 22 17M109 23Q107 13 116 12L114 20Z M16 101 8 106Q16 111 16 101M99 111Q107 107 110 118Z"/>
+  </g>
+
+  <!-- Exhaust points right. -->
+  <g transform="translate(256)" stroke-linejoin="round">
+    <path fill="#eb410f" stroke="#82201b" stroke-width="3" d="M120 65C119 86 97 95 72 87Q54 80 41 91 41 84 48 78C31 79 17 74 6 59Q26 64 36 56 27 52 23 42C47 56 54 31 84 42Q78 35 66 33C99 30 119 44 120 65Z"/>
+    <path fill="#ff9b0f" d="M118 63Q113 90 85 80 68 73 56 80 65 70 51 71 32 74 22 65 37 68 51 57 45 58 39 53 59 53 69 47 89 43 102 53 97 46 91 42 114 48 118 63Z"/>
+    <path fill="#ffef54" d="M116 64Q111 84 83 73 74 69 64 73 70 66 46 65 56 64 70 57 72 56 62 55 72 52 92 57 90 53 84 51 111 51 116 64Z"/>
+    <path fill="#fffdeb" d="M116 65Q110 75 90 68L71 64Q84 64 96 59 111 56 116 65"/>
+    <path fill="#ffb90e" stroke="#bd3911" stroke-width="2" d="M28 82Q19 76 12 82 22 89 28 82M53 38Q41 43 35 33Z"/>
+  </g>
+
+  <g transform="translate(384)" stroke-linejoin="round">
+    <path fill="url(#leaf)" stroke="#293411" stroke-width="7" d="M14 95Q21 84 23 66C27 31 73 16 116 23Q105 32 102 48L87 57 99 56C86 91 52 109 23 98L13 110 7 104Z"/>
+    <path fill="#458d1b" d="M23 95Q51 62 106 28L77 57 92 56 73 67 51 74 69 74Q53 94 23 95"/>
+    <path fill="none" stroke="#f6ff97" stroke-width="5" d="M33 66Q38 38 82 30M41 82Q49 70 74 56"/>
+    <ellipse cx="51" cy="48" rx="8" ry="5" fill="#fffbd2" transform="rotate(-30 51 48)"/>
+  </g>
+
+  <!-- Water crown, with the foot at y=104. -->
+  <g transform="translate(0 128)" stroke="#203665" stroke-width="3">
+    <path fill="url(#water)" d="M21 107C4 104 4 92 13 90Q22 87 32 95 24 73 11 68C-4 60 7 44 23 55Q36 64 40 72 39 47 27 37C16 24 33 13 43 31Q52 45 56 61 56 39 68 18C79 1 96 14 83 28Q69 45 74 70 86 38 104 37C115 35 122 48 106 54Q93 60 91 80 112 60 121 73C130 87 103 83 99 96 114 91 119 104 104 108Q69 120 21 107Z"/>
+    <path fill="#32ceff" stroke="none" d="M17 99Q46 113 37 85L52 95Q43 66 50 65L60 86Q61 54 68 47 65 80 76 89 83 67 93 60L84 93 109 77Q90 92 93 105 36 115 17 99"/>
+    <path fill="#efffff" stroke="none" d="M20 98Q31 102 47 100 42 85 21 67 41 78 56 96L51 78 64 97 67 65 72 95Q79 87 89 77L81 97Q90 91 101 92 92 96 87 102 113 98 106 103 61 116 20 98"/>
+    <path fill="none" stroke="#fff" stroke-width="4" d="M11 59Q15 53 28 66M31 30Q34 22 42 41M63 43Q72 11 79 17M85 58Q93 41 105 42M105 76Q113 70 116 75"/>
+    <path fill="#64edff" stroke-width="2.4" d="M53 29Q40 16 49 10 58 7 53 29M94 25Q94 12 101 15 108 19 94 25M17 45Q4 43 9 36 14 32 17 45"/>
+  </g>
+
+  <g transform="translate(128 128)" stroke="#233671" stroke-width="3">
+    <path fill="url(#ice)" d="M21 98 7 55 23 61 39 76 23 20 46 33 52 49 62 7 75 27 72 62 99 20 97 52 88 76 119 54 106 94 78 111 45 114Z"/>
+    <path fill="#4485dd" stroke="none" d="M21 98 17 70 44 100 23 23 57 93 54 39 62 11 63 99 97 27 77 100 111 66 99 94 78 108 49 110Z"/>
+    <path fill="#eaffff" stroke="none" d="M24 94 11 59 24 66 43 99 20 70ZM46 85 26 24 44 36 51 56 43 43ZM55 40 62 11 63 99ZM68 94 75 62 96 28 82 62ZM83 103 89 78 115 60 101 83 105 72Z"/>
+    <path fill="#65d7ff" stroke="#26559c" stroke-width="2" d="M13 102 32 88 43 96 56 79 72 95 81 85 103 89 96 99 115 97 102 110 62 119 28 114Z"/>
+    <path fill="white" stroke="none" d="M17 102 33 90 46 98 56 81 63 97 81 87 94 95 77 95 72 106 56 95 41 110 34 98Z"/>
+  </g>
+
+  <!-- Neutral cuts and sparks take their colour from the weapon. -->
+  <g transform="translate(256 128)">
+    <path fill="url(#blade)" stroke="#433d62" stroke-width="2.6" d="M7 110Q80 101 97 55L86 62Q105 41 101 13C122 33 126 53 111 71L122 63Q100 117 7 110Z"/>
+    <path fill="#fff" d="M17 109Q103 100 114 46L104 61Q110 41 105 25 115 43 117 54L106 75 117 69Q100 108 17 109Z"/>
+    <path fill="#fff" stroke="#777592" stroke-width="1.5" d="M7 100Q71 90 85 63 70 97 7 100M58 119Q86 113 101 104 89 117 58 119"/>
+  </g>
+
+  <g transform="translate(384 128)">
+    <path stroke="#625479" stroke-width="2.5" fill="url(#blade)" d="M5 68 45 57 24 21 56 46 70 5 73 46 101 27 83 53 121 61 83 71 103 106 72 83 59 122 55 82 26 104 42 74Z"/>
+    <path fill="#fff" d="M8 68 53 61 36 34 61 55 70 9 68 55 93 36 73 58 119 61 74 66 92 91 67 74 59 118 60 74 36 94 53 69Z"/>
+  </g>
+</svg>
