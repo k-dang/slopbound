@@ -45,7 +45,7 @@ async function start() {
     const value = Number(read(key) ?? fallback)
     return value >= 0 && value <= 100 ? value : fallback
   }
-  let effects = savedLevel('slopbound.volume', 100)
+  let effects = savedLevel('slopbound.volume', 50)
   let music = savedLevel('slopbound.music', 30)
   let muted = read('driftshot.sound') === 'off'
   sound.setVolume(muted ? 0 : effects / 100, muted ? 0 : music / 100)

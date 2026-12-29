@@ -23,6 +23,8 @@ test('home and pause share volume across mute and reload, including zero', async
   await openGame(page)
   const volume = page.getByRole('slider', { name: 'Effects volume' })
   const music = page.getByRole('slider', { name: 'Music volume' })
+  await expect(volume).toHaveValue('50')
+  await expect(music).toHaveValue('30')
   await music.fill('37')
   await page.getByRole('button', { name: 'Mute sound' }).click()
   await expect(volume).toHaveValue('0')
