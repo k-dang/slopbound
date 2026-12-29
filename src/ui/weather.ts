@@ -56,9 +56,15 @@ export function windLabel(wind: Wind) {
 }
 
 function location(cell: Cell) {
-  if (cell.gust) return windLabel(cell.gust)
-  if (!halfWidth(cell.kind) && cell.kind !== 'orbit') return 'Both riders'
-  return cell.x < WIDTH * 0.45 ? 'Left' : cell.x > WIDTH * 0.55 ? 'Right' : 'Center'
+  const area =
+    halfWidth(cell.kind) || cell.kind === 'orbit'
+      ? cell.x < WIDTH * 0.45
+        ? 'Left'
+        : cell.x > WIDTH * 0.55
+          ? 'Right'
+          : 'Center'
+      : 'Both riders'
+  return cell.gust ? area + ' · ' + windLabel(cell.gust) : area
 }
 
 export function paintForecast(game: Match) {
@@ -96,7 +102,7 @@ export function weatherMenu(game: Match) {
   const title = practice ? 'Practice weather' : 'Weather forecast'
   const note = practice
     ? 'Pick an effect to keep for every shot.'
-    : 'Clear lasts four turns. Then two or three effects last two turns each. Extra turns count.'
+    : 'Clear lasts four turns, then each effect lasts two. Wind changes are listed below and last at least four turns. Extra turns count.'
   content(
     'weather-menu',
     `${close}<h2 id="panel-title">${title}</h2><p>${note}</p>

@@ -18,14 +18,15 @@ it('resolves both charges, deforms the terrain and returns control after two qui
   expect(game.wind).toEqual(windAt(5, 49))
   game.wind = windAt(5)
   shoot(game, 138)
-  expect(game.damage).toEqual([0, 41])
+  expect(game.damage).toEqual([0, 24])
   expect(game.contact?.kind).toBe('split')
   expect(game.contact!.tick).toBeLessThan(game.shot!.ticks)
   expect(game.contact!.x).toBeLessThan(game.shot!.x)
   expect(game.terrain.revision).toBe(2)
   for (let i = 0; i < 20 * HZ && !game.ready; i++) game.tick()
   expect(game.turn).toBe(3)
-  expect(game.units.map(p => p.hp)).toEqual([82, 59])
+  expect(game.wind).toEqual(windAt(5))
+  expect(game.units.map(p => p.hp)).toEqual([90, 76])
   expect(game.active.last?.power).toBeCloseTo(0.6325)
 })
 
@@ -60,9 +61,14 @@ it('breaks shuffled weather cycles with four clear turns after two or three effe
     .sort()
   const effects: string[] = []
   let end = 0
+  let lastWind = 0
   let count = 0
   for (let i = 0; i < 24; i++) {
     const cell = sequence.next().value
+    if (cell.gust) {
+      expect(end - lastWind).toBeGreaterThanOrEqual(4)
+      lastWind = end
+    }
     if (cell.kind === 'clear') {
       if (i > 0) expect([2, 3]).toContain(count)
       count = 0
@@ -80,8 +86,9 @@ it('breaks shuffled weather cycles with four clear turns after two or three effe
   expect(effects.slice(7, 14).sort()).toEqual(kinds)
 })
 
-it('opens with four clear turns, then applies Moon healing and Meteor wind', () => {
+it('keeps the opening wind through Moon and carries Meteor wind into clear skies', () => {
   const game = new Match('local', 1)
+  const openingWind = game.wind
   game.units.forEach(u => {
     u.hp = 80
   })
@@ -96,13 +103,17 @@ it('opens with four clear turns, then applies Moon healing and Meteor wind', () 
   const [first, moon, meteor] = game.forecast
   expect([first.kind, moon.kind, meteor.kind]).toEqual(['clear', 'moon', 'meteor'])
   miss()
+  expect(game.wind).toEqual(openingWind)
   expect(game.weather).toBe(first)
   const repeat = game.active
   miss()
   expect(game.active).toBe(repeat)
+  expect(game.wind).toEqual(openingWind)
   expect(game.weather).toBe(first)
   miss()
+  expect(game.wind).toEqual(openingWind)
   miss()
+  expect(game.wind).toEqual(openingWind)
   expect(game.weather).toBe(moon)
   expect(game.units.map(u => u.hp)).toEqual([80, 90])
   miss()
@@ -115,6 +126,10 @@ it('opens with four clear turns, then applies Moon healing and Meteor wind', () 
   expect(game.wind).toEqual(windAt(8, (meteor.gust!.angle + 180) % 360))
   miss()
   expect(game.wind).toEqual(meteor.gust)
+  miss()
+  expect(game.weather.kind).toBe('clear')
+  expect(game.wind).toEqual(meteor.gust)
+  expect(Match.restore(game.checkpoint()).wind).toEqual(game.wind)
 })
 
 it('preserves practice wind and disarms items during Eclipse without spending them', () => {
@@ -141,7 +156,7 @@ it('keeps practice wind fixed, resets HP, and allows a new target after a shot',
   game.wind = wind
   game.select('super')
   shoot(game, 144)
-  expect(game.damage[1]).toBe(62)
+  expect(game.damage[1]).toBe(46)
   for (let i = 0; i < 150; i++) game.tick()
   game.positionTarget(900)
   expect([game.side, game.target.x, game.target.hp, game.wind]).toEqual([0, 900, 110, wind])
@@ -175,6 +190,17 @@ it('keeps a legal angle and clamps to the new arc when switching shots or mobile
   expect(game.active.angle).toBe(25)
   game.outfit({ ...pilot, mobile: 'Rill' })
   expect(game.active.angle).toBe(30)
+})
+
+it('tilts Rill and its aim together on a steep crater wall in either direction', () => {
+  const game = new Match('practice', 1, { ...pilot, mobile: 'Rill' })
+  const center = game.active.x / 2
+  for (let i = center - 12; i <= center + 12; i++) game.terrain.heights[i] = 600 - (i - center) * 4
+  expect(game.stance(0).tilt).toBeCloseTo((-35 * Math.PI) / 180)
+  expect(game.elevation()).toEqual([65, 90])
+  game.turnAround()
+  expect(game.elevation()).toEqual([-5, 20])
+  expect(game.active.angle).toBe(20)
 })
 
 it('shifts the whole arc when turning on a slope and preserves legal world angles', () => {
@@ -328,7 +354,7 @@ it('hits a target on the left in Practice and bounds movement by position regard
   expect(game.target.facing).toBe(1)
   game.select('bolt')
   shoot(game, 40)
-  expect(game.damage).toEqual([0, 32])
+  expect(game.damage).toEqual([0, 18])
   for (let i = 0; i < 150; i++) game.tick()
   game.turnAround()
   for (let i = 0; i < 300; i++) game.tick(-1)

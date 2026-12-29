@@ -23,6 +23,7 @@ import { advanceMines, plant, slideRiders } from './ground'
 export { HZ, STEP, RAD, Shot, type Point } from './projectile'
 export const SWAP_TICKS = 50
 export const DISPEL_RADIUS = 190
+export const MAX_VOLLEY_DAMAGE = 80
 const FOLLOW_UP_TICKS = HZ
 export type Contact = Point & { tick: number; kind: 'skip' | 'dig' | 'exit' | 'split' | 'stick' | 'bank' }
 type Battlefield = Pick<Match, 'units' | 'active' | 'target' | 'wind' | 'sudden' | 'terrain' | 'mines' | 'weather'> & {
@@ -212,8 +213,9 @@ export class Volley {
       const multiplier = game.sudden ? 2 : 1
       // The first weather bolt must not eat into the rest of a volley’s damage allowance.
       const spent = burst.weather ? launch.weatherDamage[i] : launch.damage[i] - launch.weatherDamage[i]
-      const cap = burst.weather ? 16 : Math.round((this.burst ? 65 : 50) * boost) + (this.striking ? 16 : 0)
+      const cap = burst.weather ? 16 : Math.round((this.burst ? 49 : 30) * boost) + (this.striking ? 16 : 0)
       const amount = Math.min(
+        MAX_VOLLEY_DAMAGE - this.damage[i],
         Math.max(0, cap * multiplier - spent),
         stripped + Math.round(damage * strength * armor * boost * multiplier),
       )
@@ -254,13 +256,13 @@ export class Volley {
         plant(this, f)
         break
       case 'echo':
-        this.blast(f, 11, 124, 0)
+        this.blast(f, 7, 124, 0)
         break
       case 'chain': {
         const ground = this.terrain.beneath(f.x, f.y)
         if (ground.hasGround(f.x)) {
           f.y = Math.min(ground.floor(f.x), f.y + 48)
-          this.blast(f, 16, 109, 54)
+          this.blast(f, 12, 109, 54)
         }
         break
       }

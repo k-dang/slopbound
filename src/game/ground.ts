@@ -35,7 +35,7 @@ export function plant(v: Volley, p: Payload) {
 
 function explode(v: Volley, index: number, launch = v.latest) {
   const [mine] = v.mines.splice(index, 1)
-  v.blast({ ...mine, launch }, 22, 98, 56, { effect: 'mine' })
+  v.blast({ ...mine, launch }, 13, 98, 56, { effect: 'mine' })
 }
 
 export function advanceMines(v: Volley) {
@@ -68,7 +68,7 @@ export function magnet(v: Volley, p: Payload) {
       ? -(Math.sign(dx) || (i === v.owner ? v.facing : -v.facing)) * 188 * strength
       : Math.sign(dx) * Math.min(Math.abs(dx), strength * 182)
   })
-  v.blast(p, v.burst ? 42 : 27, reach, v.burst ? 71 : 42, { effect: v.burst ? 'push' : 'pull' })
+  v.blast(p, v.burst ? 32 : 17, reach, v.burst ? 71 : 42, { effect: v.burst ? 'push' : 'pull' })
 }
 
 // Sample the whole slide so even a two-pixel hole can catch a passing rider.
@@ -115,14 +115,14 @@ export function walk(v: Volley, s: Shot) {
   } else s.x = next
   s.y = ground.floor(s.x) - 17
   if (!v.direct(s) && s.ticks - s.groundedAt < groundFuse(v.mobile)) return false
-  v.blast(s, 59, 146, 95)
+  v.blast(s, 44, 146, 95)
   return true
 }
 
 export function bite(v: Volley, s: Shot) {
   if (s.ticks - s.lastBite < 14) return
   s.lastBite = s.ticks
-  v.blast(s, 6, 53, 0, { effect: 'drain' })
+  v.blast(s, 5, 53, 0, { effect: 'drain' })
 }
 
 export function roll(v: Volley, s: Shot) {
@@ -150,7 +150,7 @@ export function roll(v: Volley, s: Shot) {
   const hit = v.direct(s)
   if (v.burst && hit) bite(v, s)
   if ((!v.burst && hit) || s.ticks - s.groundedAt >= groundFuse(v.mobile)) {
-    v.blast(s, v.burst ? 32 : 14, v.burst ? 117 : 91, v.burst ? 64 : 38)
+    v.blast(s, v.burst ? 24 : 8, v.burst ? 117 : 91, v.burst ? 64 : 38)
     return true
   }
   return false

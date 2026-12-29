@@ -70,7 +70,6 @@ export class Match {
   private plan = {
     angle: 48,
     power: 0.5,
-    wind: windAt(0),
     weapon: 'signature' as Weapon,
     item: undefined as PackedItem | undefined,
   }
@@ -152,8 +151,6 @@ export class Match {
     const [left, right] = state.units
     const game = new Match('local', state.initialSeed, left.loadout, right.loadout, [[], []], state.map, state.side)
     game.seed = state.seed
-    // Earlier checkpoints stored signed horizontal strength.
-    game.baseWind = windAt(Math.abs(state.wind), state.windAngle ?? (state.wind < 0 ? 180 : 0))
     game.turn = state.turn
     game.fuel = state.fuel
     game.healed = state.healed
@@ -163,6 +160,8 @@ export class Match {
     if (state.arch) game.terrain.arch?.applyCuts(state.arch)
     game.clampAim()
     game.advanceForecast()
+    // Earlier checkpoints stored signed horizontal strength.
+    game.baseWind = windAt(Math.abs(state.wind), state.windAngle ?? (state.wind < 0 ? 180 : 0))
     return game
   }
 
@@ -170,6 +169,7 @@ export class Match {
     while (this.turn >= this.weather.endsAt) {
       this.forecast.shift()
       this.forecast.push(this.skies.next().value)
+      if (this.weather.gust) this.baseWind = this.weather.gust
     }
   }
 
@@ -205,7 +205,7 @@ export class Match {
     return this.forecast[0]
   }
   get wind() {
-    const wind = this.weather.gust ?? this.baseWind
+    const wind = this.mode === 'practice' ? (this.weather.gust ?? this.baseWind) : this.baseWind
     return this.item === 'wind' ? windAt(wind.strength, (wind.angle + 180) % 360) : wind
   }
   set wind(value: Wind) {
@@ -268,8 +268,9 @@ export class Match {
     const ground = this.ground(side)
     const front = ground.floor(x + facing * (offset + half))
     const back = ground.floor(x + facing * (offset - half))
-    const slope = clamp((front - back) / (2 * half), -0.43, 0.43)
-    const tilt = Math.atan(slope) * (motion === 'hover' || motion === 'swim' ? 0.54 : 1)
+    const limit = motion === 'hover' ? 0.43 : Math.tan(35 * RAD)
+    const slope = clamp((front - back) / (2 * half), -limit, limit)
+    const tilt = Math.atan(slope) * (motion === 'hover' ? 0.54 : 1)
     return { offset, slope, tilt }
   }
 
@@ -297,7 +298,8 @@ export class Match {
     if (id === 'blood' && this.active.hp <= 8) return 'Blood Rush needs at least 9 HP'
     if ((id === 'patch' || id === 'repair') && this.active.hp >= kits[this.active.loadout.mobile].maxHp)
       return 'Already at full HP'
-    if (id === 'combo' && this.active.weapon === 'super') return 'Mix Shot needs weapon 1 or 2'
+    if ((id === 'combo' || id === 'double') && this.active.weapon === 'super')
+      return items[id].name + ' needs weapon 1 or 2'
     if (
       (id === 'blood' || id === 'power' || id === 'dig') &&
       this.active.loadout.mobile === 'Tinker' &&
@@ -481,7 +483,6 @@ export class Match {
     // Simulate the next side of this round without changing the visible shooter or wind.
     const turn = this.turn + 1
     const weather = turn < this.weather.endsAt ? this.weather : this.forecast[1]
-    const wind = weather.gust ?? this.rollWind()
     const [target, cpu] = this.units
     const hp = this.startHP(cpu, weather)
     const weapon: Weapon = cpu.energy === 2 ? 'super' : cpu.energy ? 'bolt' : 'signature'
@@ -498,7 +499,7 @@ export class Match {
       active,
       target,
       item: item?.id,
-      wind,
+      wind: weather.gust ?? this.baseWind,
       weather,
       sudden: turn >= 10,
       terrain: this.terrain,
@@ -538,7 +539,7 @@ export class Match {
     // Give the computer a little more margin for error in the opening rounds.
     const error = ((this.random() % 101) - 50) * 0.001
     choice.power = clamp(choice.power + error * (turn < 6 ? 2.2 : 1.35), 0.06, 1)
-    this.plan = { ...choice, wind, weapon, item }
+    this.plan = { ...choice, weapon, item }
   }
 
   private startHP(unit: Unit, cell: Cell) {
@@ -547,7 +548,7 @@ export class Match {
   }
 
   private recharge(unit: Unit) {
-    return Math.min(kits[unit.loadout.mobile].shield ?? 0, unit.shield + 5)
+    return Math.min(kits[unit.loadout.mobile].shield ?? 0, unit.shield + 3)
   }
 
   skipTurn() {
@@ -627,8 +628,7 @@ export class Match {
     if (this.cpu) {
       this.active.weapon = this.plan.weapon
       this.armed = this.plan.item
-      this.wind = this.plan.wind
-    } else if (this.mode !== 'practice') this.wind = this.rollWind()
+    }
     this.clampAim()
   }
 

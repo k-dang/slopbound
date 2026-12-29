@@ -7,73 +7,70 @@ type Joint = [pivotX: number, pivotY: number, outline: string]
 // Hinges and outlines use absolute sheet coordinates. The rider always stays on the fixed chassis.
 const joints: Record<Mobile, Joint[]> = {
   Bastion: [
-    [220, 98, 'M204 73L339 2H372V77L263 111L231 104L229 125L213 118Z'],
-    [90, 106, 'M6 22H99L103 99L91 110L79 102L74 81H6Z'],
+    [220, 98, 'M204 73L322 -10H388V95L292 122L238 109L221 127L211 113Z'],
+    [90, 106, 'M-6 10H111L103 99L91 110L79 102L74 87H-6Z'],
   ],
   Tinker: [
-    [475, 168, 'M396 252L443 188L466 157L487 161L490 184L455 233L454 252Z'],
-    [535, 183, 'M523 182L546 175L563 213L580 254H533L530 213Z'],
-    [598, 176, 'M586 172L611 159L665 253H612L612 220Z'],
+    [475, 168, 'M381 270L420 206L469 161L483 171L479 203L464 226L459 270Z'],
+    [535, 183, 'M523 179L548 174L580 224L590 269H519L516 205Z'],
+    [598, 176, 'M585 176L607 160L649 200L669 243L681 268H602L591 213Z'],
   ],
   Ruckus: [
     [842, 196, 'M784 196A58 58 0 1 0 900 196A58 58 0 1 0 784 196Z'],
     [1011, 206, 'M963 206A48 48 0 1 0 1059 206A48 48 0 1 0 963 206Z'],
-    [862, 87, 'M798 86L845 25L910 5H1001V40L958 86L905 82L890 93L850 84L818 110Z'],
+    [862, 87, 'M776 90L840 14L900 -10H1020V47L958 86L905 82L890 93L850 84L808 121L783 110Z'],
   ],
   Quarry: [
-    [1249, 213, 'M1220 251L1239 204L1274 177L1291 200L1315 251Z'],
-    [1381, 203, 'M1338 218L1365 178L1434 191L1451 216V255H1373Z'],
-    [1241, 182, 'M1155 242V164L1217 134L1263 171L1227 224Z'],
+    [1249, 213, 'M1210 270L1228 205L1274 177L1310 199L1325 271Z'],
+    [1381, 203, 'M1325 229L1356 175L1402 177L1435 209L1466 270H1347Z'],
+    [1241, 182, 'M1140 261V164L1217 134L1263 171L1227 224Z'],
   ],
-  Beacon: [[85, 405, 'M6 304H80L102 353L88 401L99 439L68 491H5Z']],
+  Beacon: [[85, 405, 'M-8 294H100L106 349Q77 404 114 453L89 510H-8Z']],
   Squall: [
-    [454, 449, 'M403 503V456L441 422L476 439L482 503Z'],
-    [604, 442, 'M559 503L559 440L588 419L640 445L668 503Z'],
-    [460, 389, 'M380 311H469V376L454 391L443 418H380Z'],
+    [454, 449, 'M388 520V442L440 416L485 445L498 520Z'],
+    [604, 442, 'M550 520V429L603 411L649 447L690 520Z'],
+    [460, 389, 'M360 285H484V370L451 389L445 430H360Z'],
   ],
   Rune: [
-    [909, 440, 'M840 503L862 447L906 425L925 451L895 503Z'],
-    [1004, 445, 'M980 443L1009 421L1047 503H1001Z'],
-    [907, 411, 'M762 309H893L899 384L920 405L875 461H762Z'],
+    [909, 440, 'M835 520L850 458L902 419L928 454L909 520Z'],
+    [1004, 445, 'M971 443L1009 421L1060 518H987Z'],
+    [907, 411, 'M750 288H905L906 390L918 403L866 467H750Z'],
   ],
-  Flux: [[1358, 383, 'M1344 364L1376 307H1524V454H1388L1346 434Z']],
+  Flux: [[1358, 383, 'M1344 364L1365 293H1537V454H1388L1346 434Z']],
   Helio: [
     [74, 691, 'M29 691A45 45 0 1 0 119 691A45 45 0 1 0 29 691Z'],
     [193, 705, 'M160 705A33 33 0 1 0 226 705A33 33 0 1 0 160 705Z'],
-    [276, 616, 'M183 612L205 559L212 508H370V708H222L203 670Z'],
+    [276, 616, 'M184 610L206 495H385V732H280L262 696L218 679Z'],
   ],
   Sirocco: [
-    [565, 652, 'M414 731L427 699L530 675L548 646L603 617L665 649L583 699L495 731Z'],
-    [526, 633, 'M379 587H484L530 616L539 650L379 625Z'],
+    [572, 654, 'M395 744V680L482 673L526 653L541 636Q572 625 610 637Q641 649 611 678L583 712L495 744Z'],
+    [526, 633, 'M368 575H484L530 616L539 650L480 656L368 625Z'],
   ],
   Pip: [
-    [948, 682, 'M880 735L916 672L949 645L977 672L970 700L943 735Z'],
-    [1017, 678, 'M994 665L1023 661L1075 735H1009Z'],
-    [908, 686, 'M781 516H951L949 610L913 652L902 702H822L780 670Z'],
+    [948, 682, 'M861 752L891 690L940 647L972 670L969 753Z'],
+    [1017, 678, 'M986 669L1023 652L1062 698L1083 714L1095 753H997Z'],
+    [913, 652, 'M760 505H966L957 596Q902 630 902 715H760Z'],
   ],
   Rill: [
-    [1216, 612, 'M1154 527H1280V570L1230 605L1216 629L1193 608H1154Z'],
-    [1354, 653, 'M1235 735L1253 703L1302 687L1323 648L1355 635L1385 647L1367 702L1326 735Z'],
+    [1216, 592, 'M1142 514H1282V584L1244 604L1231 600Q1221 560 1198 605L1186 612H1142Z'],
+    [1333, 667, 'M1220 748V698L1279 693L1302 666Q1334 622 1367 644L1351 662Q1363 675 1382 676L1375 705V748Z'],
   ],
   Tumbler: [
-    [168, 945, 'M101 945A67 67 0 1 0 235 945A67 67 0 1 0 101 945Z'],
-    [194, 833, 'M134 758H180L205 808L205 842L187 840L178 813L135 805Z'],
+    [161, 950, 'M129 950A32 32 0 1 0 193 950A32 32 0 1 0 129 950Z'],
+    [194, 833, 'M120 744H194L205 808L205 842L187 840L178 813L135 805Z'],
   ],
   Floe: [
-    [440, 971, 'M398 1017L410 977L440 945L460 967L477 1017Z'],
-    [562, 969, 'M527 1017L541 962L563 942L589 965L610 1017Z'],
-    [476, 961, 'M469 1008L473 952L500 950L536 1008Z'],
-    [630, 963, 'M600 1007L611 958L643 945L677 1008Z'],
+    [440, 971, 'M393 1030L400 958L443 941L473 962V1030Z'],
+    [562, 969, 'M532 1030V959L566 943L606 961V1030Z'],
+    [476, 961, 'M473 1030V951L510 944L532 966V1030Z'],
+    [630, 963, 'M606 1030V968L642 940L702 1030Z'],
   ],
-  Flare: [
-    [981, 894, 'M767 747H924L981 845L971 865L989 899L930 920L884 898L786 848Z'],
-    [942, 931, 'M716 1017V917L794 864L852 908L945 913L935 952L807 1014Z'],
-  ],
+  Flare: [[981, 894, 'M700 730H1004V845L967 848L992 898L946 924L910 963L879 1035H700Z']],
   Sabre: [
-    [1239, 939, 'M1158 1016L1172 964L1212 930L1245 914L1253 952L1218 980V1016Z'],
-    [1341, 942, 'M1314 941L1353 921L1389 1016H1322Z'],
-    [1270, 948, 'M1236 940L1275 930L1310 1008H1262Z'],
-    [1390, 941, 'M1371 943L1416 929L1449 1008H1405Z'],
+    [1239, 939, 'M1141 1030L1153 956L1211 924L1249 910L1228 958L1226 1030Z'],
+    [1341, 942, 'M1301 941L1351 915L1404 1031H1310Z'],
+    [1270, 948, 'M1236 938L1282 921L1315 1024H1240Z'],
+    [1390, 941, 'M1369 944L1411 931L1472 1021H1403Z'],
   ],
 }
 
@@ -94,10 +91,10 @@ export function mountPieces(mounts: Record<Mobile, { texture: Texture }>) {
       ctx.translate(-left, -top)
       if (mask) ctx.clip(mask)
       else {
-        // Leave a narrow overlap at the hinge so rotating a limb doesn't expose the sky.
+        // Overlap the hinges, keeping the strip narrower than the gaps between adjacent feet.
         for (const path of masks) ctx.fill(path)
         ctx.globalCompositeOperation = 'destination-out'
-        ctx.lineWidth = 14
+        ctx.lineWidth = name === 'Floe' || name === 'Tinker' ? 6 : 14
         for (const path of masks) ctx.stroke(path)
         ctx.globalCompositeOperation = 'source-out'
       }
@@ -168,34 +165,34 @@ export class Mount {
     switch (mobile) {
       case 'Bastion':
         this.tracks(travel)
-        first.angle = -7 * charge + 12 * recoil
+        first.angle = -5 * charge + 5 * recoil
         second.angle = 4 * sway - 6 * effort
         break
       case 'Tinker':
-        first.angle = 21 * stride + 4 * sway
+        first.angle = 10 * stride + 2 * sway
         second.angle = -first.angle
-        third.angle = first.angle - 10 * recoil
+        third.angle = first.angle - 5 * recoil
         g.circle(58, 61, 7 + 4 * pulse).fill({ color: 0xffeb8e, alpha: 0.65 })
         break
       case 'Ruckus':
         first.rotation = travel / 58
         second.rotation = travel / 48
-        third.angle = -8 * charge + 13 * recoil
+        third.angle = -5 * charge + 4 * recoil
         break
       case 'Quarry':
       case 'Squall':
       case 'Rune':
       case 'Pip':
-        first.angle = stride * 16 + 4 * recoil
+        first.angle = stride * 8 + 2 * recoil
         second.angle = -first.angle
-        third.angle = sway * (3 + 6 * effort) + 6 * charge - 12 * recoil
+        third.angle = sway * (3 + 3 * effort) + 3 * charge - 3 * recoil
         break
       case 'Beacon':
-        first.angle = sway * (4 + 10 * effort) - 12 * recoil
+        first.angle = sway * (3 + 4 * effort) - 3 * recoil
         g.circle(280, 72, 12 + pulse * 8).fill({ color: 0xfffecc, alpha: 0.3 + 0.55 * pulse })
         break
       case 'Flux':
-        first.angle = -6 * charge + 9 * recoil
+        first.angle = -4 * charge + 4 * recoil
         for (const x of [76, 213]) {
           const length = 18 + pulse * 6 + effort * 22 + charge * 9
           g.poly([x - 17, 166, x, 166 + length, x + 17, 166]).fill(0x10daff)
@@ -207,24 +204,27 @@ export class Mount {
       case 'Helio':
         first.rotation = travel / 45
         second.rotation = travel / 33
-        third.angle = 4 * sway - 12 * charge + 10 * recoil
+        third.angle = 2 * sway - 3 * charge + 2 * recoil
         break
       case 'Sirocco':
-      case 'Flare':
-        first.angle = sway * (mobile === 'Flare' ? 12 : 7) + 11 * effort * sway + 8 * recoil
+        first.angle = Math.min(14, sway * (7 + 7 * effort) + 8 * recoil)
         second.angle = -sway * (4 + 8 * effort)
         break
+      case 'Flare':
+        first.angle = sway * (4 + 3 * effort) + 2 * recoil
+        break
       case 'Rill':
-        first.angle = 10 * sway + 15 * effort * sway
-        second.angle = Math.sin(stroke - 1) * (9 + 16 * effort) - 22 * recoil
+        first.angle = sway * (7 + 4 * effort)
+        // The painted flipper is fully extended. Swing inward to keep the belly covered.
+        second.angle = (1 + Math.sin(stroke - 1)) * (3 + 2 * effort)
         break
       case 'Tumbler':
-        first.rotation = travel / 67
-        second.angle = 6 * sway + 12 * effort - 22 * recoil
+        first.rotation = travel / 64
+        second.angle = 5 * sway + 7 * effort - 8 * recoil
         break
       case 'Floe':
       case 'Sabre':
-        first.angle = fourth.angle = stride * 15 + 2 * sway + 6 * recoil
+        first.angle = fourth.angle = stride * 6 + 2 * sway + 3 * recoil
         second.angle = third.angle = -first.angle
         break
     }
