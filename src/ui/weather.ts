@@ -1,3 +1,4 @@
+import { displayPoints } from '../game/points'
 import type { Match } from '../game/match'
 import { WIDTH } from '../game/terrain'
 import { halfWidth, skies, type Cell, type Weather } from '../game/weather'
@@ -87,7 +88,7 @@ export function weatherMenu(game: Match) {
           detail = '<small>' + when + ' · ' + location(game.forecast[i]) + '</small>'
         }
         return `<${tag} class="choice sky-option" ${practice ? `aria-pressed="${active}" aria-label="${name}" aria-describedby="sky-${i}"` : ''}>
-        ${icon(kind)}<span><strong>${name}</strong>${detail}<span id="sky-${i}">${practice && kind === 'moon' ? 'Heals 5 HP per turn, 10 for creatures. Practice refills HP.' : tip}</span></span></${tag}>`
+        ${icon(kind)}<span><strong>${name}</strong>${detail}<span id="sky-${i}">${practice && kind === 'moon' ? `Heals ${displayPoints(5)} HP per turn, ${displayPoints(10)} for creatures. Practice refills HP.` : tip}</span></span></${tag}>`
       })
       .join('')}</div>
     ${practice ? '' : '<button class="button primary" data-action="close">Back to battle</button>'}`,

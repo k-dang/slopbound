@@ -1,3 +1,4 @@
+import { displayPoints } from './points'
 import { windAt, type Wind } from './wind'
 import { HZ, type Shot } from './projectile'
 import type { Mobile } from './riders'
@@ -10,7 +11,10 @@ export const skies = {
   lightning: { name: 'Lightning', tip: 'Cross the column to call a bolt on impact. Cover can block it.' },
   orbit: { name: 'Orbit', tip: 'A satellite fires at each hit. Cover can block the beam.' },
   meteor: { name: 'Meteor', tip: 'Wind changes to strength 8 and stays until the next wind change.' },
-  moon: { name: 'Moon', tip: 'Heal 5 HP on your turn, or 10 HP for creature mobiles.' },
+  moon: {
+    name: 'Moon',
+    tip: `Heal ${displayPoints(5)} HP on your turn, or ${displayPoints(10)} HP for creature mobiles.`,
+  },
   eclipse: { name: 'Eclipse', tip: 'Items are locked for both sides. Supers still work.' },
 } as const
 
