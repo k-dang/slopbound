@@ -2,7 +2,45 @@ import type { Graphics } from 'pixi.js'
 import { RAD, type Match, type Shot } from '../game/match'
 import type { Item } from '../game/items'
 import { WIDTH, clamp } from '../game/terrain'
-import { arc, flame, glint, tau } from './effects'
+import { arc, bubble, flame, glint, shockwave, tau } from './effects'
+
+export function healthMark(g: Graphics, x: number, y: number, r: number, heal: boolean, alpha: number) {
+  if (r < 0.5) return
+  const w = r * 0.36
+  if (heal) {
+    g.poly([
+      x - w,
+      y - r,
+      x + w,
+      y - r,
+      x + w,
+      y - w,
+      x + r,
+      y - w,
+      x + r,
+      y + w,
+      x + w,
+      y + w,
+      x + w,
+      y + r,
+      x - w,
+      y + r,
+      x - w,
+      y + w,
+      x - r,
+      y + w,
+      x - r,
+      y - w,
+      x - w,
+      y - w,
+    ])
+  } else g.roundRect(x - r, y - w, r * 2, w * 2, w * 0.4)
+  g.fill({ color: heal ? 0x58ff8c : 0xff3d46, alpha })
+    .stroke({ color: heal ? 0x104437 : 0x62142d, width: r * 0.19, alpha, join: 'round' })
+    .moveTo(x - r * 0.72, y - w * 0.43)
+    .lineTo(x + r * 0.72, y - w * 0.43)
+    .stroke({ color: 0xfffee2, width: r * 0.17, alpha, cap: 'round' })
+}
 
 function drill(g: Graphics, x: number, y: number, radius: number, t: number, angle: number, alpha: number) {
   const c = Math.cos(angle),
@@ -13,15 +51,30 @@ function drill(g: Graphics, x: number, y: number, radius: number, t: number, ang
     const r = radius * (1.1 - u * 0.44)
     const px = x + along * c,
       py = y + along * s
-    g.moveTo(px - s * r, py + c * r)
-      .quadraticCurveTo(px + 0.62 * r * c, py + 0.62 * r * s, px + s * r, py - c * r)
-      .stroke({ color: 0xffbd22, width: 5, alpha, cap: 'round' })
+    for (const [width, color] of [
+      [8, 0x622c16],
+      [5, 0xffb51d],
+      [2, 0xfff8b8],
+    ]) {
+      g.moveTo(px - s * r, py + c * r)
+        .quadraticCurveTo(px + 0.62 * r * c, py + 0.62 * r * s, px + s * r, py - c * r)
+        .stroke({ color, width, alpha, cap: 'round' })
+    }
     glint(g, px + s * r, py - c * r, 6, 0xfffd99, t, alpha)
   }
 }
 
 export function itemTrail(g: Graphics, item: Item, shot: Shot, r: number, t: number) {
   const { x, y, vx, vy } = shot
+  if (item === 'power' || item === 'blood') {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 8 + (i * tau) / 3
+      const px = x + r * Math.cos(a),
+        py = y + r * Math.sin(a)
+      if (item === 'power') glint(g, px, py, r * 0.46, 0xffae21, a)
+      else bubble(g, px, py, r * 0.25, 0xf72d4b, 0.93)
+    }
+  }
   if (item === 'dig') drill(g, x, y, r, t, Math.atan2(vy, vx), 1)
   if (item === 'spark') {
     const angle = t * 8
@@ -51,13 +104,8 @@ export function itemActivation(g: Graphics, game: Match, time: number, age?: num
       const px = muzzle.x + (x + 81 * Math.cos(a) - muzzle.x) * scale
       const py = muzzle.y + (y + 36 * Math.sin(a) - muzzle.y) * scale
       const color = i && item === 'combo' ? 0x29c9ff : 0xff4b25
-      g.circle(px, py, 21 * scale)
-        .fill({ color, alpha: 0.32 })
-        .circle(px, py, 12 * scale)
-        .fill(color)
-        .stroke({ color: 0xfff6b2, width: 2.5 * scale })
-        .circle(px - 3, py - 3, 5 * scale)
-        .fill(0xffffff)
+      bubble(g, px, py, 14 * scale, color, 0.97)
+      glint(g, px + scale * 9, py - scale * 9, 7 * scale, 0xffed6f, tau * scale)
     }
     return
   }
@@ -72,9 +120,13 @@ export function itemActivation(g: Graphics, game: Match, time: number, age?: num
       const py = released ? (i - 7) * 49 : (i - 1) * 35
       const r = released ? 164 : 42
       g.moveTo(px - r, py + 6)
-        .quadraticCurveTo(px, py - 18, px + r, py)
-        .quadraticCurveTo(px + r * 1.24, py + 18, px + r * 0.87, py + 18)
-        .stroke({ width: 4, color: 0xe4ffff, alpha: 0.82, cap: 'round' })
+        .quadraticCurveTo(px, py - 24, px + r, py)
+        .bezierCurveTo(px + r + 23, py + 6, px + r - 4, py + 31, px + r - 6, py + 12)
+        .bezierCurveTo(px + r - 1, py + 18, px + r + 7, py + 9, px + r - 7, py + 7)
+        .quadraticCurveTo(px, py - 12, px - r, py + 6)
+        .fill({ color: 0xc5fff8, alpha: 0.91 })
+        .stroke({ color: 0x206179, width: 2, alpha: 0.78, join: 'round' })
+      glint(g, px + r * 0.5, py, 9, 0x6cefff, time + i)
     }
     g.restore()
     return
@@ -88,9 +140,7 @@ export function itemActivation(g: Graphics, game: Match, time: number, age?: num
         const px = muzzle.x + (x + 79 * Math.cos(a) - muzzle.x) * (1 - u)
         const py = muzzle.y + (y + 63 * Math.sin(a) - muzzle.y) * (1 - u)
         const r = 8 * Math.sin(u * Math.PI) * f
-        g.circle(px, py, r)
-          .fill(0xef1246)
-          .stroke({ color: 0xffb5ae, width: 1.6 * f })
+        bubble(g, px, py, r, 0xf52b49, f)
       }
       break
     case 'power':
@@ -140,15 +190,13 @@ export function itemActivation(g: Graphics, game: Match, time: number, age?: num
         const a = time * 2 + i * 2.4
         const px = x + 73 * Math.cos(a),
           py = y + 38 * Math.sin(a)
-        g.rect(px - 9, py - 3, 18, 6)
-          .rect(px - 3, py - 9, 6, 18)
-          .fill({ color: 0x6dff8f, alpha: f })
+        healthMark(g, px, py, 11, true, f)
       }
       break
     case 'teleport':
       for (let i = 0; i < 2; i++) {
         const a = time * 4 + i * Math.PI
-        g.ellipse(x, y + 43 - i * 9, 75, 17).stroke({ width: 4, color: i ? 0x78fff9 : 0xd971ff, alpha: f })
+        shockwave(g, x, y + 43 - i * 9, 75, 0.23, i ? 0x78fff9 : 0xd971ff, f)
         glint(g, x + 75 * Math.cos(a), y + 43 - i * 9 + 17 * Math.sin(a), 12, 0xffceff, a, f)
       }
   }

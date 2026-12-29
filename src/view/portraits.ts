@@ -1,7 +1,7 @@
 import { autoDetectRenderer, Container, Graphics, Sprite, type Renderer } from 'pixi.js'
 import { effects, type Effect, type EffectLayers, type Outfit } from '../game/riders'
 import type { Art } from './atlas'
-import { arc, glint } from './effects'
+import { arc, bubble, glint } from './effects'
 import { Cosmetics, cosmeticTime, particle } from './cosmetics'
 import { Rider } from './rider'
 
@@ -60,8 +60,7 @@ export class Scenery {
         const f = (i * 0.38 + t * (0.1 + (i % 5) * 0.02)) % 1
         const px = width * ((i * 0.618 + 0.09) % 1) + Math.sin(t + i) * width * 0.025
         const r = (1 + (i % 3)) * height * 0.005 * Math.sin(f * Math.PI)
-        if (backdrop === 5)
-          g.circle(px, height * (1 - f), r).stroke({ color: 0xbaffff, width: Math.max(1, r * 0.24), alpha: 0.63 })
+        if (backdrop === 5) bubble(g, px, height * (1 - f), r, 0x84eaff, 0.69)
         else if (backdrop === 2) glint(g, px, (height * (i % 7)) / 10, 1.8 * r, 0xffeebb)
         else {
           const kind =
@@ -73,37 +72,46 @@ export class Scenery {
     const border = this.front.clear()
     border
       .roundRect(0, 0, width, height, radius)
-      .stroke({ color: 0x122251, width: radius * 0.14 })
+      .stroke({ color: 0x242339, width: radius * 0.14 })
       .roundRect(0, 0, width, height, radius)
-      .stroke({ color: 0xc1ebff, width: radius * 0.07 })
+      .stroke({ color: 0xffe699, width: radius * 0.07 })
     if (!frame) return
     for (let i = 0; i < 4; i++) {
       const a = i % 2 ? -1 : 1,
         b = i >= 2 ? -1 : 1
       const x = i % 2 ? width : 0,
         y = i >= 2 ? height : 0
+      if (frame === 3) particle(border, 'Diamonds', x + a * radius * 0.47, y + b * radius * 0.47, radius * 0.41, t)
       if (frame === 1) {
         arc(
           border,
           x + a * radius * 2.2,
-          y,
-          x === 0 ? -2 * radius : 2 * radius,
-          b * radius * 0.28,
+          y + b * radius * 0.24,
+          -a * 1.92 * radius,
+          b * radius * 0.06,
           i + Math.floor(t * 10),
           radius * 0.21,
         )
-        arc(border, x, y + b * radius * 2.2, a * radius * 0.25, -b * radius * 2, i + Math.floor(t * 10), radius * 0.19)
+        arc(
+          border,
+          x + a * radius * 0.24,
+          y + b * radius * 2.2,
+          a * radius * 0.06,
+          -b * radius * 1.92,
+          i + Math.floor(t * 10),
+          radius * 0.19,
+        )
       }
       for (let j = 0; j < 6; j++) {
         const angle = j * 1.047 + t * 0.35
-        const px = x + a * radius * (0.35 + 0.27 * Math.cos(angle))
-        const py = y + b * radius * (0.35 + 0.27 * Math.sin(angle))
-        if (frame === 2) particle(border, 'Cherry petals', px, py, 0.32 * radius, angle)
+        const px = x + a * radius * (0.53 + 0.24 * Math.cos(angle))
+        const py = y + b * radius * (0.53 + 0.24 * Math.sin(angle))
+        if (frame === 2) particle(border, 'Cherry petals', px, py, 0.28 * radius, angle)
         else
           glint(
             border,
-            x + a * radius * (j % 2 ? j * 0.62 : 0.18),
-            y + b * radius * (j % 2 ? 0.18 : 0.55 + j * 0.62),
+            x + a * radius * (j % 2 ? j * 0.62 : 0.29),
+            y + b * radius * (j % 2 ? 0.29 : 0.55 + j * 0.62),
             radius * (0.21 + 0.12 * Math.sin(t * 3 + i + j)),
             frame === 1 ? 0x63efff : 0xffaaff,
             t,
@@ -160,12 +168,12 @@ export class Portraits {
     if (display) {
       this.platform
         .ellipse(middle, foot + 7, size * 0.43, size * 0.063)
-        .fill(0x144491)
-        .stroke({ color: 0x061746, width: 6 })
+        .fill(0x354d70)
+        .stroke({ color: 0x1a1c34, width: 6 })
         .ellipse(middle, foot - 2, size * 0.43, size * 0.063)
-        .fill(0x87dcff)
-        .stroke({ color: 0xe4ffff, width: 5 })
-      this.rider.draw(look, middle, foot, 0.83 * size, cosmeticTime(time), 0, undefined, 1)
+        .fill(0xb7dbe7)
+        .stroke({ color: 0xffe699, width: 5 })
+      this.rider.draw(look, middle, foot, 0.78 * size, cosmeticTime(time), 0, undefined, 1)
     } else this.sample.draw(look, time, 'tile')
     this.renderer.render(this.root)
     const ctx = canvas.getContext('2d')!

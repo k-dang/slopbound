@@ -8,8 +8,8 @@ import { emitter, previousEmitter, rayContact } from '../game/support'
 import { clamp } from '../game/terrain'
 import type { Art } from './atlas'
 import { UNDERCUT_FADE, type Camera } from './camera'
-import { arc, glint, tau } from './effects'
-import { itemActivation, itemTrail } from './itemEffects'
+import { arc, glint, shockwave, tau } from './effects'
+import { healthMark, itemActivation, itemTrail } from './itemEffects'
 import { riderOpacity } from './rider'
 import { drawImpact } from './impacts'
 import { drawDive, drawOrdnance, projectileSize } from './ordnance'
@@ -184,7 +184,11 @@ export class Shots {
     if (event) {
       const since = age - event.tick * STEP
       if (event.kind === 'split' && kind === 'Rill') this.bubbleBreak(event, since)
-      else if (
+      else if (event.kind === 'split' && (kind === 'Sirocco' || kind === 'Bastion') && v.burst && since < 0.27) {
+        const f = fade(since / 0.27)
+        shockwave(this.g, event.x, event.y, 23 + 53 * (1 - f), 1, 0xffc541, f)
+        this.stamp(this.art.shots.spark, event.x, event.y, 108 * f, age, f, 0xffec88)
+      } else if (
         event.kind === 'stick' &&
         kind === 'Squall' &&
         !v.burst &&
@@ -207,7 +211,7 @@ export class Shots {
           v.item === 'power' ? 0xffaa00 : v.item === 'blood' ? 0xff174e : v.item === 'dig' ? 0xffe37a : 0x6affff
         const r = scale * (29 + Math.sin(age * 23) * 3)
         this.stamp(this.art.shots.glow, s.x, s.y, r * 3.7, 0, 0.8, color)
-        this.g.circle(s.x, s.y, r).stroke({ color, width: 3, alpha: 0.9 })
+        if (v.item === 'power' || v.item === 'blood') shockwave(this.g, s.x, s.y, r, 1, color, 0.86)
         itemTrail(this.g, v.item, s, r, age)
       }
       if (s.tunnel) {
@@ -288,11 +292,8 @@ export class Shots {
       const lift = 125 * progress
       this.stamp(this.art.shots.glow, x, y - lift * 0.5, 225, 0, progress, color)
       for (const h of lift ? [0, lift] : [0]) {
-        this.g
-          .ellipse(x, y - h, 82, 17)
-          .stroke({ color: 0x342072, width: 9, alpha })
-          .ellipse(x, y - h, 82, 17)
-          .stroke({ color, width: 5, alpha })
+        shockwave(this.g, x, y - h, 82, 0.21, color, alpha)
+        this.g.ellipse(x, y - h, 70, 11).fill({ color: 0x402070, alpha: 0.53 * progress })
       }
       if (teleport) {
         for (let i = 0; i < 3; i++) {
@@ -310,9 +311,15 @@ export class Shots {
       }
       for (let i = 0; i < 10; i++) {
         const a = (i * tau) / 10 + spin
-        this.g
-          .star(x + 82 * Math.cos(a), y - (lift * (i % 4)) / 3 + 17 * Math.sin(a), 4, 7, 2.6, a)
-          .fill({ color: 0xffffff, alpha })
+        glint(
+          this.g,
+          x + 82 * Math.cos(a),
+          y - (lift * (i % 4)) / 3 + 17 * Math.sin(a),
+          7 + 3 * Math.sin(a * 2),
+          color,
+          a,
+          alpha,
+        )
       }
     }
   }
@@ -323,19 +330,18 @@ export class Shots {
     const f = fade(age / 0.9)
     const color = heal ? 0x62ff96 : 0xff3059
     const repair = game.item === 'repair' && game.phase !== 'aim'
-    this.stamp(this.art.shots.glow, x, y - 54, repair ? 340 : 250, 0, f * 0.68, color)
-    if (repair)
+    this.stamp(this.art.shots.glow, x, y - 54, repair ? 286 : 220, 0, f * 0.46, color)
+    if (repair) {
       for (const offset of [0, 35]) {
-        this.g
-          .ellipse(x, y - 18 - 145 * (1 - f) + offset, 65 + 46 * (1 - f), 24)
-          .stroke({ color: 0xb6ffcd, width: 6 * f, alpha: f })
+        shockwave(this.g, x, y - 18 - 145 * (1 - f) + offset, 65 + 46 * (1 - f), 0.29, 0x7affb6, f)
       }
-    for (let i = 0; i < (repair ? 11 : 6); i++) {
-      const px = x + Math.cos(i * 2.4) * 84
-      const py = y - (1 - f) * 125 - 27 * (i % 3)
-      const r = f * 12
-      this.g.rect(px - r, py - r * 0.34, 2 * r, r * 0.68).fill({ color, alpha: f })
-      if (heal) this.g.rect(px - r * 0.34, py - r, r * 0.68, 2 * r).fill({ color, alpha: f })
+    }
+    const count = repair ? 9 : 6
+    for (let i = 0; i < count; i++) {
+      const a = (i * tau) / count + age * 1.6
+      const px = x + Math.cos(a) * 86
+      const py = y - (1 - f) * 135 + Math.sin(a) * 29 - 29
+      healthMark(this.g, px, py, (12 + (i % 3)) * Math.sqrt(f), heal, f)
     }
   }
 
@@ -353,10 +359,8 @@ export class Shots {
       if (game.units[1 - m.owner].x < m.x) mine.scale.x *= -1
       const lamp = tracking ? 0xff283f : 0x63ff71
       this.stamp(this.art.shots.glow, m.x, y - 15, 29, 0, pulse, lamp)
-      g.ellipse(m.x, y + 8, 18, 4).stroke({ color: light, width: 3 })
-      g.circle(m.x, y - 18, 4)
-        .fill(lamp)
-        .stroke({ color: ink, width: 1.5 })
+      shockwave(g, m.x, y + 8, 20, 0.23, light, 1)
+      glint(g, m.x, y - 19, 6 + 5 * pulse, lamp, 0.23)
       if (tracking)
         for (let i = 0; i < 4; i++) {
           const a = (i * tau) / 4 + 0.26
@@ -399,13 +403,23 @@ export class Shots {
     const x = from.x + dx * progress,
       y = from.y + dy * progress
     const color = beam.launch.weapon === 'bolt' ? 0x75ff51 : 0xffdc28
-    for (const width of [10, 5]) {
-      this.effects
-        .moveTo(from.x + dx * tail, from.y + dy * tail)
-        .lineTo(x, y)
-        .stroke({ color, width, alpha: width === 10 ? 0.35 : 1, cap: 'round' })
-    }
+    this.ray(from.x + dx * tail, from.y + dy * tail, x, y, color, 7, 1)
+    glint(this.effects, x, y, 15, color, progress * 2)
     this.stamp(this.art.shots.glow, x, y, 34, 0, 1, 0xffffff)
+  }
+
+  private ray(x: number, y: number, tx: number, ty: number, color: number, width: number, alpha: number) {
+    for (const [weight, hue, opacity] of [
+      [2.35, color, 0.32],
+      [1.38, 0x302044, 0.78],
+      [1, color, 1],
+      [0.44, 0xfffff4, 1],
+    ]) {
+      this.effects
+        .moveTo(x, y)
+        .lineTo(tx, ty)
+        .stroke({ width: width * weight, color: hue, alpha: alpha * opacity, cap: 'round' })
+    }
   }
 
   private beam(from: Point, to: Blast, kind: Mobile, age: number) {
@@ -418,18 +432,15 @@ export class Shots {
     const reach = pulse ? 0.27 * f : 1
     const x = to.x + reach * (from.x - to.x),
       y = to.y + reach * (from.y - to.y)
-    const width = pulse ? 6 : 14
-    for (const [weight, hue, alpha] of [
-      [2, color, 0.38],
-      [1, color, 1],
-      [0.46, 0xffffff, f],
-    ]) {
-      this.effects
-        .moveTo(x, y)
-        .lineTo(to.x, to.y)
-        .stroke({ width: width * weight * Math.sqrt(f), color: hue, alpha: f * alpha, cap: 'round' })
+    this.ray(x, y, to.x, to.y, color, (pulse ? 7 : 14) * Math.sqrt(f), f)
+    if (!pulse) {
+      this.stamp(this.art.shots.glow, from.x, from.y, 106 * f, 0, f, color)
+      glint(this.effects, x, y, 43 * f, color, age * 5, f)
+      for (let i = 0; i < 3; i++) {
+        const u = (age * 3.7 + i / 3) % 1
+        glint(this.effects, x + (to.x - x) * u, y + (to.y - y) * u, 17 * Math.sin(Math.PI * u), color, age * 9 + i, f)
+      }
     }
-    if (!pulse) this.stamp(this.art.shots.glow, from.x, from.y, 106 * f, 0, f, color)
   }
 
   private portalShot(s: Shot, t: number) {
@@ -450,13 +461,14 @@ export class Shots {
   private bubbleBreak({ x, y }: Point, t: number) {
     if (t >= 0.32) return
     const f = fade(t / 0.32)
-    this.g.circle(x, y, 24 + 42 * (1 - f)).stroke({ color: 0xc9caff, width: 4 * f, alpha: f })
-    for (let i = 0; i < 14; i++) {
-      const angle = (tau * i) / 14
+    shockwave(this.g, x, y, 24 + 42 * (1 - f), 1, 0xb398ff, f)
+    for (let i = 0; i < 10; i++) {
+      const angle = (tau * i) / 10
       const d = 21 + (160 + 83 * Math.sin(4 * i)) * t
       const px = x + d * Math.cos(angle)
       const py = y + d * Math.sin(angle) + 275 * t * t
-      this.g.circle(px, py, (3 + (i % 4)) * f).fill({ color: i % 2 ? 0x9587ff : 0xffffff, alpha: f })
+      if (i % 2) this.stamp(this.art.shots.bubble, px, py, (14 + (i % 4) * 3) * f, angle * 0.1, f)
+      else glint(this.g, px, py, 12 * f, 0x9aefff, angle, f)
     }
   }
 
@@ -474,30 +486,10 @@ export class Shots {
     if (!alpha) return
     const dx = to.x - from.x,
       dy = to.y - from.y
-    const length = Math.max(1, Math.hypot(dx, dy))
-    const parts = Math.max(5, Math.floor(length / 15))
-    const seed = Math.floor(t * 21) + from.x * 0.17
-    const path = [from.x, from.y]
-    for (let i = 1; i < parts; i++) {
-      const offset = (Math.sin(i * 2.3 + seed) * 9 + Math.sin(i * 0.69 - seed) * 14) / length
-      const x = from.x + (dx * i) / parts - offset * dy,
-        y = from.y + (dy * i) / parts + offset * dx
-      path.push(x, y)
-      if (i % 7 === 4) {
-        const along = Math.min(0.16, 1 - i / parts)
-        const side = i % 2 ? 0.09 : -0.09
-        arc(this.effects, x, y, along * dx - side * dy, along * dy + side * dx, seed + i, 5, alpha * 0.8)
-      }
-    }
-    path.push(to.x, to.y)
-    for (const [width, color, opacity] of [
-      [26, 0x5256ff, 0.32],
-      [13, 0x98dfff, 0.9],
-      [7, 0xffffff, 1],
-    ]) {
-      this.effects.poly(path, false).stroke({ width, color, alpha: alpha * opacity, join: 'round', cap: 'round' })
-    }
-    for (const p of [from, to]) this.stamp(this.art.shots.glow, p.x, p.y, 104, 0, 0.7 * alpha, 0x60dfff)
+    const seed = Math.floor(t * 16) + from.x * 0.17
+    const pulse = 0.88 + Math.sin(seed * 8) * 0.12
+    arc(this.effects, from.x, from.y, dx, dy, seed, 19 * pulse * Math.sqrt(alpha), alpha, 0x70dfff)
+    for (const p of [from, to]) this.stamp(this.art.shots.glow, p.x, p.y, 114, 0, 0.84 * alpha, 0x60dfff)
   }
 
   private charge({ x, y }: Point, kind: keyof typeof palette, size: number, power: number, t: number) {
@@ -520,9 +512,11 @@ export class Shots {
         i % 2 ? core : 0xffffff,
       )
     }
-    this.g.circle(x, y, r).stroke({ color: core, width: 2, alpha: 0.88 })
-    glint(this.g, x, y, r * peak * 1.95, core, t * 4, peak)
-    if (size > 1) this.g.circle(x, y, r + 6).stroke({ color: 0xffed8b, width: 2 })
+    this.stamp(this.art.shots.orb, x, y, 1.75 * r, t * 6, 0.94, core)
+    glint(this.g, x, y, r * peak * 2.1, core, t * 4, peak)
+    if (size > 1) {
+      for (const a of [t * 5, t * 5 + Math.PI]) this.stamp(this.art.shots.slash, x, y, 3.1 * r, a, 0.9, core)
+    }
   }
 
   private launch({ x, y }: Point, kind: keyof typeof palette, size: number, t: number, game: Match) {
@@ -531,23 +525,33 @@ export class Shots {
     const dx = game.facing * Math.cos(a),
       dy = -Math.sin(a)
     const f = fade(t / 0.28)
-    const r = (27 + 20 * game.power) * size
-    this.stamp(this.art.shots.glow, x, y, 4 * r * f, 0, f, core)
-    this.g.circle(x, y, r * (1.2 - f * f)).stroke({ color: outer, width: 7 * f, alpha: f })
-    this.g.circle(x, y, r * (1.2 - f * f)).stroke({ color: 0xfffbe4, width: 3 * f, alpha: f })
-    for (let i = -3; i <= 3; i++) {
-      const d = r * (1.7 - 0.36 * Math.abs(i)) * (1 - f * 0.5)
-      const offset = r * i * 0.36 * (1 - f)
-      this.g
-        .poly([
-          x - dy * 9 * f,
-          y + dx * 9 * f,
-          x + d * dx - offset * dy,
-          y + d * dy + offset * dx,
-          x + dy * 9 * f,
-          y - dx * 9 * f,
-        ])
-        .fill({ color: i % 2 ? core : 0xffffff, alpha: f })
+    const r = (26 + 19 * game.power) * size
+    const shell = kind === 'Bastion' || kind === 'Ruckus' || kind === 'Tinker' || kind === 'Quarry'
+    const flash = fade(t / 0.17)
+    const shots = this.art.shots
+    if (flash) {
+      const d = r * (1.16 - 0.71 * flash)
+      const flashSprite = this.stamp(
+        shell ? shots.flash : shots.spark,
+        x + d * dx,
+        y + d * dy,
+        r * (2.3 - flash),
+        Math.atan2(dy, dx),
+        flash,
+        shell ? 0xffffff : core,
+      )
+      flashSprite.scale.y *= 0.64
+      this.stamp(shots.glow, x + d * dx, y + d * dy, r * 2.7, 0, flash, core)
+    }
+    for (let i = -2; i <= 2; i++) {
+      const along = r * (1.5 - 0.32 * Math.abs(i)) * (1 - f * f)
+      const across = r * i * 0.49 * (1 - f)
+      const px = x + along * dx - across * dy,
+        py = y + along * dy + across * dx
+      if (shell) this.stamp(shots.smoke, px, py - t * 47, r * (0.84 - 0.55 * f), i + t * 2, 0.67 * f, 0xffedcd)
+      else if (kind === 'Pip') this.stamp(shots.leaf, px, py, 19 * size * f, i + t * 7, f)
+      else if (kind === 'Rill') this.stamp(shots.drop, px, py, 18 * size * f, i * 0.45, f)
+      else glint(this.g, px, py, 13 * size * f, i % 2 ? outer : core, t * 4 + i, f)
     }
   }
 
@@ -557,11 +561,8 @@ export class Shots {
     const { core, outer } = palette[kind]
     const f = fade(t / 0.45)
     const r = size * (12 + 62 * (1 - f * f))
-    this.g
-      .ellipse(x, y, r, r * 0.22)
-      .stroke({ color: outer, width: 8 * f, alpha: f })
-      .ellipse(x, y, r, r * 0.22)
-      .stroke({ color: 0xffffff, width: 3 * f, alpha: f })
+    shockwave(this.g, x, y, r, 0.22, outer, f)
+    this.stamp(this.art.shots.spark, x, y, r * 1.45, t * 2, f, core)
     this.stamp(this.art.shots.glow, x, y, 125 * size, 0, f, core)
     for (let i = -4; i <= 4; i++) {
       const v = 155 + ((i * i * 53) % 155)
@@ -599,7 +600,7 @@ export class Shots {
       const r = 11 + 24 * age
       const px = p.x + Math.cos(a) * r,
         py = p.y + Math.sin(a) * r
-      g.circle(px, py, r).fill({ color: i % 2 ? 0x988e81 : 0xd8c8bc, alpha: f * opacity * 0.5 })
+      this.stamp(this.art.shots.smoke, px, py, r * 2.36, a * 0.3, f * opacity * 0.74, i % 2 ? 0xb29c8b : 0xfbe1c8)
       this.stamp(rock, px, py + 80 * age * age, 14 * f, a + age * 9, f * opacity)
     }
   }
@@ -622,10 +623,14 @@ export class Shots {
     const t = shot.ticks * STEP
     const radius = (29 + Math.sin(t * 20) * 2 + 12 * shot.force) * size
     this.stamp(this.art.shots.glow, x, y, radius * 4.6, 0, 0.84, outer)
-    this.g.circle(x, y, radius).stroke({ color: core, width: 3.5, alpha: 0.9 })
+    if (shot.charged) {
+      const dx = radius * Math.cos(t * 6),
+        dy = radius * Math.sin(t * 6)
+      arc(this.g, x - dx, y - dy, 2 * dx, 2 * dy, Math.floor(t * 16), 6)
+    } else shockwave(this.g, x, y, radius, 1, outer, 0.85)
     for (let i = 0; i < 3; i++) {
       const a = t * 11 + (i * tau) / 3
-      this.g.star(x + Math.cos(a) * radius, y + Math.sin(a) * radius, 4, 8, 2.7, a).fill(0xffffff)
+      glint(this.g, x + Math.cos(a) * radius, y + Math.sin(a) * radius, 9, core, a)
     }
   }
 }

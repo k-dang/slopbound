@@ -71,7 +71,9 @@ Moon’s browser replays the accepted shot. Both browsers then apply the board s
 
 ## Artwork
 
-- **Maps** — Align the terrain with the 1,600 × 900 artwork. Use world coordinates for spawn points.
-- **Mobiles** — The game and studio share sprite frames and pivots. Keep projectile sprites in roster order.
-- **Riders** — Each hat includes the rider’s face. Keep both models in the same hat order and align their eyes with the shared glasses.
-- **Avatar effects** — Keep effect slots, widths and choice order stable in `src/game/riders.ts`. Saved looks and online rooms share the same numeric IDs. `Backdrops.webp` has six scenes in a three-column grid. `Companions.webp` holds the three companions and Teleport icon.
+- **Maps** — The five cliff textures cover y = 370–882 in the 1,600 × 900 artwork. Align both edges with the contours in `src/game/terrain.ts` so craters reveal the correct material. Spawn points use world coordinates.
+- **Mobiles** — `Vanguard.webp` has four columns of 384 × 256 frames in roster order. Seat positions in `src/view/fleet.ts` are local to each frame. Joint masks in `src/view/mount.ts` use the full sheet. The game and studio share the same mount and weapon frames.
+- **Riders** — `Heads.webp` holds both models in hat order, followed by three pairs of glasses. Keep their eyes aligned. `Riding.webp` has four frames per coat in forward, cockpit, straddle and portrait order. `BackGear.webp` follows the back accessory list.
+- **Avatar effects** — Keep effect slots, widths and choice order stable in `src/game/riders.ts`. Saved looks and online rooms share the same numeric IDs. `Backdrops.webp` has six scenes in a three-column grid.
+- **Weapons and icons** — Each mobile has a bolt, signature and super in roster order. `Ordnance.webp` holds the first eight mobiles and `Arcana.webp` the rest. `Icons.webp` has six columns of 256 × 256 cells for inventory, companions, debris, weather, navigation and shot effects. Keep its UI and PixiJS crops in sync.
+- **Combat effects** — `Impacts.svg` has four columns of 256 × 256 cells. Keep the frame order in sync with `src/view/atlas.ts`. Time projectile and impact effects from simulation ticks so they stay aligned when you pause or scrub a shot in Mobile Studio.

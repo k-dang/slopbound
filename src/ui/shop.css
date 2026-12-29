@@ -121,7 +121,9 @@ dialog.shop {
   border: 0.17em solid var(--ink);
 }
 .stage .shop-sky {
-  object-position: 30% center;
+  left: auto;
+  width: 200%;
+  object-position: right center;
 }
 .stage .portrait {
   position: absolute;
@@ -160,9 +162,9 @@ dialog.shop {
   text-align: right;
 }
 #layers [aria-pressed='true'] {
-  background: var(--lime);
+  background: var(--gold);
   color: var(--active-ink);
-  box-shadow: var(--gel);
+  box-shadow: var(--bevel);
 }
 #layers [aria-pressed='true'] small {
   color: inherit;
@@ -280,23 +282,23 @@ dialog.shop {
   color: white;
   text-shadow: 0 0.1em 0.13em var(--ink);
   background:
-    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tint, #3c98ff) 54%, #0a1750), transparent 72%),
-    linear-gradient(#081343, #173577);
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tint, #3c98ff) 54%, #1c203a), transparent 72%),
+    linear-gradient(#1b263b, #355473);
   box-shadow:
     inset 0 0 0 0.09em #9edfff66,
     inset 0 0.12em 0.2em #d5faff44,
     0 0.15em var(--ink);
 }
 .pick.luminous > canvas {
-  filter: drop-shadow(0 0 0.11em white) drop-shadow(0 0 0.37em var(--tint));
+  filter: drop-shadow(0 0.12em 0.08em var(--ink)) drop-shadow(0 0 0.3em var(--tint));
 }
 .pick.luminous > span,
 #shelf.effects .pick > span {
-  background: #041543aa;
+  background: #1a1c34bd;
   align-content: center;
 }
 #shelf .pick[aria-pressed='true'] > span {
-  background: var(--lime);
+  background: var(--gold);
   color: var(--active-ink);
   text-shadow: none;
 }
@@ -304,7 +306,7 @@ dialog.shop {
 .pick.luminous[aria-pressed='true'] {
   box-shadow:
     inset 0 0 0 0.14em var(--accent),
-    0 0 0.55em #d8fa3966;
+    0 0 0.55em #ffda5866;
 }
 #shelf.effects {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -342,7 +344,7 @@ dialog.shop {
   justify-content: center;
   align-items: center;
   gap: 0.2em;
-  background: #07153e5c;
+  background: #1a1c345c;
   border-top: 0.12em solid #a1e2ff38;
 }
 .pick .set-pieces canvas {

@@ -41,9 +41,11 @@ button {
   margin: 0;
 }
 .logo {
+  display: flex;
+  align-items: center;
   font-size: 27px;
-  transform: rotate(-3deg);
-  text-shadow: 0 3px #2f6597;
+  transform: skew(-9deg) rotate(-3deg);
+  text-shadow: 0 3px #1a1c34;
 }
 .logo span,
 #count {

@@ -3,7 +3,7 @@ import { groundFuse } from '../game/ground'
 import { ARM_TICKS, BRAID_TICKS, RAD, STEP, TRAIL_TICKS, type Shot } from '../game/projectile'
 import type { Mobile, Weapon } from '../game/riders'
 import type { Art } from './atlas'
-import { tau } from './effects'
+import { arc, glint, tau } from './effects'
 import type { Stamp } from './shots'
 
 // World units. Landing a round must not enlarge its surviving neighbors.
@@ -60,16 +60,13 @@ export function drawDive(stamp: Stamp, art: Art, x: number, y: number, angle: nu
 }
 
 // Sample at fixed emission ticks so a puff stays where it was released as the trail scrolls.
-function smoke(g: Graphics, s: Shot, frost: boolean) {
-  for (let age = s.ticks % 14 || 14; age <= s.trail.length; age += 14) {
+function smoke(stamp: Stamp, puff: Texture, s: Shot, tint: number) {
+  for (let age = s.ticks % 8 || 8; age <= s.trail.length; age += 8) {
     const p = s.trail[s.trail.length - age]
-    const r = 7 + age * 0.39
-    const y = p.y - age * 0.24
+    const r = 5 + age * 0.34
+    const y = p.y - age * 0.32 + 3 * Math.sin(s.ticks - age)
     const alpha = (1 - age / TRAIL_TICKS) * 0.7
-    g.circle(p.x, y, r).fill({ color: frost ? 0x9edcff : 0x657485, alpha })
-    g.circle(p.x - r * 0.29, y - r * 0.15, r * 0.84)
-      .circle(p.x + r * 0.46, y - r * 0.32, r * 0.61)
-      .fill({ color: frost ? 0xf4ffff : 0xeff4f4, alpha })
+    stamp(puff, p.x, y, 2.55 * r, 0.18 * Math.sin(s.ticks - age), alpha, tint)
   }
 }
 
@@ -95,24 +92,39 @@ function ribbon(g: Graphics, s: Shot, width: number, edge: number, color: number
   }
 }
 
-function fire(g: Graphics, stamp: Stamp, glow: Texture, s: Shot) {
-  // Lay all the hot centers over the exhaust so the overlapping flames run together.
-  for (const core of [false, true]) {
-    for (let age = s.ticks % 3 || 3; age <= s.trail.length; age += 3) {
-      const p = s.trail[s.trail.length - age]
-      const f = 1 - age / TRAIL_TICKS
-      const a = (s.ticks - age) * 1.3
-      const size = (48 + Math.cos(a) * 9) * f + 16
-      const x = p.x + Math.sin(a) * 3,
-        y = p.y - age * 0.14
-      if (core) stamp(glow, x, y, size * 0.74, 0, Math.sqrt(f), 0xfffef5)
-      else {
-        stamp(glow, x, y, size, 0, Math.sqrt(f), 0xff630a)
-        const drift = 12 + age * 0.44
-        g.circle(x + Math.cos(a) * drift, y + Math.sin(a) * drift, f * 3 + 1).fill({ color: 0xffe185, alpha: f })
-      }
-    }
+// A fleck belongs to its emission tick even when the projectile reverses direction.
+function flecks(stamp: Stamp, s: Shot, texture: Texture, size: number, tint = 0xffffff) {
+  const interval = s.launch.weapon === 'signature' ? 13 : 9
+  const duration = Math.min(TRAIL_TICKS, s.trail.length)
+  for (let age = s.ticks % interval || interval; age <= duration; age += interval) {
+    const p = s.trail[s.trail.length - age]
+    const a = (s.ticks - age) * 2.4 + s.lane
+    const f = 1 - age / TRAIL_TICKS
+    const x = p.x + Math.cos(a) * age * 0.45
+    const y = p.y + Math.sin(a) * age * 0.51
+    stamp(texture, x, y, size * Math.sqrt(f), a + age * 0.07, f, tint)
   }
+}
+
+function fire(g: Graphics, stamp: Stamp, art: Art, s: Shot, size: number) {
+  for (let age = s.ticks % 5 || 5; age <= s.trail.length; age += 5) {
+    const p = s.trail[s.trail.length - age]
+    const f = 1 - age / TRAIL_TICKS
+    const a = (s.ticks - age) * 1.3
+    const drift = 12 + age * 0.44
+    stamp(art.shots.glow, p.x, p.y, size * f * 1.32, 0, f, 0xff650c)
+    glint(g, p.x + Math.cos(a) * drift, p.y + Math.sin(a) * drift, 10 * f, 0xffaf18, a, f)
+  }
+  const angle = Math.atan2(s.vy, s.vx)
+  const length = size * (1.54 + 0.19 * Math.sin(s.ticks * 0.35))
+  const tail = stamp(
+    art.shots.exhaust,
+    s.x - Math.cos(angle) * length * 0.42,
+    s.y - Math.sin(angle) * length * 0.42,
+    length,
+    angle,
+  )
+  tail.scale.y *= 0.84
 }
 
 function bladeEchoes(stamp: Stamp, texture: Texture, s: Shot, size: number, lag: number, tint: number) {
@@ -130,8 +142,11 @@ function fuse(g: Graphics, s: Shot, radius: number, durationTicks: number) {
   const remaining = Math.max(0, 1 - (s.ticks - s.groundedAt) / durationTicks)
   const top = -Math.PI / 2
   const ring = () => g.moveTo(s.x, s.y - radius).arc(s.x, s.y, radius, top, top + tau * remaining)
-  ring().stroke({ color: 0x252346, width: 6, alpha: 0.6 })
-  ring().stroke({ color: remaining < 0.3 ? 0xff4438 : 0xffeb6a, width: 3 })
+  ring().stroke({ color: 0x281632, width: 7, alpha: 0.85 })
+  const color = remaining < 0.3 ? 0xff4438 : 0xffeb6a
+  ring().stroke({ color, width: 4 })
+  const a = top + tau * remaining
+  glint(g, s.x + Math.cos(a) * radius, s.y + Math.sin(a) * radius, 8 + Math.sin(s.ticks * 0.29) * 2, color, a)
 }
 
 export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile, shot: Shot, size: number) {
@@ -146,44 +161,46 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
   let rotation = angle,
     tint = 0xffffff
   if (strike?.kind === 'dive') {
+    fire(g, stamp, art, shot, size * 0.72)
     drawDive(stamp, art, x, y, angle, size)
     return
   }
   if (groundedAt) fuse(g, shot, size * 0.54, groundFuse(mobile))
   switch (mobile) {
     case 'Bastion':
-      if (!burst) smoke(g, shot, false)
+      if (burst && triggered) fire(g, stamp, art, shot, size * 0.69)
+      else smoke(stamp, art.shots.smoke, shot, 0xfff4df)
       break
     case 'Tinker':
       if (basic) {
         rotation = t * 19
         tint = 0xff9169
-        bladeEchoes(stamp, texture, shot, size, 16, 0xff5933)
+        bladeEchoes(stamp, texture, shot, size, 12, 0xff9b53)
       } else rotation = groundedAt ? 0.16 * Math.sin(t * 30) : Math.sin(t * 6) * 0.31
       break
     case 'Ruckus':
-      if (weapon === 'signature') rotation = t * 8
-      else {
-        const length = size * (0.7 + Math.sin(t * 42) * 0.11)
+      if (weapon === 'signature') {
+        rotation = t * 8
+        glint(
+          g,
+          x + Math.sin(rotation) * size * 0.44,
+          y - Math.cos(rotation) * size * 0.44,
+          8 + 2 * Math.sin(t * 33),
+          0xffbc22,
+          t,
+        )
+      } else {
+        const length = size * (0.98 + Math.sin(t * 42) * 0.14)
         const px = x - length * Math.cos(angle),
           py = y - length * Math.sin(angle)
-        stamp(glow, px, py, size * 1.45, 0, 1, burst ? 0xff461e : 0xffaf00)
-        stamp(glow, px, py, size, angle, 1, 0xfff4af).scale.y *= 0.55
+        stamp(glow, px, py, size * 1.45, 0, 0.68, burst ? 0xff461e : 0xffaf00)
+        stamp(art.shots.exhaust, px, py, length * 1.35, angle)
       }
       break
     case 'Quarry':
       if (burst) {
         rotation = 0.17 * Math.sin(t * 18)
-        for (let age = 1; age <= trail.length; age++) {
-          const p = trail[trail.length - age]
-          const f = 1 - age / TRAIL_TICKS
-          const born = ticks - age
-          const a = born * 2.4
-          g.circle(p.x + Math.sin(a) * 7, p.y + Math.cos(a) * (9 + age * 0.17), f * 3 + 1).fill({
-            color: born % 2 ? 0xffb119 : 0xfff5a4,
-            alpha: f,
-          })
-        }
+        flecks(stamp, shot, art.shots.glint, 17)
         stamp(glow, x, y, size * 1.8, 0, 1, 0xff970d)
       } else {
         rotation = basic ? t * 7 : angle - 140 * RAD
@@ -193,11 +210,16 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
     case 'Beacon':
       rotation = basic ? t * 4 : 0.14 * Math.sin(t * 12)
       if (!basic) tint = 0xb5d5ff
+      flecks(stamp, shot, art.shots.spark, 19, burst ? 0xaaff8e : 0xffbcfa)
       break
     case 'Squall':
       if (!burst) {
         rotation = 0.22 * Math.sin(t * 19)
-        g.star(x, y, 8, size * (0.67 + 0.1 * Math.sin(t * 24)), size * 0.29, t).fill({ color: 0xffe74b, alpha: 0.76 })
+        glint(g, x, y, size * (0.8 + 0.11 * Math.sin(t * 24)), 0xffd64f, t)
+      }
+      if (trail.length) {
+        const p = trail[Math.max(0, trail.length - 12)]
+        arc(g, x, y, p.x - x, p.y - y, Math.floor(t * 16), 6, 0.93, burst ? 0x8ceeff : 0xffdd48)
       }
       stamp(glow, x, y, size * 1.7, 0, 0.9, burst ? 0xd7ffff : 0xffdc53)
       break
@@ -208,21 +230,22 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
         const hue = pink ? 0xff479d : 0x29ebff
         ribbon(g, shot, basic ? 15 : 11, edge, hue)
         if (!basic) {
-          g.circle(x, y, size * 0.45)
-            .fill(hue)
-            .stroke({ color: edge, width: 2 })
-          stamp(glow, x, y, size * 0.94)
+          stamp(art.shots.orb, x, y, size, t * 7, 1, hue)
+          stamp(glow, x, y, size * 0.7)
           return
         }
       }
+      if (burst) flecks(stamp, shot, art.shots.crystal, 20)
       rotation = t * 4
       break
     case 'Flux':
       rotation = t * (basic ? 3 : 8)
       stamp(glow, x, y, size * 1.9, 0, 0.86, 0x283cff)
+      if (!basic) stamp(art.shots.slash, x, y, size * 1.62, rotation, 0.91, burst ? 0x7aff87 : 0x74eaff)
       break
     case 'Helio':
       rotation = t * 3
+      flecks(stamp, shot, art.shots.glint, 14)
       stamp(glow, x, y, size * 1.7, 0, 0.81, burst ? 0x38ff95 : 0xff8722)
       break
     case 'Sirocco':
@@ -231,55 +254,66 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
       if (burst && !triggered && (ARM_TICKS - ticks) * STEP < 0.5) {
         const flash = Math.sin((ARM_TICKS - ticks) * STEP * tau)
         stamp(glow, x, y, size * (1 + 1.4 * flash), 0, 1, 0xffdeb7)
-        g.star(x, y, 8, size * (0.3 + 0.64 * flash), size * 0.31, rotation).fill(0xfffcf0)
+        stamp(art.shots.spark, x, y, size * (1 + flash), rotation)
         return
       }
       bladeEchoes(stamp, texture, shot, size, weapon === 'signature' ? 12 : 24, tint)
-      if (triggered) stamp(glow, x, y, size * 1.7, 0, 0.95, 0xffca00)
+      if (triggered) {
+        stamp(glow, x, y, size * 1.7, 0, 0.95, 0xffca00)
+        flecks(stamp, shot, art.shots.glint, 19)
+      }
       break
     case 'Pip':
       if (burst) {
+        fire(g, stamp, art, shot, size * 0.81)
         for (let i = 0; i < 3; i++) {
           const a = t * 14 + (i * tau) / 3
-          stamp(glow, x + 13 * Math.cos(a), y + 13 * Math.sin(a), size, 0, 1, [0xff365c, 0x49eeff, 0xffed3d][i])
+          glint(g, x + 25 * Math.cos(a), y + 25 * Math.sin(a), 11, [0xff365c, 0x49eeff, 0xffed3d][i], a)
         }
-      } else rotation = t * 5
+      } else {
+        rotation = t * 5
+        flecks(stamp, shot, art.shots.leaf, 20)
+      }
       break
     case 'Rill':
       if (!burst) {
-        ribbon(g, shot, basic ? 19 : 13, 0x1877ab, 0xbcf5ff)
+        ribbon(g, shot, basic ? 17 : 12, 0x19467d, 0x65e7ff)
+        flecks(stamp, shot, art.shots.drop, 15)
         // The tip turns with the helix even when its centerline is almost vertical.
         const last = trail.at(-1)
         if (last) rotation = Math.atan2(y - last.y, x - last.x)
       } else if (triggered) {
-        g.circle(x, y, size * 0.46)
-          .fill(0x8781fe)
-          .stroke({ color: 0x4436b1, width: 2 })
-          .circle(x - 3, y - 4, 4)
-          .fill(0xf7faff)
+        stamp(art.shots.bubble, x, y, size)
         return
-      } else rotation = Math.sin(t * 6) * 0.19
+      } else {
+        rotation = Math.sin(t * 6) * 0.19
+        flecks(stamp, shot, art.shots.bubble, 16)
+      }
       break
     case 'Tumbler':
       rotation = (x - shot.launch.muzzle.x) / (size * 0.4)
       if (!basic) tint = 0xbdd2ff
+      if (!groundedAt) flecks(stamp, shot, art.shots.spark, 17, basic ? 0x64dbff : 0xf791ff)
       stamp(glow, x, y, size * 1.6, 0, 0.72, basic ? 0x0f69ff : 0x634dff)
       break
     case 'Floe':
+      flecks(stamp, shot, art.shots.crystal, 18)
       if (burst) {
         stamp(texture, x, y, size, t * 4).scale.y *= 0.16 + 0.84 * Math.abs(Math.cos(t * 9))
         return
       }
       if (!basic) {
         rotation = t * 4
-        smoke(g, shot, true)
+        smoke(stamp, art.shots.smoke, shot, 0xbdeaff)
       }
       break
     case 'Flare':
-      if (burst) rotation = t * 3
-      else {
+      if (burst) {
+        rotation = t * 3
+        flecks(stamp, shot, art.shots.spark, 20, 0xff64a5)
+      } else {
         if (!basic) rotation += 0.62
-        fire(g, stamp, glow, shot)
+        fire(g, stamp, art, shot, size)
         stamp(glow, x, y, size * 1.65, 0, 0.85, 0xff7011)
       }
       break
@@ -288,7 +322,10 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
         tint = 0xffada0
         bladeEchoes(stamp, texture, shot, size, 24, 0xff5642)
         stamp(glow, x, y, size * 1.3, 0, 0.91, 0xff3119)
-      } else rotation = Math.sin(t * 4) * 0.17
+      } else {
+        rotation = Math.sin(t * 4) * 0.17
+        flecks(stamp, shot, art.shots.spark, 18, burst ? 0xffdf49 : 0xff7047)
+      }
       break
   }
   const sprite = stamp(texture, x, y, size, rotation, 1, tint)

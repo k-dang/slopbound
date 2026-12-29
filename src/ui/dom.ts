@@ -3,7 +3,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   CornerUpLeft,
   Crosshair,
   Maximize,
@@ -19,8 +18,6 @@ import {
   Zap,
   Play,
   Shield,
-  Shirt,
-  Swords,
   Timer,
   Users,
   Volume2,
@@ -47,6 +44,10 @@ export function save(key: string, value: string) {
   }
 }
 
+export function sheetIcon(i: number, className = '') {
+  return `<svg class="${className}" viewBox="${(i % 6) * 256} ${Math.floor(i / 6) * 256} 256 256" aria-hidden="true"><use href="#icon-atlas"/></svg>`
+}
+
 export function icons() {
   createIcons({
     icons: {
@@ -54,7 +55,6 @@ export function icons() {
       ChevronDown,
       ChevronLeft,
       ChevronRight,
-      CircleHelp,
       CornerUpLeft,
       Crosshair,
       Maximize,
@@ -70,8 +70,6 @@ export function icons() {
       Zap,
       Play,
       Shield,
-      Shirt,
-      Swords,
       Timer,
       Users,
       Volume2,

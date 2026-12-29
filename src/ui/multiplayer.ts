@@ -16,7 +16,7 @@ import type { Sound } from '../sound'
 import { paintArena } from '../view/island'
 import type { World } from '../view/world'
 import { byId, read, save, text } from './dom'
-import { itemIcon } from './itemIcons'
+import { itemIcon } from './items'
 import { chooseMap, close, content, panel } from './panels'
 
 const mapName = (map: MapChoice) => (map === 'random' ? 'Random map' : arenas[map].name)
