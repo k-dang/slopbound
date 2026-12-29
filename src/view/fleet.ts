@@ -24,7 +24,7 @@ export const seats: Record<Mobile, Seat> = {
   Flux: { x: 179, y: 88, scale: 1.21, pose: 'cockpit' },
   Helio: { x: 156, y: 79, scale: 1.22, pose: 'cockpit' },
   Sirocco: { x: 208, y: 108, scale: 1.24, pose: 'forward' },
-  Pip: { x: 179, y: 134, scale: 1.27, pose: 'straddle', rein: [88, 0] },
+  Pip: { x: 163, y: 115, scale: 1.27, pose: 'straddle', rein: [108, 24] },
   Rill: { x: 172, y: 116, scale: 1.23, pose: 'forward' },
   Tumbler: { x: 163, y: 80, scale: 1.32, pose: 'cockpit' },
   Floe: { x: 146, y: 69, scale: 1.15, pose: 'straddle', rein: [137, 52] },

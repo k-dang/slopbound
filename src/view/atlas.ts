@@ -92,6 +92,9 @@ function fitting(path: string, colors: string[], width: number) {
   return part(Texture.from(canvas), 0, 0, 576, 320, 176, 112, 0.5)
 }
 
+// Scale the pilot around the saddle, leaving the mount and its fittings at full size.
+export const mountedScale = 0.8
+
 function ridingPoses(sheet: Texture) {
   const pose = (column: number, px: number, py: number, scale: number, headX: number, headY: number) => ({
     bodies: bodies(sheet, column, px, py, scale),
@@ -110,7 +113,11 @@ function ridingPoses(sheet: Texture) {
     let front = pose === 'cockpit' ? rim : undefined
     if (rein) {
       const [x, y] = rein
-      front = fitting(`M77 -22 Q106 ${y * 0.52} ${x} ${y} a7 7 0 1 0 1 -1`, ['#241125', '#894427', '#ecad60'], 11)
+      front = fitting(
+        `M${77 * mountedScale} ${-22 * mountedScale} Q${106 * mountedScale} ${y * 0.52} ${x} ${y} a7 7 0 1 0 1 -1`,
+        ['#241125', '#894427', '#ecad60'],
+        11,
+      )
     }
     poses[mobile] = { ...styles[pose], front }
   }
@@ -150,21 +157,16 @@ export function paintPortrait(
   ctx.imageSmoothingQuality = 'high'
   const { base, layers: pilot, seat } = riderLayers(art, look, crop === 'full')
   const [hips, back, head] = pilot
-  const left = back.part ? back.part.px * back.part.scale - back.x + 4 : 0
-  const extra = Math.max(0, head.part.py * head.part.scale - head.y + 8, left * 2)
+  const left = back.part ? (back.part.px * back.part.scale + hips.x - back.x) * mountedScale - hips.x + 4 : 0
+  const top = (head.part.py * head.part.scale + hips.y - head.y) * mountedScale - hips.y + 8
+  const extra = Math.max(0, top, left * 2)
   const size = crop === 'face' ? 304 : crop === 'rider' ? 420 : 512 + extra
   ctx.scale(canvas.width / size, canvas.height / size)
   if (crop === 'face') ctx.translate(165 - head.x, 263 - head.y)
   else if (crop === 'rider') ctx.translate((look.wings ? 237 : 200) - hips.x, 334 - hips.y)
   else ctx.translate(extra / 2, extra)
-  const layers =
-    crop === 'full'
-      ? [base, ...pilot, { part: seat?.front, x: hips.x, y: hips.y }]
-      : crop === 'face'
-        ? pilot.slice(2)
-        : pilot
-  for (const { part, x, y } of layers) {
-    if (!part) continue
+  const draw = ({ part, x, y }: { part: typeof base.part | undefined; x: number; y: number }) => {
+    if (!part) return
     const { texture, px, py, scale } = part
     const f = texture.frame
     ctx.drawImage(
@@ -178,6 +180,18 @@ export function paintPortrait(
       f.width * scale,
       f.height * scale,
     )
+  }
+  if (seat) {
+    draw(base)
+    ctx.save()
+    ctx.translate(hips.x, hips.y)
+    ctx.scale(mountedScale, mountedScale)
+    ctx.translate(-hips.x, -hips.y)
+  }
+  for (const layer of crop === 'face' ? pilot.slice(2) : pilot) draw(layer)
+  if (seat) {
+    ctx.restore()
+    draw({ part: seat.front, x: hips.x, y: hips.y })
   }
   ctx.restore()
 }

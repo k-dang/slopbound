@@ -3,7 +3,7 @@ import { gear, locomotion, type Outfit } from '../game/riders'
 import { type Match, STEP } from '../game/match'
 import { SWAP_TICKS } from '../game/flight'
 import { Mount } from './mount'
-import { type Art, riderLayers } from './atlas'
+import { type Art, mountedScale, riderLayers } from './atlas'
 import { seats } from './fleet'
 import { Cosmetics, cosmeticTime, particle } from './cosmetics'
 import { flame, glint } from './effects'
@@ -51,6 +51,7 @@ export class Rider {
     front.position.copyFrom(behind.position)
     this.parts.addChild(behind, this.mount.root, this.pilot, this.fitting, front)
     this.layers = Array.from({ length: 4 }, () => this.pilot.addChild(new Sprite()))
+    this.pilot.scale.set(mountedScale)
     this.pilot.addChild(this.shine)
   }
 
