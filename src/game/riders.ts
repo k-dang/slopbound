@@ -1,3 +1,4 @@
+import { displayPoints } from './points'
 // The order also determines the blocks of saved rider IDs and the atlas cells.
 export const mobiles = [
   'Bastion',
@@ -555,7 +556,7 @@ export const kits: Record<Mobile, Kit> = {
 
 export function mobileStats(name: Mobile) {
   const { maxHp, shield, maxFuel } = kits[name]
-  return maxHp + ' HP · ' + (shield ? shield + ' shield · ' : '') + maxFuel + ' fuel'
+  return displayPoints(maxHp) + ' HP · ' + (shield ? displayPoints(shield) + ' shield · ' : '') + maxFuel + ' fuel'
 }
 
 export const pilot: Outfit = { mobile: 'Bastion', model: 'Male', hat: 0, coat: 0, eyes: 0, wings: 1 }

@@ -1,3 +1,4 @@
+import { displayPoints } from './points'
 import { windAt, type Wind } from './wind'
 import { clamp, Terrain, WIDTH, type ArenaId } from './terrain'
 import { cpuPack, items, packItems, replacesShot, starter, type Item, type PackedItem } from './items'
@@ -295,7 +296,7 @@ export class Match {
   itemIssue(id: Item) {
     if (this.weather.kind === 'eclipse') return 'Eclipse locks items'
     if (id === 'wind' && !this.wind.strength) return 'No wind to reverse'
-    if (id === 'blood' && this.active.hp <= 8) return 'Blood Rush needs at least 9 HP'
+    if (id === 'blood' && this.active.hp <= 8) return `Blood Rush needs at least ${displayPoints(9)} HP`
     if ((id === 'patch' || id === 'repair') && this.active.hp >= kits[this.active.loadout.mobile].maxHp)
       return 'Already at full HP'
     if ((id === 'combo' || id === 'double') && this.active.weapon === 'super')

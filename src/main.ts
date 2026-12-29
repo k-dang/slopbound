@@ -1,3 +1,4 @@
+import { displayPoints } from './game/points'
 import './ui/home.css'
 import './ui/battle.css'
 import './ui/panels.css'
@@ -97,7 +98,7 @@ async function start() {
 
   const hpMeter = byId('hp-meter') as HTMLMeterElement
   const fuelMeter = byId('fuel-meter') as HTMLMeterElement
-  hpMeter.max = Math.max(...mobiles.map(name => kits[name].maxHp))
+  hpMeter.max = Math.max(...mobiles.map(name => displayPoints(kits[name].maxHp)))
   fuelMeter.max = Math.max(...mobiles.map(name => kits[name].maxFuel))
   const fleet = mobiles.map(mobile => {
     const button = document.createElement('button')
@@ -123,12 +124,12 @@ async function start() {
     byId('mobile-name').dataset.shine = String(looks[0].nameplate ?? 0)
     const { signature, maxHp, maxFuel, shield } = kits[mobile]
     text(byId('mobile-shot'), signature.name)
-    hpMeter.value = maxHp
+    hpMeter.value = displayPoints(maxHp)
     fuelMeter.value = maxFuel
-    text(byId('home-hp'), String(maxHp))
+    text(byId('home-hp'), String(displayPoints(maxHp)))
     text(byId('home-fuel'), String(maxFuel))
     byId('home-shield').hidden = !shield
-    text(byId('home-shield-value'), String(shield ?? 0))
+    text(byId('home-shield-value'), String(displayPoints(shield ?? 0)))
     byId('mobile-name').parentElement!.title = mobile + ' · ' + mobileStats(mobile)
   }
 

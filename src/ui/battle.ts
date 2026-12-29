@@ -1,3 +1,4 @@
+import { displayPoints } from '../game/points'
 import type { Match, Weapon } from '../game/match'
 import { canBufferAim } from '../input'
 import type { Duel } from '../online/duel'
@@ -95,7 +96,8 @@ export class BattleUI {
     if (this.duel?.connection) return this.duel.connection
     if (game.dropTime.some(Boolean)) return game.dropTime.every(Boolean) ? 'Double ring out!' : 'Ring out!'
     if (game.ready && this.duration > 0) return this.notice
-    if (game.phase === 'aim' && game.healed && this.aimTime < 1.8) return 'Moon · +' + game.healed + ' HP'
+    if (game.phase === 'aim' && game.healed && this.aimTime < 1.8)
+      return 'Moon · +' + displayPoints(game.healed) + ' HP'
     if (game.item && !(game.phase === 'impact' && game.volley?.ambush)) {
       const name = (game.cpu ? 'CPU · ' : '') + items[game.item].name
       if (game.item === 'swap') return game.phase === 'impact' ? 'Places swapped!' : name + ' · Replaces shot'
@@ -108,7 +110,7 @@ export class BattleUI {
         return name + ' · ' + shot + (game.phase === 'flight' ? (game.secondShot ? '  2/2' : '  1/2') : '')
       }
       if (game.phase !== 'impact') {
-        if (game.itemHP) return name + ' · ' + (game.itemHP > 0 ? '+' : '') + game.itemHP + ' HP'
+        if (game.itemHP) return name + ' · ' + (game.itemHP > 0 ? '+' : '') + displayPoints(game.itemHP) + ' HP'
         return name + ' · ' + (game.phase === 'flight' ? 'Active' : 'Armed')
       }
     }
@@ -140,7 +142,7 @@ export class BattleUI {
       const result = game.missed
         ? 'Miss'
         : game.damage[1]
-          ? game.damage[1] + ' damage'
+          ? displayPoints(game.damage[1]) + ' damage'
           : game.volley?.planted
             ? 'Walkers deployed'
             : Math.abs(game.offset) + (game.offset < 0 ? ' short' : ' long')
@@ -168,15 +170,15 @@ export class BattleUI {
       shell.classList.toggle('full', unit.hp === maxHp)
       shell.classList.toggle('active', i === game.side && game.phase !== 'finished')
       text(name, unit.loadout.mobile)
-      text(hp, String(unit.hp))
+      text(hp, String(displayPoints(unit.hp)))
       text(status, unit.frost ? ' ❄' + unit.frost : '')
       const label = riderLabel(game, i, this.duel)
       text(tag, this.duel?.names[i] ?? label)
       const shine = String(unit.loadout.nameplate ?? 0)
       if (tag.dataset.shine !== shine) tag.dataset.shine = shine
       text(player, label)
-      text(score, String(unit.hp))
-      text(marker.max, '/' + maxHp)
+      text(score, String(displayPoints(unit.hp)))
+      text(marker.max, '/' + displayPoints(maxHp))
       bar.style.width = percent(unit.hp / maxHp)
       // The shield follows the remaining health, or covers its end when the bar has no room left.
       shield.style.left = percent(Math.min(unit.hp, maxHp - unit.shield) / maxHp)
@@ -192,7 +194,7 @@ export class BattleUI {
         const trick = i === game.side ? undefined : game.volley?.trick
         if (trick) damage.dataset.trick = trick
         else delete damage.dataset.trick
-        text(damage, '−' + (game.damage[i] - hit.otherDamage))
+        text(damage, '−' + displayPoints(game.damage[i] - hit.otherDamage))
         damage.removeAttribute('hidden')
       } else damage.toggleAttribute('hidden', true)
     })
@@ -383,7 +385,7 @@ export class BattleUI {
     }
     text(
       byId('fire-label'),
-      impact ? (total ? String(total) : 'Miss') : fire.disabled ? 'Wait' : charging ? 'Release' : 'Fire',
+      impact ? (total ? String(displayPoints(total)) : 'Miss') : fire.disabled ? 'Wait' : charging ? 'Release' : 'Fire',
     )
     text(
       byId('fire-hint'),

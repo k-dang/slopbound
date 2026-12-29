@@ -699,7 +699,7 @@
   gap: 0.1em;
   border-radius: 0.58em;
   height: 100%;
-  font-size: min(1em, 18cqw);
+  font-size: min(1em, 14cqw);
   background: var(--ink);
   box-shadow: var(--inset);
 }

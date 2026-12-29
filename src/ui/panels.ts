@@ -1,3 +1,4 @@
+import { displayPoints } from '../game/points'
 import tuning from '../game-feel.tuning.json'
 import type { Portraits } from '../view/portraits'
 import type { Match } from '../game/match'
@@ -82,9 +83,9 @@ export function help() {
       <dl>
         <dt>Online duels</dt><dd>You have 20 seconds per turn. Miss three turns in a row and you forfeit.</dd>
         <dt>Delay</dt><dd>The rider with less total delay goes next. A quick shot can earn another turn. Ties pass to the other rider.</dd>
-        <dt>Damage limit</dt><dd>One attack deals at most ${MAX_VOLLEY_DAMAGE} damage per rider, including follow-up shots and weather strikes.</dd>
+        <dt>Damage limit</dt><dd>One attack deals at most ${displayPoints(MAX_VOLLEY_DAMAGE)} damage per rider, including follow-up shots and weather strikes.</dd>
         <dt>Sudden ×2</dt><dd>In solo matches and duels, damage doubles starting in round six. The damage limit still applies.</dd>
-        <dt>Health &amp; shields</dt><dd>The blue shield absorbs damage before you lose HP. It recovers up to 3 points on your turn.</dd>
+        <dt>Health &amp; shields</dt><dd>The blue shield absorbs damage before you lose HP. It recovers up to ${displayPoints(3)} points on your turn.</dd>
       </dl>
     </section>
     <button class="button primary" data-action="close">Got it</button>`,
@@ -144,8 +145,8 @@ export function finish(game: Match, portraits: Portraits) {
     <h2 id="panel-title">${outcome}</h2>
     <p>Round ${game.round}${game.dropTime.some(Boolean) ? ' · Ring out!' : ''}</p>
     <div class="two result-score">
-      <b class="pilot"><span data-shine="${left.loadout.nameplate ?? 0}">${solo ? 'You' : 'Player 1'}</span> <strong>${left.hp} HP</strong></b>
-      <b class="rival"><span data-shine="${right.loadout.nameplate ?? 0}">${solo ? 'CPU' : 'Player 2'}</span> <strong>${right.hp} HP</strong></b>
+      <b class="pilot"><span data-shine="${left.loadout.nameplate ?? 0}">${solo ? 'You' : 'Player 1'}</span> <strong>${displayPoints(left.hp)} HP</strong></b>
+      <b class="rival"><span data-shine="${right.loadout.nameplate ?? 0}">${solo ? 'CPU' : 'Player 2'}</span> <strong>${displayPoints(right.hp)} HP</strong></b>
     </div>
     <div class="two">${home}<button class="button primary" autofocus data-action="restart"><i data-lucide="refresh-cw"></i>Rematch</button></div>`,
   )
