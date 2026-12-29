@@ -31,9 +31,10 @@
   padding-inline: 0.72em;
   white-space: nowrap;
 }
-#home .volume {
-  flex: 0 1 6em;
-  min-width: 4em;
+#home .mixer {
+  flex: 0 1 11em;
+  min-width: 8em;
+  font-size: 0.8em;
 }
 .home-panel {
   min-height: 0;
@@ -258,18 +259,25 @@
 }
 @media (max-aspect-ratio: 11/10) {
   #home {
-    grid-template: 'bar bar' 10% 'rider setup' 34% 'fleet fleet' minmax(0, 1fr) 'items items' 9% / 54fr 46fr;
+    grid-template: 'bar bar' 11% 'rider setup' 34% 'fleet fleet' minmax(0, 1fr) 'items items' 9% / 54fr 46fr;
     gap: 1.5% 2%;
     padding-inline: 2%;
     font-size: min(3.3vw, 1.9dvh);
   }
   #home header {
+    position: relative;
     margin-inline: -2.1%;
     flex-wrap: wrap;
     justify-content: center;
     align-content: center;
     gap: 0.38em;
     padding: 0;
+  }
+  #home header [data-action='fullscreen'] {
+    position: absolute;
+    right: 1em;
+    top: 0.22em;
+    font-size: 0.8em;
   }
   #home h1 {
     width: 94%;
@@ -282,8 +290,8 @@
     padding-inline: 0.6em;
     font-size: 0.88em;
   }
-  #home .volume {
-    flex-basis: 4em;
+  #home .mixer {
+    flex-basis: 8em;
   }
   #home header [data-action='help'] span,
   .home-items .button,
@@ -340,8 +348,9 @@
     margin: 0 auto 0 0;
     font-size: 2.15em;
   }
-  #home header [data-action='help'] span {
-    display: inline;
+  #home header [data-action='fullscreen'] {
+    position: static;
+    font-size: 1em;
   }
   #home header .button {
     padding-inline: 0.75em;

@@ -21,7 +21,11 @@ async function advance(page: Page, ms: number) {
 
 test('home and pause share volume across mute and reload, including zero', async ({ page }) => {
   await openGame(page)
-  const volume = page.getByRole('slider', { name: 'Volume' })
+  const volume = page.getByRole('slider', { name: 'Effects volume' })
+  const music = page.getByRole('slider', { name: 'Music volume' })
+  await expect(volume).toHaveValue('50')
+  await expect(music).toHaveValue('30')
+  await music.fill('37')
   await page.getByRole('button', { name: 'Mute sound' }).click()
   await expect(volume).toHaveValue('0')
   const { x, y, width, height } = (await volume.boundingBox())!
@@ -38,16 +42,22 @@ test('home and pause share volume across mute and reload, including zero', async
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.keyboard.press('p')
   await expect(volume).toHaveValue(saved)
+  await expect(music).toHaveValue('37')
   await volume.press('m')
+  await expect(music).toHaveValue('0')
   await expect(volume).toHaveValue('0')
   await page.getByRole('button', { name: 'Enable sound' }).click()
   await expect(volume).toHaveValue(saved)
-  await volume.press('Home')
+  await expect(music).toHaveValue('37')
+  await music.press('Home')
   await startPractice(page, 'Bastion')
   await page.keyboard.press('p')
-  await expect(volume).toHaveValue('0')
+  await expect(music).toHaveValue('0')
+  await expect(volume).toHaveValue(saved)
+  await volume.press('Home')
   await page.keyboard.press('m')
   await expect(volume).toHaveValue(saved)
+  await expect(music).toHaveValue('0')
 })
 
 test('wins a seeded solo game with two salvos and a super, then starts a clean rematch', async ({ page }) => {
