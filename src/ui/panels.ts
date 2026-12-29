@@ -118,8 +118,10 @@ export function pause(online = false) {
     </div>
     <div class="settings">
       <button class="disc" data-action="sound"></button>
-      <input class="volume" type="range" id="volume" aria-label="Volume" min="0" max="100">
-      <output for="volume" id="volume-value"></output>
+      <div class="mixer">
+        <label>Effects<input class="volume" type="range" name="effects" aria-label="Effects volume"><output></output></label>
+        <label>Music<input class="volume" type="range" name="music" aria-label="Music volume"><output></output></label>
+      </div>
       <button class="disc" data-action="fullscreen"></button>
     </div>`,
   )

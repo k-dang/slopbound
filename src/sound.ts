@@ -1,23 +1,64 @@
 import type { Cue, Match } from './game/match'
 import tuning from './game-feel.tuning.json'
 import type { Mobile, Weapon } from './game/riders'
+import type { ArenaId } from './game/terrain'
+
+const battleMusic: Record<ArenaId, string> = {
+  bay: new URL('../music/Windmill-Bay.mp3', import.meta.url).href,
+  sunspire: new URL('../music/Sunspire-Works.mp3', import.meta.url).href,
+  shoals: new URL('../music/Shell-Shoals.mp3', import.meta.url).href,
+  roost: new URL('../music/Ember-Roost.mp3', import.meta.url).href,
+  moonwake: new URL('../music/Moonwake.mp3', import.meta.url).href,
+}
+const lobbyMusic = new URL('../music/Ready-Up.mp3', import.meta.url).href
 
 type Sample = `${Mobile}-${Weapon}` | `${Mobile | 'FluxPush'}Impact`
 
 export class Sound {
-  private volume = 1
-  private master?: GainNode
+  private effectsVolume = 1
+  private effectsGain?: GainNode
+  private musicGain?: GainNode
+  private musicVolume = 0
+  private music?: AudioBufferSourceNode
+  private track?: string
   private samples = new Map<Sample, AudioBuffer | null>()
   private context?: AudioContext
   private output?: GainNode
   private noise?: AudioBuffer
 
-  get enabled() {
-    return this.volume > 0
+  setVolume(value: number, music: number) {
+    this.musicVolume = music
+    if (this.musicGain) this.musicGain.gain.setTargetAtTime(music, this.musicGain.context.currentTime, 0.02)
+    this.effectsVolume = value
+    if (this.effectsGain) this.effectsGain.gain.setTargetAtTime(value, this.effectsGain.context.currentTime, 0.005)
   }
-  setVolume(value: number) {
-    this.volume = value
-    if (this.master) this.master.gain.setTargetAtTime(value, this.master.context.currentTime, 0.005)
+
+  playMusic(game?: Match) {
+    const ctx = this.context
+    if (!ctx || !this.musicGain || !this.musicVolume) return
+    const url = game ? battleMusic[game.terrain.id] : lobbyMusic
+    if (this.track === url) return
+    this.track = url
+    if (this.music?.buffer) this.music.stop()
+    const source = ctx.createBufferSource()
+    this.music = source
+    source.connect(this.musicGain)
+    source.loop = true
+    void fetch(url)
+      .then(response => response.arrayBuffer())
+      .then(bytes => ctx.decodeAudioData(bytes))
+      .then(buffer => {
+        if (source !== this.music) return
+        source.buffer = buffer
+        source.start()
+      })
+      .catch(error => {
+        if (source === this.music) {
+          this.music = undefined
+          this.track = undefined
+        }
+        console.warn('Could not load music', error)
+      })
   }
 
   prepare(game: Match) {
@@ -47,7 +88,7 @@ export class Sound {
   }
 
   unlock(game?: Match) {
-    if (!this.enabled || !window.AudioContext) return
+    if ((!this.effectsVolume && !this.musicVolume) || !window.AudioContext) return
     if (!this.context) {
       const ctx = (this.context = new AudioContext())
       this.output = ctx.createGain()
@@ -56,10 +97,13 @@ export class Sound {
       limiter.knee.value = 6
       limiter.attack.value = 0.002
       limiter.release.value = 0.12
-      this.master = ctx.createGain()
-      this.master.gain.value = this.volume
-      this.output.connect(limiter).connect(this.master).connect(ctx.destination)
+      this.effectsGain = ctx.createGain()
+      this.effectsGain.gain.value = this.effectsVolume
+      this.output.connect(limiter).connect(this.effectsGain).connect(ctx.destination)
 
+      this.musicGain = ctx.createGain()
+      this.musicGain.gain.value = this.musicVolume
+      this.musicGain.connect(ctx.destination)
       if (game) this.prepare(game)
 
       // Keep noise generation independent of the match seed.
@@ -72,11 +116,12 @@ export class Sound {
       }
     }
     if (this.context.state === 'suspended') void this.context.resume()
+    this.playMusic(game)
   }
 
   play(cue?: Cue, game?: Match) {
     const ctx = this.context
-    if (!this.enabled || !ctx || !cue) return
+    if (!this.effectsVolume || !ctx || !cue) return
     const output = this.output!
     const noise = this.noise!
     const now = ctx.currentTime

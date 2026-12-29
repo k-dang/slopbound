@@ -35,7 +35,10 @@
             <svg class="menu-art" aria-hidden="true"><use href="#art-scroll" /></svg><span>How to play</span>
           </button>
           <button class="disc" data-action="sound" aria-label="Mute sound"></button>
-          <input class="volume" type="range" aria-label="Volume" min="0" max="100" />
+          <div class="mixer">
+            <label>Effects<input class="volume" type="range" name="effects" aria-label="Effects volume" /></label>
+            <label>Music<input class="volume" type="range" name="music" aria-label="Music volume" /></label>
+          </div>
           <button class="disc" data-action="fullscreen" aria-label="Enter fullscreen"></button>
         </header>
         <div class="frame home-panel fleet">

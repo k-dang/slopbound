@@ -41,9 +41,14 @@ async function start() {
   const hud = new BattleUI(world.art)
   const sound = new Sound()
   // Keep the original storage keys so existing profiles survive the title change.
-  const savedVolume = Number(read('slopbound.volume'))
-  let volume = savedVolume > 0 && savedVolume <= 100 ? savedVolume : 100
-  sound.setVolume(read('driftshot.sound') === 'off' ? 0 : volume / 100)
+  function savedLevel(key: string, fallback: number) {
+    const value = Number(read(key) ?? fallback)
+    return value >= 0 && value <= 100 ? value : fallback
+  }
+  let effects = savedLevel('slopbound.volume', 100)
+  let music = savedLevel('slopbound.music', 30)
+  let muted = read('driftshot.sound') === 'off'
+  sound.setVolume(muted ? 0 : effects / 100, muted ? 0 : music / 100)
   const riderKeys = ['driftshot.rider', 'driftshot.second']
   const looks = [pilot, rival].map((fallback, i) => decodeRider(Number(read(riderKeys[i]) ?? -1), fallback))
   const packKeys = ['slopbound.items', 'slopbound.items.second']
@@ -68,17 +73,29 @@ async function start() {
 
   function updateSettings() {
     for (const slider of document.querySelectorAll<HTMLInputElement>('input.volume')) {
-      slider.value = String(sound.enabled ? volume : 0)
+      const isMusic = slider.name === 'music'
+      slider.value = String(muted ? 0 : isMusic ? music : effects)
       const output = slider.parentElement?.querySelector('output')
       if (output) text(output, slider.value + '%')
       slider.oninput = () => {
-        sound.setVolume(slider.valueAsNumber / 100)
+        const value = slider.valueAsNumber
+        sound.setVolume((isMusic ? effects : value) / 100, (isMusic ? value : music) / 100)
+        sound.unlock(game)
         if (output) text(output, slider.value + '%')
       }
-      slider.onchange = () => setVolume(slider.valueAsNumber)
+      slider.onchange = () => {
+        const value = slider.valueAsNumber
+        muted = value === 0 && (isMusic ? effects : music) === 0
+        if (!muted) {
+          if (isMusic) music = value
+          else effects = value
+          save(isMusic ? 'slopbound.music' : 'slopbound.volume', slider.value)
+        }
+        applySound()
+      }
     }
     const settings = [
-      ['sound', sound.enabled ? 'volume-2' : 'volume-x', sound.enabled ? 'Mute sound' : 'Enable sound'],
+      ['sound', muted ? 'volume-x' : 'volume-2', muted ? 'Enable sound' : 'Mute sound'],
       [
         'fullscreen',
         document.fullscreenElement ? 'minimize' : 'maximize',
@@ -192,6 +209,7 @@ async function start() {
     panel.close()
     pausedForHelp = false
     game = next
+    sound.playMusic(game)
     if (game) sound.prepare(game)
     byId('home').hidden = !!game || online.visible
     byId('battle').hidden = !game
@@ -215,14 +233,10 @@ async function start() {
     updateSettings()
   }
 
-  function setVolume(value: number) {
-    if (value > 0 && value !== volume) {
-      volume = value
-      save('slopbound.volume', String(volume))
-    }
-    sound.setVolume(value / 100)
+  function applySound() {
+    sound.setVolume(muted ? 0 : effects / 100, muted ? 0 : music / 100)
     sound.unlock(game)
-    save('driftshot.sound', sound.enabled ? 'on' : 'off')
+    save('driftshot.sound', muted ? 'off' : 'on')
     updateSettings()
   }
 
@@ -258,7 +272,8 @@ async function start() {
         }
         break
       case 'sound':
-        setVolume(sound.enabled ? 0 : volume)
+        muted = !muted
+        applySound()
         break
       case 'fullscreen':
         if (document.fullscreenElement) void document.exitFullscreen()
