@@ -111,7 +111,7 @@ export function pause(online = false) {
           ? '<button class="button danger" data-action="surrender"><i data-lucide="flag"></i>Surrender</button>'
           : `
       <button class="button" data-action="restart"><i data-lucide="refresh-cw"></i>Restart match</button>
-      <button class="button" data-action="help"><i data-lucide="circle-help"></i>How to play</button>
+      <button class="button" data-action="help"><svg class="menu-art" aria-hidden="true"><use href="#art-scroll"/></svg>How to play</button>
       ${home}`
       }
     </div>

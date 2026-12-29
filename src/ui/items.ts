@@ -1,7 +1,6 @@
 import { CAPACITY, items, packItems, replacesShot, slotsUsed, type Item, type PackedItem } from '../game/items'
 import type { Match } from '../game/match'
-import { byId, text } from './dom'
-import { itemIcon } from './itemIcons'
+import { byId, sheetIcon, text } from './dom'
 import { close, content, panel } from './panels'
 
 export type Packs = [Item[], Item[]]
@@ -9,6 +8,11 @@ export type Packs = [Item[], Item[]]
 const catalog = Object.keys(items) as Item[]
 const key = (slot: number) => String(4 + slot)
 const cost = (id: Item) => (replacesShot(id) ? items[id].delay + ' total delay' : '+' + items[id].delay + ' delay')
+
+// The first eleven cells on the sheet follow the inventory order.
+export function itemIcon(id: Item) {
+  return sheetIcon(catalog.indexOf(id), 'item-icon')
+}
 
 export function showHomeItems(pack: Item[]) {
   byId('packed').innerHTML =

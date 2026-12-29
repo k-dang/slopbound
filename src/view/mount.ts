@@ -1,76 +1,75 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
 import type { Mobile } from '../game/riders'
-import { fleet } from './fleet'
 
 type Joint = [pivotX: number, pivotY: number, outline: string]
 
-// Hinges and outlines use absolute sheet coordinates. The rider always stays on the fixed chassis.
+// Outlines and hinges use Vanguard sheet coordinates. The saddle stays on the fixed chassis.
 const joints: Record<Mobile, Joint[]> = {
   Bastion: [
-    [220, 98, 'M204 73L322 -10H388V95L292 122L238 109L221 127L211 113Z'],
-    [90, 106, 'M-6 10H111L103 99L91 110L79 102L74 87H-6Z'],
+    [249, 85, 'M218 59L272 0H363V108L290 102L246 102Z'],
+    [130, 101, 'M25 10H159V64L138 103H113L99 106H25Z'],
   ],
   Tinker: [
-    [475, 168, 'M381 270L420 206L469 161L483 171L479 203L464 226L459 270Z'],
-    [535, 183, 'M523 179L548 174L580 224L590 269H519L516 205Z'],
-    [598, 176, 'M585 176L607 160L649 200L669 243L681 268H602L591 213Z'],
+    [492, 174, 'M401 256V205L439 190L477 156Q495 142 513 171L502 193L484 229L491 253Z'],
+    [552, 178, 'M530 174Q551 144 573 175L605 233V256H528Z'],
+    [618, 169, 'M594 172Q611 142 633 163L654 191L697 231V255H605Z'],
   ],
   Ruckus: [
-    [842, 196, 'M784 196A58 58 0 1 0 900 196A58 58 0 1 0 784 196Z'],
-    [1011, 206, 'M963 206A48 48 0 1 0 1059 206A48 48 0 1 0 963 206Z'],
-    [862, 87, 'M776 90L840 14L900 -10H1020V47L958 86L905 82L890 93L850 84L808 121L783 110Z'],
+    [877, 189, 'M821 189A56 56 0 1 0 933 189A56 56 0 1 0 821 189Z'],
+    [1010, 196, 'M963 196A47 47 0 1 0 1057 196A47 47 0 1 0 963 196Z'],
+    [884, 90, 'M822 106V8H1015V69L968 83L946 98L916 92L905 80L876 81L858 103Z'],
   ],
   Quarry: [
-    [1249, 213, 'M1210 270L1228 205L1274 177L1310 199L1325 271Z'],
-    [1381, 203, 'M1325 229L1356 175L1402 177L1435 209L1466 270H1347Z'],
-    [1241, 182, 'M1140 261V164L1217 134L1263 171L1227 224Z'],
+    [1272, 199, 'M1227 254L1220 211L1252 192L1308 178L1324 205L1338 223V254Z'],
+    [1380, 192, 'M1334 253L1348 184L1386 162L1419 173L1447 187L1460 225L1469 253Z'],
+    [1254, 151, 'M1154 239V162L1190 108L1243 109L1264 140L1245 185L1238 217L1236 239Z'],
   ],
-  Beacon: [[85, 405, 'M-8 294H100L106 349Q77 404 114 453L89 510H-8Z']],
+  Beacon: [[103, 413, 'M18 300H116L130 333L107 371L103 419L125 455L123 497H18Z']],
   Squall: [
-    [454, 449, 'M388 520V442L440 416L485 445L498 520Z'],
-    [604, 442, 'M550 520V429L603 411L649 447L690 520Z'],
-    [460, 389, 'M360 285H484V370L451 389L445 430H360Z'],
+    [487, 415, 'M403 510V445L427 423L455 407L489 395L506 428L493 470L510 504V512Z'],
+    [614, 456, 'M579 510L569 469L565 435Q583 405 613 410L650 430L648 467Q664 472 664 492L673 507V512Z'],
+    [466, 390, 'M388 290H491V356L474 376L465 396L464 410L430 412H388Z'],
   ],
   Rune: [
-    [909, 440, 'M835 520L850 458L902 419L928 454L909 520Z'],
-    [1004, 445, 'M971 443L1009 421L1060 518H987Z'],
-    [907, 411, 'M750 288H905L906 390L918 403L866 467H750Z'],
+    [919, 447, 'M850 509L858 461L885 450L915 423L941 443L930 465L917 470L932 504V510Z'],
+    [1010, 455, 'M976 432L1017 414L1026 454L1047 485L1049 510H988Z'],
+    [908, 407, 'M770 295H932L915 364L923 394Q905 411 892 439L879 453L866 462L850 484H770Z'],
   ],
-  Flux: [[1358, 383, 'M1344 364L1365 293H1537V454H1388L1346 434Z']],
+  Flux: [[1376, 386, 'M1354 379Q1360 326 1411 292H1535V481H1443L1419 454Q1354 443 1354 379Z']],
   Helio: [
-    [74, 691, 'M29 691A45 45 0 1 0 119 691A45 45 0 1 0 29 691Z'],
-    [193, 705, 'M160 705A33 33 0 1 0 226 705A33 33 0 1 0 160 705Z'],
-    [276, 616, 'M184 610L206 495H385V732H280L262 696L218 679Z'],
+    [94, 705, 'M53 705A41 41 0 1 0 135 705A41 41 0 1 0 53 705Z'],
+    [205, 708, 'M175 708A30 30 0 1 0 235 708A30 30 0 1 0 175 708Z'],
+    [282, 622, 'M190 625L196 557L231 512H373V733L296 719L278 715L257 690L216 686L221 656L195 646Z'],
   ],
   Sirocco: [
-    [572, 654, 'M395 744V680L482 673L526 653L541 636Q572 625 610 637Q641 649 611 678L583 712L495 744Z'],
-    [526, 633, 'M368 575H484L530 616L539 650L480 656L368 625Z'],
+    [583, 674, 'M429 763V698L516 700L545 660Q585 640 616 678L626 693L610 737L558 763Z'],
+    [527, 651, 'M389 596H516L536 630Q538 657 520 688H471L389 668Z'],
   ],
   Pip: [
-    [948, 682, 'M861 752L891 690L940 647L972 670L969 753Z'],
-    [1017, 678, 'M986 669L1023 652L1062 698L1083 714L1095 753H997Z'],
-    [913, 652, 'M760 505H966L957 596Q902 630 902 715H760Z'],
+    [927, 695, 'M881 762L893 675L919 660L951 678L955 711L948 730L968 747V765Z'],
+    [1008, 709, 'M986 700L1001 686L1027 695L1049 730L1055 750V765H987Z'],
+    [882, 690, 'M771 540H935L929 617L921 658Q888 684 896 730L884 754H771Z'],
   ],
   Rill: [
-    [1216, 592, 'M1142 514H1282V584L1244 604L1231 600Q1221 560 1198 605L1186 612H1142Z'],
-    [1333, 667, 'M1220 748V698L1279 693L1302 666Q1334 622 1367 644L1351 662Q1363 675 1382 676L1375 705V748Z'],
+    [1228, 621, 'M1156 534H1299V605Q1267 634 1243 634L1212 635L1194 659H1156Z'],
+    [1346, 692, 'M1248 763L1261 731L1287 726Q1331 652 1375 688L1352 705L1377 715L1357 741V763Z'],
   ],
   Tumbler: [
-    [161, 950, 'M129 950A32 32 0 1 0 193 950A32 32 0 1 0 129 950Z'],
-    [194, 833, 'M120 744H194L205 808L205 842L187 840L178 813L135 805Z'],
+    [210, 844, 'M140 769H207L209 799L219 814L229 841Q211 861 201 845L194 832L180 821H140Z'],
+    [258, 836, 'M211 769H287V845L248 838L228 822L215 805Z'],
   ],
   Floe: [
-    [440, 971, 'M393 1030L400 958L443 941L473 962V1030Z'],
-    [562, 969, 'M532 1030V959L566 943L606 961V1030Z'],
-    [476, 961, 'M473 1030V951L510 944L532 966V1030Z'],
-    [630, 963, 'M606 1030V968L642 940L702 1030Z'],
+    [469, 981, 'M426 1022L437 976L497 968L498 1022Z'],
+    [590, 973, 'M552 1022L555 972L623 967L625 1022Z'],
+    [520, 978, 'M498 1019L497 972L548 969L557 1019Z'],
+    [652, 970, 'M624 1019L623 971L678 962L696 1019Z'],
   ],
-  Flare: [[981, 894, 'M700 730H1004V845L967 848L992 898L946 924L910 963L879 1035H700Z']],
+  Flare: [[945, 918, 'M775 770H957L948 861L955 898L951 943L945 970L936 974L926 992V1024H775Z']],
   Sabre: [
-    [1239, 939, 'M1141 1030L1153 956L1211 924L1249 910L1228 958L1226 1030Z'],
-    [1341, 942, 'M1301 941L1351 915L1404 1031H1310Z'],
-    [1270, 948, 'M1236 938L1282 921L1315 1024H1240Z'],
-    [1390, 941, 'M1369 944L1411 931L1472 1021H1403Z'],
+    [1239, 939, 'M1171 1023L1192 937L1240 927L1258 958L1246 978L1251 1020Z'],
+    [1340, 948, 'M1302 931L1344 919L1361 937L1369 970L1384 998L1386 1022H1308L1318 974Z'],
+    [1270, 966, 'M1246 973L1274 947L1307 974L1327 1019H1258Z'],
+    [1391, 967, 'M1368 970L1397 947L1468 1018H1388L1383 996Z'],
   ],
 }
 
@@ -81,7 +80,7 @@ export function mountPieces(mounts: Record<Mobile, { texture: Texture }>) {
     if (cached) return cached
     const { texture } = mounts[name]
     const f = texture.frame
-    const [left, top] = fleet[name]
+    const { x: left, y: top } = f
     const masks = joints[name].map(([, , path]) => new Path2D(path))
     function layer(mask?: Path2D) {
       const canvas = document.createElement('canvas')
@@ -91,10 +90,10 @@ export function mountPieces(mounts: Record<Mobile, { texture: Texture }>) {
       ctx.translate(-left, -top)
       if (mask) ctx.clip(mask)
       else {
-        // Overlap the hinges, keeping the strip narrower than the gaps between adjacent feet.
+        // Leave a narrow overlap at the hinge so rotating a limb doesn't expose the sky.
         for (const path of masks) ctx.fill(path)
         ctx.globalCompositeOperation = 'destination-out'
-        ctx.lineWidth = name === 'Floe' || name === 'Tinker' ? 6 : 14
+        ctx.lineWidth = name === 'Floe' || name === 'Tinker' || name === 'Sabre' ? 5 : 10
         for (const path of masks) ctx.stroke(path)
         ctx.globalCompositeOperation = 'source-out'
       }
@@ -141,17 +140,17 @@ export class Mount {
 
   private tracks(travel: number) {
     const g = this.accents
-    for (const hub of [80, 157, 233]) {
+    for (const hub of [126, 194, 261]) {
       for (const sign of [-1, 1]) {
-        g.circle(hub + sign * 9 * Math.cos(travel / 19), 200 + sign * 9 * Math.sin(travel / 19), 2.3)
+        g.circle(hub + sign * 9 * Math.cos(travel / 19), 197 + sign * 9 * Math.sin(travel / 19), 2.3)
           .fill(0xffda8b)
           .stroke({ color: 0x180d2b, width: 1 })
       }
     }
     const pitch = 16
     const offset = ((-travel % pitch) + pitch) % pitch
-    for (let x = 39 + offset; x < 270; x += pitch) {
-      g.rect(x, 235, 10, 5).fill(0x736781).stroke({ color: 0x1e102a, width: 1.5 })
+    for (let x = 99 + offset; x < 291; x += pitch) {
+      g.rect(x, 231, 10, 5).fill(0x736781).stroke({ color: 0x1e102a, width: 1.5 })
     }
   }
 
@@ -169,58 +168,64 @@ export class Mount {
         second.angle = 4 * sway - 6 * effort
         break
       case 'Tinker':
-        first.angle = 10 * stride + 2 * sway
+        first.angle = 7 * stride + 2 * sway
         second.angle = -first.angle
         third.angle = first.angle - 5 * recoil
-        g.circle(58, 61, 7 + 4 * pulse).fill({ color: 0xffeb8e, alpha: 0.65 })
+        g.circle(86, 83, 6 + 3 * pulse).fill({ color: 0xffeb8e, alpha: 0.65 })
         break
       case 'Ruckus':
-        first.rotation = travel / 58
-        second.rotation = travel / 48
+        first.rotation = travel / 56
+        second.rotation = travel / 47
         third.angle = -5 * charge + 4 * recoil
         break
       case 'Quarry':
       case 'Squall':
       case 'Rune':
       case 'Pip':
-        first.angle = stride * 8 + 2 * recoil
+        first.angle = stride * 6 + 2 * recoil
         second.angle = -first.angle
-        third.angle = sway * (3 + 3 * effort) + 3 * charge - 3 * recoil
+        third.angle = sway * (2 + 2 * effort) + 3 * charge - 3 * recoil
         break
       case 'Beacon':
-        first.angle = sway * (3 + 4 * effort) - 3 * recoil
-        g.circle(280, 72, 12 + pulse * 8).fill({ color: 0xfffecc, alpha: 0.3 + 0.55 * pulse })
+        first.angle = sway * (2 + 3 * effort) - 3 * recoil
+        g.circle(285, 80, 11 + pulse * 5).fill({ color: 0xfffecc, alpha: 0.3 + 0.55 * pulse })
         break
       case 'Flux':
-        first.angle = -4 * charge + 4 * recoil
-        for (const x of [76, 213]) {
+        first.angle = -3 * charge + 3 * recoil
+        for (const x of [97, 230]) {
           const length = 18 + pulse * 6 + effort * 22 + charge * 9
-          g.poly([x - 17, 166, x, 166 + length, x + 17, 166]).fill(0x10daff)
-          g.poly([x - 8, 166, x, 166 + length * 0.7, x + 8, 166]).fill(0xfaffff)
+          g.poly([x - 17, 236, x, 236 + length, x + 17, 236]).fill(0x10daff)
+          g.poly([x - 8, 236, x, 236 + length * 0.7, x + 8, 236]).fill(0xfaffff)
         }
         if (charge)
-          g.moveTo(319, 45).lineTo(305, 68).lineTo(333, 75).lineTo(329, 98).stroke({ color: 0xbfffff, width: 4 })
+          g.moveTo(332, 102).lineTo(316, 117).lineTo(339, 127).lineTo(329, 146).stroke({ color: 0xbfffff, width: 4 })
         break
       case 'Helio':
-        first.rotation = travel / 45
-        second.rotation = travel / 33
-        third.angle = 2 * sway - 3 * charge + 2 * recoil
-        break
-      case 'Sirocco':
-        first.angle = Math.min(14, sway * (7 + 7 * effort) + 8 * recoil)
-        second.angle = -sway * (4 + 8 * effort)
+        first.rotation = travel / 50
+        second.rotation = travel / 44
+        third.angle = 1.6 * sway - 2 * charge + 2 * recoil
         break
       case 'Flare':
+        first.angle = sway * (3 + 2 * effort) + 1.5 * recoil
+        break
+      case 'Sirocco':
         first.angle = sway * (4 + 3 * effort) + 2 * recoil
+        second.angle = -sway * (3 + 4 * effort)
         break
       case 'Rill':
-        first.angle = sway * (7 + 4 * effort)
-        // The painted flipper is fully extended. Swing inward to keep the belly covered.
-        second.angle = (1 + Math.sin(stroke - 1)) * (3 + 2 * effort)
+        first.angle = sway * (4 + 3 * effort)
+        second.angle = (1 + Math.sin(stroke - 1)) * (2 + 1.5 * effort)
         break
       case 'Tumbler':
-        first.rotation = travel / 64
-        second.angle = 5 * sway + 7 * effort - 8 * recoil
+        first.angle = 4 * sway + 4 * effort - 6 * recoil
+        second.angle = first.angle * 0.8
+        // The fork crosses the tire. Roll the hub bolts inside the fixed rim.
+        for (let i = 0; i < 3; i++) {
+          const angle = travel / 56 + (i * Math.PI * 2) / 3
+          g.circle(182 + 21 * Math.cos(angle), 181 + 21 * Math.sin(angle), 3)
+            .fill(0xfdb6f5)
+            .stroke({ color: 0x401838, width: 1.5 })
+        }
         break
       case 'Floe':
       case 'Sabre':

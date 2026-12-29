@@ -35,7 +35,7 @@ function slash(g: Graphics, x: number, y: number, r: number, angle: number, tint
   }
 }
 
-function fireball(g: Graphics, b: Blast, mobile: Mobile, t: number) {
+function fireball(g: Graphics, stamp: Stamp, texture: Texture, b: Blast, mobile: Mobile, t: number) {
   const { x, y, radius, weapon } = b
   const f = fade(t - 0.12, 0.34)
   if (!f) return
@@ -43,23 +43,18 @@ function fireball(g: Graphics, b: Blast, mobile: Mobile, t: number) {
   const tall = mobile === 'Flare' || (mobile === 'Pip' && weapon === 'super')
   const primer = b.effect === 'primer'
   const rim = primer ? 0xd01c2c : mobile === 'Flare' && weapon === 'super' ? 0xff368a : 0xff6a15
-  const hot = primer ? 0xff6633 : 0xffed58
-  for (let i = 0; i < 6; i++) {
-    const a = (i * tau) / 6 + b.tick * 0.12
-    const d = r * (0.4 + 0.11 * Math.cos(a * 3))
-    const px = x + d * Math.cos(a)
-    const py = y + d * Math.sin(a) - t * (tall ? 150 : 64)
-    const lobe = r * (0.49 + 0.14 * Math.sin(i * 5 + b.x)) * Math.sqrt(f)
-    g.circle(px, py, lobe)
-      .fill({ color: rim, alpha: f })
-      .circle(px, py, lobe * 0.88)
-      .fill({ color: hot, alpha: f })
-    if (tall && i % 2) flame(g, px, py, lobe * 2.6, 18 * Math.sin(19 * t + i), rim, 0xffeb79, f)
+  const tint = primer ? 0xff896a : mobile === 'Flare' && weapon === 'super' ? 0xff92c1 : 0xffffff
+  const lift = t * (tall ? 150 : 64)
+  if (tall) {
+    for (let i = -1; i <= 1; i++) {
+      const height = r * (1.55 - 0.32 * Math.abs(i)) * Math.sqrt(f)
+      flame(g, x + i * r * 0.46, y - lift, height, 18 * Math.sin(19 * t + i), rim, 0xffeb79, f)
+    }
   }
-  g.circle(x, y - 42 * t, r * 0.69 * Math.sqrt(f)).fill({ color: 0xfffcd8, alpha: f })
+  stamp(texture, x, y - lift, 2.2 * r * Math.sqrt(f), 0.3 * Math.sin(b.tick), f, tint)
 }
 
-function pressureWave(stamp: Stamp, glow: Texture, b: Blast, t: number) {
+function pressureWave(stamp: Stamp, puff: Texture, b: Blast, t: number) {
   const f = Math.min(1, t / 0.26) * fade(t - 0.39, 0.54)
   if (!f) return
   const r = b.radius * (1.12 - 0.91 * fade(t, 0.83) ** 3)
@@ -69,8 +64,7 @@ function pressureWave(stamp: Stamp, glow: Texture, b: Blast, t: number) {
     const d = r * (1 + 0.09 * Math.sin(i * 7.5))
     const x = b.x + Math.cos(a) * d
     const y = b.y + Math.sin(a) * d - 20 * t
-    stamp(glow, x, y, size * 1.3, 0, 0.88 * f, 0x4f4346)
-    stamp(glow, x, y - 11, size * 0.76, 0, f * 0.84, 0xffedce)
+    stamp(puff, x, y, size * 0.74, a + t, 0.73 * f, 0xffebd3)
   }
 }
 
@@ -122,7 +116,7 @@ function splash(g: Graphics, stamp: Stamp, drop: Texture, b: Blast, t: number) {
   }
 }
 
-function shatter(g: Graphics, b: Blast, t: number) {
+function shatter(stamp: Stamp, crystal: Texture, b: Blast, t: number) {
   const f = fade(t, 0.56)
   if (!f) return
   for (let i = 0; i < 9; i++) {
@@ -130,12 +124,7 @@ function shatter(g: Graphics, b: Blast, t: number) {
     const r = b.radius * (0.35 + t * (1.4 + 0.63 * Math.sin(i)))
     const x = b.x + r * Math.cos(a),
       y = b.y + 0.79 * r * Math.sin(a) + (445 * t - 170) * t
-    const u = 24 * f * Math.cos(a + 4 * t),
-      v = 24 * f * Math.sin(a + 4 * t)
-    g.poly([x + u, y + v, x - v * 0.5, y + u * 0.5, x - u, y - v, x + v * 0.5, y - u * 0.5])
-      .fill({ color: 0x47d7ff, alpha: f })
-      .stroke({ color: 0xedffff, width: 3, alpha: f })
-    g.poly([x + u, y + v, x - v * 0.5, y + u * 0.5, x - u, y - v]).fill({ color: 0xeaffff, alpha: f })
+    stamp(crystal, x, y, 43 * f, a + 4 * t, f)
   }
 }
 
@@ -291,7 +280,7 @@ export function drawImpact(
       )
     }
   } else if (mobile === 'Floe') {
-    shatter(effects, b, t)
+    shatter(stamp, art.shots.crystal, b, t)
     tint = 0x84faff
   } else if (mobile === 'Quarry' || mobile === 'Sirocco') {
     tint = mobile === 'Quarry' && !burst ? 0xff5043 : 0xffdf65
@@ -311,9 +300,9 @@ export function drawImpact(
       }
     }
   } else {
-    fireball(g, b, mobile, t)
+    fireball(g, stamp, art.shots.fireball, b, mobile, t)
     if (effect === 'primer' && f) slash(g, x, y, radius * 1.36, -0.6, tint, 0.6 * f)
-    if (burst && mobile === 'Bastion') pressureWave(stamp, glow, b, t)
+    if (burst && mobile === 'Bastion') pressureWave(stamp, art.shots.smoke, b, t)
     if (burst && mobile === 'Tumbler') crescents(effects, b, t)
     if (f && (mobile === 'Bastion' || (mobile === 'Tinker' && burst)))
       slash(g, x, y, radius * 1.55, mobile === 'Bastion' && burst ? 0 : 0.88, 0xff4931, f, 0.075)

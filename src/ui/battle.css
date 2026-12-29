@@ -166,7 +166,7 @@
   margin: 0 auto 0.32em;
   width: 1.78em;
   height: 1.35em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 28'%3E%3Cpath d='M9 2H29V13H36L19 26L2 13H9Z' stroke='%23061746' stroke-width='2.5' stroke-linejoin='round' fill='%2396c728'/%3E%3Cpath d='M10 3H26V15H30L19 23L6 14H10Z' fill='%23d8fa39'/%3E%3Cpath d='M11 4H25L11 6Z' fill='white'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 28'%3E%3Cpath d='M9 2H29V13H36L19 26L2 13H9Z' stroke='%231a1c34' stroke-width='2.5' stroke-linejoin='round' fill='%23c26a23'/%3E%3Cpath d='M10 3H26V15H30L19 23L6 14H10Z' fill='%23ffda58'/%3E%3Cpath d='M11 4H25L11 6Z' fill='white'/%3E%3C/svg%3E")
     center/contain no-repeat;
   animation: bob 0.85s ease-in-out infinite alternate;
 }
@@ -191,7 +191,7 @@
 .marker u {
   display: block;
   height: 100%;
-  background: linear-gradient(#a3f02a, #50db15 47%, #319400);
+  background: linear-gradient(#b8f276, #62cc4a 48%, #3b9f38);
   transition: width 0.28s ease-out;
 }
 .marker u.low {
@@ -201,7 +201,7 @@
   position: absolute;
   top: 0;
   height: 100%;
-  background: linear-gradient(#a5f3ff, #35b5ff 47%, #1668d8);
+  background: linear-gradient(#a5eeff, #4fbcf0 47%, #2675b5);
   transition:
     left 0.28s ease-out,
     width 0.28s ease-out;
@@ -308,7 +308,7 @@
   min-width: 0;
   display: grid;
   gap: 0.28em;
-  border-radius: 0.96em;
+  border-radius: 0.73em;
   border-width: max(1px, 0.16em);
   box-shadow: none;
 }
@@ -342,7 +342,7 @@
   box-shadow: var(--tile-rim);
 }
 [data-weapon][aria-pressed='true'] {
-  background: var(--lime);
+  background: var(--gold);
   border-color: var(--accent);
 }
 [data-weapon] canvas {
@@ -456,11 +456,11 @@
 .angle button,
 .zoom button {
   height: 100%;
-  background: var(--shine), var(--enamel);
+  background: var(--enamel);
   font: 1.46em/1 var(--display);
   box-shadow:
-    inset 0 0.06em 0.06em #fffb,
-    inset 0 -0.13em 0.13em #06174666;
+    inset 0 0.1em #d8f5ff73,
+    inset 0 -0.13em 0.13em #1a1c3466;
   text-shadow: 0 0.07em var(--ink);
 }
 :is(.angle, .zoom, .tank) button:first-child {
@@ -497,10 +497,6 @@
 }
 #quick-items .item-cell {
   padding-left: 0.41em;
-}
-#quick-items .item-icon {
-  width: 83%;
-  height: 87%;
 }
 #quick-items button:disabled[aria-pressed='false'] {
   opacity: 0.78;
@@ -557,7 +553,7 @@
 }
 #power {
   border-radius: 0.48em 0 0 0.48em;
-  background: linear-gradient(#f84642 4%, #e51c21 20%, #ec2329 70%, #ae0715 96%);
+  background: linear-gradient(#ff9770, #eb5546 38%, #bf3230 91%);
   box-shadow:
     inset 0 0.1em #ff808966,
     inset 0 -0.11em #72000d;
@@ -611,7 +607,7 @@
 }
 .tank button {
   position: relative;
-  background: var(--shine), var(--enamel);
+  background: var(--enamel);
   box-shadow: inset 0 0.1em 0.08em #fffa;
 }
 .tank button::after {
@@ -639,7 +635,7 @@
   white-space: nowrap;
 }
 #fuel {
-  background: linear-gradient(#b9fbff, #5ce7ff 45%, #159cdc);
+  background: linear-gradient(#bceeff, #67ceea 45%, #2999c9);
   box-shadow: inset 0 0.1em white;
 }
 #fuel.low {
@@ -736,7 +732,7 @@
   font-size: 0.95em;
   display: grid;
   grid-template-rows: 1.42em 1.86em 1.86em;
-  background: #061746dd;
+  background: #1a1c34dd;
   border-radius: 0.82em;
   padding: 0.12em 0.24em 0.28em;
   box-shadow: 0 0.12em var(--ink);
@@ -791,11 +787,11 @@
   border-color: var(--sky);
   text-shadow: inherit;
 }
-#change-rider .lucide {
-  width: 1em;
-  color: white;
+#change-rider .menu-art {
+  width: 1.25em;
+  height: 1.25em;
 }
-#change-rider:disabled .lucide {
+#change-rider:disabled .menu-art {
   display: none;
 }
 #feedback {
@@ -810,7 +806,7 @@
   max-width: 56%;
   width: max-content;
   text-align: center;
-  background: #061746e6;
+  background: #1a1c34e6;
   box-shadow: 0 0.13em var(--ink);
   border-radius: 1.3em;
   padding: 0.36em 0.89em;
@@ -951,7 +947,7 @@
   .shift {
     font-size: 0.93em;
   }
-  #change-rider .lucide {
+  #change-rider .menu-art {
     display: none;
   }
   .zoom button {
@@ -1003,7 +999,7 @@
     width: 39%;
     font-size: 1.1em;
   }
-  #change-rider:enabled .lucide {
+  #change-rider:enabled .menu-art {
     display: block;
   }
   #feedback {

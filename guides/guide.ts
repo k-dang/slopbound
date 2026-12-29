@@ -6,12 +6,12 @@ import { items } from '../src/game/items'
 import { windAt } from '../src/game/wind'
 import { arenas, clamp, WIDTH, type ArenaId } from '../src/game/terrain'
 import { kits, mobiles, mobileStats, pilot, rival, type Mobile, type Weapon } from '../src/game/riders'
-import { fleet, frameCuts, payloadFrame } from '../src/view/fleet'
+import { mountFrame, payloadFrame } from '../src/view/fleet'
 import { projectileSize, projectileWeapon } from '../src/view/ordnance'
 import type { World } from '../src/view/world'
-import vanguardURL from '../src/assets/Vanguard.png'
-import ordnanceURL from '../src/assets/Ordnance.png'
-import arcanaURL from '../src/assets/Arcana.png'
+import vanguardURL from '../src/assets/Vanguard.webp'
+import ordnanceURL from '../src/assets/Ordnance.webp'
+import arcanaURL from '../src/assets/Arcana.webp'
 
 type Aim = [angle: number, power: number, direction: 'left' | 'right', range?: number, headwind?: number, map?: ArenaId]
 type Study = [role: string, hue: string, power: number, terrain: number, basic: Aim, signature: Aim, superShot: Aim]
@@ -77,14 +77,12 @@ const sheets = [vanguardURL, ordnanceURL, arcanaURL].map(url => {
 })
 
 function sprite(name: Mobile, c: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {
-  const [a, b, w, h] = fleet[name]
+  const { x: a, y: b, width: w, height: h } = mountFrame(name)
   const k = Math.min(width / w, height / h)
   c.save()
   c.translate(x + (width - w * k) / 2, y + (height - h * k) / 2)
   c.scale(k, k)
   c.drawImage(sheets[0], a, b, w, h, 0, 0, w, h)
-  const cut = frameCuts[name]
-  if (cut) c.clearRect(...cut)
   c.restore()
 }
 

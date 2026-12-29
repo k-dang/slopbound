@@ -73,9 +73,9 @@ export class Scenery {
     const border = this.front.clear()
     border
       .roundRect(0, 0, width, height, radius)
-      .stroke({ color: 0x122251, width: radius * 0.14 })
+      .stroke({ color: 0x242339, width: radius * 0.14 })
       .roundRect(0, 0, width, height, radius)
-      .stroke({ color: 0xc1ebff, width: radius * 0.07 })
+      .stroke({ color: 0xffe699, width: radius * 0.07 })
     if (!frame) return
     for (let i = 0; i < 4; i++) {
       const a = i % 2 ? -1 : 1,
@@ -160,12 +160,12 @@ export class Portraits {
     if (display) {
       this.platform
         .ellipse(middle, foot + 7, size * 0.43, size * 0.063)
-        .fill(0x144491)
-        .stroke({ color: 0x061746, width: 6 })
+        .fill(0x354d70)
+        .stroke({ color: 0x1a1c34, width: 6 })
         .ellipse(middle, foot - 2, size * 0.43, size * 0.063)
-        .fill(0x87dcff)
-        .stroke({ color: 0xe4ffff, width: 5 })
-      this.rider.draw(look, middle, foot, 0.83 * size, cosmeticTime(time), 0, undefined, 1)
+        .fill(0xb7dbe7)
+        .stroke({ color: 0xffe699, width: 5 })
+      this.rider.draw(look, middle, foot, 0.78 * size, cosmeticTime(time), 0, undefined, 1)
     } else this.sample.draw(look, time, 'tile')
     this.renderer.render(this.root)
     const ctx = canvas.getContext('2d')!

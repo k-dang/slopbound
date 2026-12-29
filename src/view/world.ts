@@ -53,7 +53,7 @@ export class World {
     this.riders = [new Rider(art), new Rider(art)]
     this.scenes = this.riders.map(() => new Scenery(art))
     this.shots = new Shots(art)
-    this.atmosphere = new Atmosphere(art.shots.glow)
+    this.atmosphere = new Atmosphere(art.shots)
     this.ground.addChild(
       this.atmosphere.root,
       this.island.root,
@@ -83,16 +83,16 @@ export class World {
         ry = size * 0.085
       this.platforms
         .ellipse(x, y + ry * 0.45, rx, ry)
-        .fill(0x061746)
+        .fill(0x1a1c34)
         .ellipse(x, y + ry * 0.28, rx, ry)
-        .fill(i ? 0xad3522 : 0x164bb3)
+        .fill(i ? 0x9f4327 : 0x354d70)
         .ellipse(x, y, rx, ry)
-        .fill(0xf0fcff)
-        .stroke({ color: 0x061746, width: size * 0.009 })
+        .fill(0xffe699)
+        .stroke({ color: 0x1a1c34, width: size * 0.009 })
         .ellipse(x, y, rx * 0.96, ry * 0.86)
-        .fill(i ? 0xff8951 : 0x54c6ff)
+        .fill(i ? 0xe3894d : 0x609ac3)
         .ellipse(x, y, rx * 0.86, ry * 0.68)
-        .fill(i ? 0xffddae : 0xcfedff)
+        .fill(i ? 0xffdda2 : 0xc2e0e6)
       return { x, y, size }
     })
   }
@@ -118,7 +118,12 @@ export class World {
   }
 
   showcase(id: ArenaId, players: Outfit[], time: number) {
-    this.backdrop(id, 0, 0)
+    // Frame the rider against open sky, with the central landmark behind the menu.
+    this.sky.texture = this.art.maps[id].sky
+    const ratio = this.sky.texture.width / this.sky.texture.height
+    const width = Math.max(VIEW_WIDTH * 1.8, this.camera.height * ratio)
+    this.sky.setSize(width, width / ratio)
+    this.sky.position.set(VIEW_WIDTH - width / 2, (this.camera.height - this.sky.height) / 2)
     this.sky.tint = 0xffffff
     this.ground.position.set(0, 0)
     this.ground.scale.set(1)
@@ -133,7 +138,7 @@ export class World {
       }
       const { x, y, size } = this.seats[i]
       scene.draw(players[i], time + i, x, y - size * 0.4, size * 1.06, size * 1.06)
-      rider.draw(players[i], x, y, size, time + 1.7 * i, i, undefined, i ? -1 : 1)
+      rider.draw(players[i], x, y, size * 0.87, time + 1.7 * i, i, undefined, i ? -1 : 1)
     })
     this.app.render()
   }

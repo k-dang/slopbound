@@ -8,6 +8,7 @@
   grid-template-columns: 1fr 5.2em 1fr;
   gap: 0;
   width: 25.5em;
+  border-radius: 1.1em;
   height: 3.76em;
   padding: 0.18em 0.32em;
   border-width: max(1px, 0.15em);
@@ -71,7 +72,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #0c1855ed;
+  background: #202942ed;
   color: white;
   text-shadow: 0 0.12em var(--ink);
   font: 400 1.24em var(--display);
@@ -117,7 +118,7 @@
 }
 .sky-option small {
   display: inline-block;
-  color: #104485;
+  color: #274665;
   margin-left: 0.75em;
 }
 .sky-option span span {
@@ -127,7 +128,7 @@
   line-height: 1.27;
 }
 .sky-list:not(.pick-sky) .sky-option:first-child {
-  background: var(--lime);
+  background: var(--gold);
   border-color: var(--accent);
   color: var(--active-ink);
 }

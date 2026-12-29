@@ -9,24 +9,23 @@
 :root {
   font-family: Nunito, sans-serif;
   --display: 'Lilita One', system-ui, sans-serif;
-  --ink: #061746;
-  --deep: #0c2361;
-  --pale: #d9edff;
-  --sky: #9ae4ff;
-  --accent: #d8fa39;
+  --ink: #1a1c34;
+  --deep: #233552;
+  --pale: #e3f4ff;
+  --sky: #aedcf0;
+  --accent: #ffda58;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3.5 3.5L15 6.5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --active-ink: #153508;
-  --metal: linear-gradient(#e1f9ff, #77ccff 46%, #4283df);
-  --enamel: linear-gradient(#4e8ef9, #1d59c7 45%, #113e9f 49%, #1858c5);
-  --lime: linear-gradient(#f6ffae, var(--accent) 44%, #aada1a 50%, #cefa2f);
-  --shine: radial-gradient(ellipse 70% 42% at 50% 3%, #fffc, #fff0 94%);
-  --panel: linear-gradient(#2465d2, #102a78);
-  --rail: linear-gradient(#1b4eb1, #102a78);
-  --tile: linear-gradient(#edfbff, #74d6ff);
-  --rim: 0 0 0 max(1px, 0.09em) var(--ink), 0 0.21em 0 var(--ink), 0 0.32em 0.38em #02123b55;
-  --gel: inset 0 0.1em 0.1em #fffa, inset 0 -0.22em 0.25em #06174655, 0 0.13em var(--ink);
-  --inset: inset 0 0.14em 0.25em #020f3eaa, 0 0.08em #86cdff99;
-  --tile-rim: inset 0 0.14em 0.14em white, inset 0 -0.25em 0.32em #1035684d, 0 0.13em var(--ink);
+  --active-ink: #412313;
+  --metal: linear-gradient(#fff6db, #afd4e3 34%, #6995b2 88%, #507599);
+  --enamel: linear-gradient(#507fad, #355883 59%, #29496e);
+  --gold: linear-gradient(#fff095, #ffd35a 52%, #f2a533);
+  --panel: linear-gradient(#3b6085, #2d496c 36%, #233856);
+  --rail: linear-gradient(#314d70, #20304e);
+  --tile: linear-gradient(#fff9e8, #e3f2f1 35%, #a4c8dc);
+  --rim: 0 0 0 max(1px, 0.09em) var(--ink), 0 0.2em var(--ink), 0 0.34em 0.36em #13132c45;
+  --bevel: inset 0 0.12em #d8f5ff57, inset 0 -0.18em #18284559, 0 0.12em var(--ink);
+  --inset: inset 0 0.15em 0.19em #11182e9c, 0 0.08em #93bccd88;
+  --tile-rim: inset 0 0.12em #ffffffbd, inset 0 -0.2em #1e426136, 0 0.12em var(--ink);
   color: #fff;
   background: var(--ink);
   font-weight: 800;
@@ -119,7 +118,13 @@ dialog {
   text-shadow: 0 0.09em var(--ink);
   white-space: nowrap;
 }
-.logo svg {
+.menu-art {
+  width: 1.6em;
+  height: 1.6em;
+  pointer-events: none;
+}
+.logo .menu-art {
+  height: 1.22em;
   width: 1.22em;
   margin-right: 0.07em;
   filter: drop-shadow(0 0.055em var(--ink));
@@ -133,12 +138,12 @@ dialog {
   justify-items: center;
   background:
     repeating-conic-gradient(from -6deg at 50% 46%, #fff1 0 11deg, transparent 11deg 24deg),
-    radial-gradient(ellipse at 50% 46%, #50ddff, #1377e4 60%, #10389f);
+    radial-gradient(ellipse at 50% 46%, #bae5fa, #5799c4 55%, #365978);
   font:
     700 clamp(14px, min(2.8vw, 3dvh), 28px)/1.3 system-ui,
     sans-serif;
   text-align: center;
-  text-shadow: 0 0.1em 0.14em #07327f;
+  text-shadow: 0 0.1em 0.14em #233552;
 }
 .clouds {
   position: absolute;
@@ -147,9 +152,7 @@ dialog {
   height: min(40%, 26vw);
 }
 #loading .logo {
-  font:
-    1000 min(11vw, 16dvh)/1.12 system-ui,
-    sans-serif;
+  font: min(11vw, 16dvh)/1.12 var(--display);
   letter-spacing: -0.065em;
   margin-bottom: 0.48em;
 }
@@ -186,7 +189,7 @@ dialog {
     var(--panel) padding-box,
     var(--metal) border-box;
   border: max(2px, 0.22em) solid transparent;
-  border-radius: 1.25em;
+  border-radius: 0.95em;
   box-shadow: var(--rim);
 }
 @keyframes name-shimmer {
@@ -240,8 +243,8 @@ dialog {
   gap: 0.4em;
   border: max(1px, 0.105em) solid var(--ink);
   border-radius: 5em;
-  background: var(--shine), var(--face);
-  box-shadow: var(--gel);
+  background: var(--face);
+  box-shadow: var(--bevel);
   color: white;
   text-shadow: 0 0.08em var(--ink);
   font:
@@ -249,27 +252,28 @@ dialog {
     sans-serif;
 }
 .button {
+  border-radius: 0.73em;
   min-height: 2.5em;
   padding: 0.36em 0.88em;
 }
 .button.primary,
 .button[aria-pressed='true'] {
-  --face: var(--lime);
+  --face: var(--gold);
   color: var(--active-ink);
-  text-shadow: 0 0.06em #fcffd1;
+  text-shadow: 0 0.06em #fff4bf;
   box-shadow:
-    inset 0 0.12em 0.14em white,
-    inset 0 -0.28em 0.25em #65a311a6,
+    inset 0 0.13em #fff7c7,
+    inset 0 -0.2em #c6782ea6,
     0 0.13em var(--ink);
 }
 .button.danger {
-  --face: linear-gradient(#fc7664, #ce3128 48%, #9f161e 52%, #b32c33);
+  --face: linear-gradient(#e26c4d, #bc4435 54%, #8e3335);
 }
 button.button:disabled {
-  --face: linear-gradient(#698fc9, #44659b 47%, #2c4879 51%, #385a8d);
+  --face: linear-gradient(#607999, #415472);
   color: var(--pale);
   text-shadow: 0 0.08em var(--ink);
-  box-shadow: var(--gel);
+  box-shadow: var(--bevel);
 }
 .disc,
 .pill {
@@ -295,7 +299,7 @@ button.button:disabled {
   min-width: 0;
   min-height: 0;
   border: max(1px, 0.1em) solid var(--ink);
-  border-radius: 0.84em;
+  border-radius: 0.62em;
   background: var(--tile);
   box-shadow: var(--tile-rim);
   color: var(--ink);
@@ -303,12 +307,12 @@ button.button:disabled {
   text-shadow: 0 0.06em #fffa;
 }
 .choice[aria-pressed='true'] {
-  background: var(--lime);
+  background: var(--gold);
   border-color: var(--accent);
   color: var(--active-ink);
   box-shadow:
-    inset 0 0.13em 0.16em #fff,
-    inset 0 -0.26em 0.3em #63990488,
+    inset 0 0.13em #fff7c7,
+    inset 0 -0.2em #bb691e77,
     0 0.13em var(--ink);
 }
 .choice[aria-pressed='true']::after,

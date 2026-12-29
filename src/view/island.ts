@@ -2,6 +2,8 @@ import { Container, Graphics, Mesh, MeshGeometry, Sprite, Texture } from 'pixi.j
 import { arenaIds, HEIGHT, MAP_SCALE, Terrain, WIDTH, type ArenaId, type Surface } from '../game/terrain'
 import type { Art } from './atlas'
 
+// All five ground paintings cover the same vertical band of the 1600 × 900 map.
+const groundV = (y: number) => (y / MAP_SCALE - 370) / 512
 const columns = WIDTH / 2 + 1
 // Each surface gets its own strip of quads. Never triangulate across the open air between them.
 const strip = (columns - 1) * 6
@@ -112,18 +114,15 @@ export class Island {
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       this.cliff.y = Math.floor(Math.min(...layers.map(layer => Math.min(...layer.heights)))) - 5
     }
-    const world = terrain.id !== 'bay'
     if (geometry && layers.length === 1) geometry.positions.fill(0, columns * 4)
     layers.forEach((layer, row) => {
       for (let i = 0; i < columns; i++) {
         const x = i * 2
-        const uncut = layer.base.surface[i]
-        const depth = layer.base.depth[i]
+        const base = layer.base.bottom[i]
         const solid = layer.hasGround(x)
-        const base = uncut + depth
         const surface = solid ? layer.heights[i] : base
-        const topUV = world ? surface / HEIGHT : (surface - uncut) / depth
-        const bottomUV = world ? base / HEIGHT : 1
+        const topUV = groundV(surface)
+        const bottomUV = groundV(base)
         if (geometry) {
           const offset = (row * columns + i) * 4
           geometry.positions.set([x, surface - 5, x, base - 5], offset)
@@ -138,10 +137,8 @@ export class Island {
       geometry.getBuffer('aUV').update()
     } else this.cliff.texture.source.update()
     this.line.clear()
-    if (world) {
-      for (const layer of layers) outline(this.line, layer)
-      this.line.stroke({ width: 3.75, color: 0x1a132a, alpha: 0.92, join: 'round' })
-    }
+    for (const layer of layers) outline(this.line, layer)
+    this.line.stroke({ width: terrain.id === 'bay' ? 6 : 4.5, color: 0x1a132a, alpha: 0.92, join: 'round' })
     for (const { id, image, x, size } of this.props) {
       image.visible = id === terrain.id
       if (!image.visible) continue
@@ -178,15 +175,15 @@ export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId | 'r
       const crop = sky.width / arenaIds.length
       ctx.drawImage(sky.source.resource, (sky.width - crop) / 2, 0, crop, sky.height, i * slice, 0, slice, height)
     })
-    ctx.fillStyle = '#06174655'
+    ctx.fillStyle = '#1a1c3455'
     ctx.fillRect(0, 0, width, height)
     ctx.font = height * 0.77 + 'px "Lilita One", sans-serif'
     ctx.textAlign = 'center'
-    ctx.strokeStyle = '#061746'
+    ctx.strokeStyle = '#1a1c34'
     ctx.lineWidth = height * 0.09
     ctx.lineJoin = 'round'
     ctx.strokeText('?', width / 2, height * 0.735)
-    ctx.fillStyle = '#d8fa39'
+    ctx.fillStyle = '#ffda58'
     ctx.fillText('?', width / 2, height * 0.735)
     ctx.restore()
     return
@@ -212,20 +209,17 @@ export function paintArena(canvas: HTMLCanvasElement, art: Art, id: ArenaId | 'r
     )
   }
   for (const layer of terrain.arch ? [terrain, terrain.arch] : [terrain]) {
-    const { surface, depth, bottom } = layer.base
+    const { surface, bottom } = layer.base
     for (let i = 0; i < columns - 1; i++) {
-      if (!depth[i]) continue
-      const top = id === 'bay' ? 0 : surface[i] / HEIGHT
-      const end = id === 'bay' ? 1 : bottom[i] / HEIGHT
-      paintColumn(ctx, cliff, i * 2, surface[i] - 5, depth[i], top, end)
+      const height = bottom[i] - surface[i]
+      if (height <= 0) continue
+      paintColumn(ctx, cliff, i * 2, surface[i] - 5, height, groundV(surface[i]), groundV(bottom[i]))
     }
-    if (id !== 'bay') {
-      ctx.beginPath()
-      outline(ctx, layer)
-      ctx.strokeStyle = '#1a132a'
-      ctx.lineWidth = 5
-      ctx.stroke()
-    }
+    ctx.beginPath()
+    outline(ctx, layer)
+    ctx.strokeStyle = '#1a132a'
+    ctx.lineWidth = 5
+    ctx.stroke()
   }
   terrain.spawn.forEach((x, i) => {
     ctx.save()

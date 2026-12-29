@@ -1,12 +1,12 @@
-import { Container, Graphics, Sprite, type Texture } from 'pixi.js'
+import { Container, Graphics, Sprite } from 'pixi.js'
 import { RAD, type Match } from '../game/match'
 import { halfWidth, orbitHeight } from '../game/weather'
 import { WEATHER_BEAM_TICKS } from '../game/support'
 import { clamp, HEIGHT, WIDTH } from '../game/terrain'
+import type { Art } from './atlas'
 import type { Camera } from './camera'
 
 const tau = Math.PI * 2
-const ink = 0x142141
 
 function vortex(g: Graphics, x: number, top: number, foot: number, half: number, time: number) {
   // Spin the ribbons up a tapered core. The two straight edges mark the actual reflection points.
@@ -44,11 +44,16 @@ export class Atmosphere {
   readonly root = new Container()
   private readonly veil = this.root.addChild(new Graphics())
   private readonly light: Sprite
+  private readonly satellite: Sprite
   private readonly g = this.root.addChild(new Graphics())
 
-  constructor(glow: Texture) {
+  constructor({ glow, satellite }: Art['shots']) {
     this.light = this.root.addChildAt(new Sprite(glow), 1)
     this.light.anchor.set(0.5)
+    this.satellite = this.root.addChildAt(new Sprite(satellite), 2)
+    // The lens is the source of the orbital beam.
+    this.satellite.anchor.set(0.35, 0.6)
+    this.satellite.setSize(111)
   }
 
   draw(game: Match, camera: Camera, time: number, sky: Sprite) {
@@ -59,6 +64,7 @@ export class Atmosphere {
     const veil = this.veil.clear()
     const glow = this.light
     glow.visible = kind !== 'meteor'
+    this.satellite.visible = kind === 'orbit'
     const top = -camera.y(0) / camera.zoom
     const height = camera.height / camera.zoom
     const half = halfWidth(kind)
@@ -119,25 +125,9 @@ export class Atmosphere {
       glow.setSize(168 + pulse * 13 + charge * 100)
       glow.tint = 0x31eaff
       glow.alpha = 0.65 + charge * 0.35
-      for (const side of [-1, 1]) {
-        const start = x + side * 36 - 15
-        g.roundRect(start, orbitHeight - 14, 30, 25, 3)
-          .fill(0x367be8)
-          .stroke({ color: ink, width: 3.5 })
-        for (const dx of [10, 20]) g.rect(start + dx, orbitHeight - 12, 1.6, 22).fill(0x94dcff)
-        g.rect(start + 1, orbitHeight - 2, 28, 2).fill(0x94dcff)
-      }
-      g.circle(x, orbitHeight - 2, 23)
-        .fill(0xffbb30)
-        .stroke({ color: ink, width: 4 })
-        .circle(x, orbitHeight, 18)
-        .fill(0xe3f7ff)
-        .stroke({ color: ink, width: 2 })
-        .circle(x, orbitHeight, 12)
-        .fill(0x00c8f9)
-        .stroke({ color: 0x1f548c, width: 3 })
-        .circle(x - 3, orbitHeight - 3, 5 + pulse * 1.5)
-        .fill(0xffffff)
+      this.satellite.position.set(x, orbitHeight)
+      this.satellite.rotation = -0.47 + 0.08 * Math.sin(time * 2)
+      g.circle(x, orbitHeight, 4 + pulse + charge * 8).fill({ color: 0xf0ffff, alpha: 0.6 + 0.4 * charge })
       const a = time * 2.7
       g.star(x + Math.cos(a) * 49, orbitHeight + Math.sin(a) * 26, 4, 8, 3).fill(0xffffff)
       if (charge) {
@@ -179,12 +169,12 @@ export class Atmosphere {
       return
     }
     const moon = kind === 'moon'
-    // Moonwake.webp already has a crescent at (586, 147) on its 1672 px backdrop.
+    // Align the lunar effects with the crescent painted at (572, 162) on Moonwake.
     const scale = sky.width / 1672
-    const paintedX = sky.x - 250 * scale
+    const paintedX = sky.x - 264 * scale
     const painted = game.terrain.id === 'moonwake' && paintedX + 56 * scale > 0
     const cx = camera.worldX(painted ? paintedX : 485)
-    const y = top + (painted ? (sky.y + 147 * scale) / camera.zoom : Math.min(height * 0.25, 216))
+    const y = top + (painted ? (sky.y + 162 * scale) / camera.zoom : Math.min(height * 0.25, 216))
     const radius = painted ? (56 * scale) / camera.zoom : moon ? 34 : 43
     glow.position.set(cx, y)
     glow.tint = moon ? 0xa5ffeb : 0xff8731

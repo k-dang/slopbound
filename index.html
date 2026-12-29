@@ -3,31 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#102a78" />
+    <meta name="theme-color" content="#263b5a" />
     <title>Slopbound</title>
     <link rel="stylesheet" href="/src/ui/base.css" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23d8fa39' stroke='%23061746' stroke-width='3' d='M24 3L31 16L46 19L35 30L38 45L24 38L10 45L13 30L2 19L17 16Z'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="/src/assets/Star.png" />
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true">
       <defs>
-        <g id="shooting-star">
-          <path d="M2 19H33L22 35H14Z" fill="white" stroke="#061746" stroke-width="4" stroke-linejoin="round" />
-          <path d="M5 27H25" stroke="#061746" stroke-width="3" />
-          <path
-            d="M34 2L41 16 57 18 45 29 48 45 34 37 20 45 23 29 11 18 27 16Z"
-            fill="#d8fa39"
-            stroke="#061746"
-            stroke-width="4"
-            stroke-linejoin="round"
-          />
-          <path d="M34 8L37 20 51 20 34 25 20 20 30 19Z" fill="#ffffbf" />
-        </g>
-        <image id="item-atlas" width="1983" height="793" />
-        <image id="companion-atlas" width="1254" height="1254" />
+        <image id="icon-atlas" href="/src/assets/Icons.webp" width="1536" height="1536" />
+        <symbol id="art-star" viewBox="512 1024 256 256"><use href="#icon-atlas" /></symbol>
+        <symbol id="art-coat" viewBox="768 1024 256 256"><use href="#icon-atlas" /></symbol>
+        <symbol id="art-swords" viewBox="1024 1024 256 256"><use href="#icon-atlas" /></symbol>
+        <symbol id="art-scroll" viewBox="1280 1024 256 256"><use href="#icon-atlas" /></symbol>
       </defs>
     </svg>
     <main id="game">
@@ -35,16 +23,16 @@
       <section id="home" aria-label="Home">
         <header>
           <h1 class="logo" aria-label="Slopbound">
-            <svg viewBox="0 0 60 50" aria-hidden="true">
-              <use href="#shooting-star" /></svg
-            >Slop<span>bound</span>
+            <svg class="menu-art" aria-hidden="true"><use href="#art-star" /></svg>Slop<span>bound</span>
           </h1>
           <button class="button" data-action="shop" aria-keyshortcuts="C">
-            <i data-lucide="shirt"></i>Avatar Shop
+            <svg class="menu-art" aria-hidden="true"><use href="#art-coat" /></svg>Avatar Shop
           </button>
-          <button class="button" data-action="roster" aria-keyshortcuts="V"><i data-lucide="swords"></i>Mobiles</button>
+          <button class="button" data-action="roster" aria-keyshortcuts="V">
+            <svg class="menu-art" aria-hidden="true"><use href="#art-swords" /></svg>Mobiles
+          </button>
           <button class="button" data-action="help" aria-label="How to play">
-            <i data-lucide="circle-help"></i><span>How to play</span>
+            <svg class="menu-art" aria-hidden="true"><use href="#art-scroll" /></svg><span>How to play</span>
           </button>
           <button class="disc" data-action="sound" aria-label="Mute sound"></button>
           <input class="volume" type="range" aria-label="Volume" min="0" max="100" />
@@ -131,7 +119,8 @@
               </header>
               <div id="listings"></div>
               <div id="no-rooms">
-                <i data-lucide="swords"></i><strong>No open rooms</strong><span>Create one and invite a friend.</span>
+                <svg class="menu-art" aria-hidden="true"><use href="#art-swords" /></svg><strong>No open rooms</strong
+                ><span>Create one and invite a friend.</span>
               </div>
             </section>
             <aside class="room-actions">
@@ -184,8 +173,12 @@
             </section>
           </div>
           <footer class="loadout frame">
-            <button class="button" data-action="roster"><i data-lucide="swords"></i>Mobiles</button>
-            <button class="button" data-action="shop"><i data-lucide="shirt"></i>Avatar Shop</button>
+            <button class="button" data-action="roster">
+              <svg class="menu-art" aria-hidden="true"><use href="#art-swords" /></svg>Mobiles
+            </button>
+            <button class="button" data-action="shop">
+              <svg class="menu-art" aria-hidden="true"><use href="#art-coat" /></svg>Avatar Shop
+            </button>
             <button class="button" data-action="items">
               <i data-lucide="backpack"></i>Items<span id="online-items" aria-hidden="true"></span>
             </button>
@@ -208,25 +201,24 @@
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <defs>
               <linearGradient id="dial-rim" x2="0" y2="1">
-                <stop stop-color="#f1fdff" />
-                <stop offset=".5" stop-color="#74cfff" />
-                <stop offset="1" stop-color="#3476e4" />
+                <stop stop-color="#fff5d9" />
+                <stop offset=".5" stop-color="#a3c6da" />
+                <stop offset="1" stop-color="#6486a6" />
               </linearGradient>
               <linearGradient id="dial-face" x2="0" y2="1">
-                <stop stop-color="#498cf5" />
-                <stop offset=".46" stop-color="#194aa7" />
-                <stop offset=".5" stop-color="#0e2b76" />
-                <stop offset="1" stop-color="#1351b7" />
+                <stop stop-color="#4e7598" />
+                <stop offset=".46" stop-color="#2f5075" />
+                <stop offset="1" stop-color="#172b4a" />
               </linearGradient>
             </defs>
-            <circle cx="50" cy="50" r="48" fill="url(#dial-rim)" stroke="#061746" stroke-width="3" />
-            <circle cx="50" cy="50" r="42" fill="url(#dial-face)" stroke="#061746" stroke-width="2" />
+            <circle cx="50" cy="50" r="48" fill="url(#dial-rim)" stroke="#1a1c34" stroke-width="3" />
+            <circle cx="50" cy="50" r="42" fill="url(#dial-face)" stroke="#1a1c34" stroke-width="2" />
             <circle
               cx="50"
               cy="50"
               r="37"
               fill="none"
-              stroke="#9ae4ff"
+              stroke="#b5deeb"
               stroke-width="6"
               stroke-dasharray="2 17.37"
               transform="rotate(-1.55 50 50)"
@@ -235,8 +227,8 @@
             <path
               class="needle"
               d="M72 45H79V36L98 50L79 64V55H72Z"
-              fill="#d8fa39"
-              stroke="#061746"
+              fill="#ffda58"
+              stroke="#1a1c34"
               stroke-linejoin="round"
               stroke-width="2.5"
             />
@@ -252,7 +244,8 @@
           <div id="riders">
             <header><span>Turn order</span><small>Delay</small></header>
             <button id="change-rider" class="shift" data-action="shop" aria-label="Avatar Shop" aria-keyshortcuts="C">
-              <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><i data-lucide="shirt"></i><b></b>
+              <canvas width="96" height="96" aria-hidden="true"></canvas><span></span
+              ><svg class="menu-art" aria-hidden="true"><use href="#art-coat" /></svg><b></b>
             </button>
             <div id="opponent" class="shift">
               <canvas width="96" height="96" aria-hidden="true"></canvas><span></span><b></b>
@@ -348,24 +341,24 @@
       <div id="loading">
         <svg class="clouds" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
           <path
-            fill="#8ceaff"
+            fill="#d7efff"
             d="M0 18 Q87 8 110 98 Q180 65 228 150 Q300 125 358 205 Q448 166 506 240 Q578 203 630 247 Q681 194 764 207 Q809 136 887 157 Q923 86 1004 111 Q1034 45 1103 63 Q1136 0 1200 0 V300 H0Z"
           />
           <path
-            fill="#52bbfa"
+            fill="#9bc7e7"
             d="M0 39 Q88 27 108 127 Q172 83 222 172 Q299 147 349 232 Q440 186 506 259 Q584 226 632 267 Q683 212 774 230 Q812 160 900 185 Q930 105 1018 137 Q1047 68 1116 87 Q1140 25 1200 18 V300 H0Z"
           />
           <path
-            fill="#e6fcff"
+            fill="#fff8e9"
             d="M0 112 Q66 95 104 183 Q173 162 204 231 Q251 208 295 256 Q368 225 416 300 H689 Q731 250 798 273 Q850 194 921 226 Q973 155 1050 184 Q1104 86 1200 112 V300 H0Z"
           />
           <path
-            fill="#a6e5ff"
+            fill="#cae8f4"
             d="M0 151 Q66 139 96 213 Q165 192 192 262 Q247 232 288 286 Q355 255 383 300 H737 Q772 283 813 298 Q861 222 930 257 Q974 184 1069 220 Q1110 124 1200 143 V300 H0Z"
           />
         </svg>
         <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 60 50"><use href="#shooting-star" /></svg>Slop<span>bound</span>
+          <svg class="menu-art" aria-hidden="true"><use href="#art-star" /></svg>Slop<span>bound</span>
         </div>
         <progress id="loading-progress" value="0" aria-label="Game loading"></progress>
         <div id="loading-message" role="status">Preparing the battlefield…</div>

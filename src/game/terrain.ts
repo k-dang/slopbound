@@ -14,7 +14,7 @@ function hillside(x: number) {
   return 628 + 72 * valley ** 2 + 11 * Math.sin(x * 0.013) + 6 * Math.sin(x * 0.023) - 76 * clamp((d - 500) / 300, 0, 1)
 }
 
-// Bottom opaque pixel of BayCliff.png (724 px tall), sampled every 10 world units.
+// Underside of the original bay strip in 724-pixel texture space, sampled every 10 artwork units.
 // Keep the silhouette in the simulation so CPU trials and both renderers agree.
 const edge = [
   397, 418, 409, 425, 466, 485, 499, 473, 442, 441, 465, 494, 488, 476, 510, 557, 587, 645, 681, 688, 654, 629, 581,
@@ -57,7 +57,7 @@ function outcrop(top: [number, number][], base: [number, number][]) {
   return { surface, bottom, depth: bottom.map((y, i) => y - surface[i]) }
 }
 
-// Outer contours sampled from the Wings and Ferry paintings in artwork coordinates.
+// Outer contours for the wings and ferry in artwork coordinates.
 // Each point holds x, walking height and underside on the left half.
 function mirrored(points: [number, number, number][]) {
   const right = points

@@ -80,7 +80,7 @@ export class Rider {
     }
     const shine = (part: Sprite, x: number, y: number, light: number, color = 0xffdb57) => {
       const p = spot(part, x, y)
-      glint(g, p.x, p.y, light * 21, color, t * 0.72)
+      glint(g, p.x, p.y, light * 16, color, t * 0.72)
     }
     if (kind === 'Floating drone') {
       const p = spot(back, 247, 174)
@@ -129,11 +129,11 @@ export class Rider {
       shine(back, 82, 74, blink, kind === 'Crystal wings' ? 0x5bdaff : 0xfff49b)
       shine(back, 152, 151, Math.max(0, Math.cos(t * 2.6 - 0.5)) ** 12)
     }
-    const jewel = jewels[gear.hat[look.hat]]?.[look.model]
+    const jewel = jewels[gear.hat[look.hat]]
     if (jewel) shine(head, ...jewel, Math.max(0, Math.sin(t * 2.1)) ** 14, 0xbaffff)
     const gem = coatGems[gear.coat[look.coat]]?.[seats[look.mobile].pose]
     if (gem) shine(coat, ...gem, blink)
-    if (gear.eyes[look.eyes] === 'Monocle') shine(eyes, 139, 99, blink, 0xfff397)
+    if (gear.eyes[look.eyes] === 'Monocle') shine(eyes, 171, 97, blink, 0xfff397)
   }
 
   // Spawn by distance, keep the wake in world space as the rider changes speed or reverses.
@@ -313,19 +313,21 @@ export class Rider {
 }
 
 const coatGems: Record<string, Record<(typeof seats)[Outfit['mobile']]['pose'], [number, number]>> = {
-  'Gilded plate': { forward: [144, 132], cockpit: [132, 134], straddle: [131, 86] },
-  'Jeweled robes': { forward: [184, 129], cockpit: [171, 137], straddle: [163, 88] },
+  'Gilded plate': { forward: [91, 105], cockpit: [106, 108], straddle: [115, 88] },
+  'Jeweled robes': { forward: [153, 99], cockpit: [156, 99], straddle: [140, 81] },
 }
 
-// Highlight positions within the different-sized head cells in the two atlases.
-const jewels: Record<string, Record<Outfit['model'], [number, number]>> = {
-  'Plumed helm': { Male: [191, 84], Female: [215, 89] },
-  'Spectral hood': { Male: [115, 124], Female: [144, 121] },
-  'Horned kabuto': { Male: [221, 94], Female: [233, 96] },
-  'Royal headdress': { Male: [234, 111], Female: [255, 111] },
-  'Cyber helmet': { Male: [62, 214], Female: [75, 214] },
-  'Demon horns': { Male: [224, 115], Female: [240, 116] },
-  'Feather crest': { Male: [155, 127], Female: [166, 129] },
-  'Ice crown': { Male: [230, 105], Female: [242, 99] },
-  'Top hat': { Male: [140, 126], Female: [160, 131] },
+// The two head sets share a grid and eye line, including their jewel highlights.
+const jewels: Record<string, [number, number]> = {
+  'Pilot cap': [172, 130],
+  'Star hat': [201, 117],
+  'Plumed helm': [202, 137],
+  'Spectral hood': [148, 149],
+  'Horned kabuto': [193, 149],
+  'Royal headdress': [216, 140],
+  'Cyber helmet': [177, 103],
+  'Demon horns': [225, 110],
+  'Feather crest': [175, 164],
+  'Ice crown': [186, 137],
+  'Top hat': [122, 153],
 }

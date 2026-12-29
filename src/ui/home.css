@@ -5,7 +5,7 @@
   padding: 0 1.6% max(1.8dvh, env(safe-area-inset-bottom));
   font-size: min(1.65vw, 3dvh);
   text-shadow: 0 0.08em var(--ink);
-  background: linear-gradient(#1246ac33, transparent 50%, #04215366);
+  background: linear-gradient(#243a5e33, transparent 46%, #21345055);
 }
 #home header {
   grid-area: bar;
@@ -16,18 +16,20 @@
   padding-inline: 3%;
   background: var(--rail);
   border-bottom: 0.17em solid var(--sky);
-  border-radius: 0 0 2em 2em;
+  border-radius: 0 0 1.1em 1.1em;
   box-shadow: 0 0.16em var(--ink);
 }
 #home h1 {
   margin: 0 auto 0 0;
-  font: 2.68em/1.12 var(--display);
+  font: 2.48em/1.12 var(--display);
 }
 #mobile-name {
   color: var(--accent);
 }
 #home header .button {
   height: 2.6em;
+  padding-inline: 0.72em;
+  white-space: nowrap;
 }
 #home .volume {
   flex: 0 1 6em;
@@ -39,11 +41,15 @@
   overflow: hidden;
 }
 .home-panel h2 {
-  font:
-    1000 1.22em/1.83 Nunito,
-    sans-serif;
+  font: 1.36em/1.65 var(--display);
+  letter-spacing: 0.015em;
+  color: #fff5d9;
   text-align: center;
-  background: var(--rail);
+  --rivet: radial-gradient(circle, #ffe6a2 0.065em, #c38649 0.12em, var(--ink) 0.14em, transparent 0.17em);
+  background:
+    var(--rivet) left 0.17em center / 1em 1em no-repeat,
+    var(--rivet) right 0.17em center / 1em 1em no-repeat,
+    var(--rail);
   margin: 0;
 }
 .fleet {
@@ -88,7 +94,7 @@
   background: var(--rail);
   border: 0.13em solid var(--sky);
   box-shadow: var(--rim);
-  border-radius: 2em;
+  border-radius: 0.9em;
   align-items: center;
 }
 .picker {
@@ -133,7 +139,7 @@
   width: 100%;
   min-width: 0;
   height: 1.32em;
-  --fill: #8df957;
+  --fill: #8ce767;
 }
 #mobile-stats meter::-webkit-meter-bar {
   background: var(--ink);
@@ -147,7 +153,7 @@
   background: var(--fill);
 }
 #mobile-stats #fuel-meter {
-  --fill: #5ce7ff;
+  --fill: #73d9f5;
 }
 .setup {
   grid-area: setup;
@@ -197,7 +203,7 @@
   padding-inline: 1em;
   font: 1.32em var(--display);
   text-shadow: inherit;
-  border-radius: 0.96em;
+  border-radius: 0.7em;
 }
 .home-items .button {
   font-size: 0.76em;
@@ -215,8 +221,8 @@
   container-type: size;
   display: grid;
   place-items: center;
-  background: var(--rail);
-  border-radius: 0.6em;
+  background: var(--deep);
+  border-radius: 0.5em;
   box-shadow: var(--inset);
 }
 #packed small {
@@ -242,8 +248,8 @@
   padding: 0;
   text-transform: uppercase;
   box-shadow:
-    inset 0 0.1em 0.15em white,
-    inset 0 -0.18em 0.18em #64a312,
+    inset 0 0.08em #fff7cb,
+    inset 0 -0.13em #c87529,
     0 0.1em var(--ink);
 }
 #start-match .lucide {

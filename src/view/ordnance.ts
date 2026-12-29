@@ -60,16 +60,13 @@ export function drawDive(stamp: Stamp, art: Art, x: number, y: number, angle: nu
 }
 
 // Sample at fixed emission ticks so a puff stays where it was released as the trail scrolls.
-function smoke(g: Graphics, s: Shot, frost: boolean) {
+function smoke(stamp: Stamp, puff: Texture, s: Shot, tint: number) {
   for (let age = s.ticks % 14 || 14; age <= s.trail.length; age += 14) {
     const p = s.trail[s.trail.length - age]
     const r = 7 + age * 0.39
     const y = p.y - age * 0.24
     const alpha = (1 - age / TRAIL_TICKS) * 0.7
-    g.circle(p.x, y, r).fill({ color: frost ? 0x9edcff : 0x657485, alpha })
-    g.circle(p.x - r * 0.29, y - r * 0.15, r * 0.84)
-      .circle(p.x + r * 0.46, y - r * 0.32, r * 0.61)
-      .fill({ color: frost ? 0xf4ffff : 0xeff4f4, alpha })
+    stamp(puff, p.x, y, 2.55 * r, 0.18 * Math.sin(s.ticks - age), alpha, tint)
   }
 }
 
@@ -152,7 +149,7 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
   if (groundedAt) fuse(g, shot, size * 0.54, groundFuse(mobile))
   switch (mobile) {
     case 'Bastion':
-      if (!burst) smoke(g, shot, false)
+      if (!burst) smoke(stamp, art.shots.smoke, shot, 0xfff4df)
       break
     case 'Tinker':
       if (basic) {
@@ -208,10 +205,8 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
         const hue = pink ? 0xff479d : 0x29ebff
         ribbon(g, shot, basic ? 15 : 11, edge, hue)
         if (!basic) {
-          g.circle(x, y, size * 0.45)
-            .fill(hue)
-            .stroke({ color: edge, width: 2 })
-          stamp(glow, x, y, size * 0.94)
+          stamp(art.shots.orb, x, y, size, t * 7, 1, hue)
+          stamp(glow, x, y, size * 0.7)
           return
         }
       }
@@ -252,11 +247,7 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
         const last = trail.at(-1)
         if (last) rotation = Math.atan2(y - last.y, x - last.x)
       } else if (triggered) {
-        g.circle(x, y, size * 0.46)
-          .fill(0x8781fe)
-          .stroke({ color: 0x4436b1, width: 2 })
-          .circle(x - 3, y - 4, 4)
-          .fill(0xf7faff)
+        stamp(art.shots.bubble, x, y, size)
         return
       } else rotation = Math.sin(t * 6) * 0.19
       break
@@ -272,7 +263,7 @@ export function drawOrdnance(g: Graphics, stamp: Stamp, art: Art, mobile: Mobile
       }
       if (!basic) {
         rotation = t * 4
-        smoke(g, shot, true)
+        smoke(stamp, art.shots.smoke, shot, 0xbdeaff)
       }
       break
     case 'Flare':
