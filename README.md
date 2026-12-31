@@ -21,7 +21,7 @@ Open the local URL printed in the terminal. Multiplayer is enabled by default.
 
 Watch Sun and Moon set up a room and trade shots on Windmill Bay (35 seconds).
 
-https://github.com/user-attachments/assets/1c5ebfe0-3bf1-40b9-ac95-0ff0413d0bdd
+https://github.com/user-attachments/assets/388e792d-833a-4cf3-8327-5c4f2bcd0498
 
 To try a duel locally, open the game in two tabs. Choose **Multiplayer** in both, create a room in one and use **Quick join** in the other. See [Online duels](docs/playing.md#online-duels) for lobby controls and match rules.
 
