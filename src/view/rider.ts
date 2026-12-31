@@ -264,6 +264,8 @@ export class Rider {
       -hop * 0.52 - recoil * (tank ? 41 : 30),
       -hop - rise + brace + recoil * (fish ? 8 : tank ? 0 : 22),
     )
+    // Grounded mounts sway with their rider around the foot line. Swimmers and hoverers already pitch.
+    this.parts.skew.x = tank || walker ? 0.012 * swim * (1 - effort) : 0
     this.parts.rotation =
       dropping * 1.6 +
       tilt +
