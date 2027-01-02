@@ -114,31 +114,31 @@ Press **I** to compare item effects, slot costs and delays. You can pack duplica
 
 ### Aiming angles
 
-The [2004 GunBound FAQ](https://www.supercheats.com/pc/walkthroughs/gunbound-walkthrough02.txt) lists the full firing spans separately from the narrower damage bonus zones. We use the full arcs. To estimate where they start and end, compare the outer edges of the colored sector with the dial’s own horizontal line. These estimates describe level ground. Slopbound shifts both limits by the mobile’s terrain tilt, rounded to the nearest degree.
+Limits are for level ground. Slopbound shifts both by the mobile’s terrain tilt, rounded to the nearest degree. They are the full firing arcs, not GunBound’s narrower damage bonus zones.
 
-These are estimates from different game versions. The table links to the frames used to place each arc. Where a shot was unclear or missing, we used the same midpoint as the visible shot and the FAQ’s span, except where noted. [Mobile Studio](development.md#mobile-studio) follows the same roster order.
+We follow the older rules in [Creedo’s mobile table](https://creedo.gbgl-hq.com/mobiles.htm), which lists each shot separately. [gunbound-recomp](https://github.com/guichafy/gunbound-recomp/blob/99c5c24/scripts/classic_mobiles.gd) reports limits decoded from the original Thor’s Hammer client. It agrees with Creedo except on J.D. We haven’t decoded the client data ourselves.
 
-| Reference                                                           | Mobile  | Evidence and assumptions                                                                                                                              |
-| ------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Armor 0:24](https://www.youtube.com/watch?v=CSTM_WHzkEY&t=24s)     | Bastion | Shot 1, then Shot 2 at 0:26 and SS at 0:52. Kept the existing estimates.                                                                              |
-| [Raon 0:54](https://www.youtube.com/watch?v=eC8P819VD2I&t=54s)      | Tinker  | Shot 2 on the right. Use the tilted crosshair as the baseline.                                                                                        |
-| [Bigfoot 1:22](https://www.youtube.com/watch?v=-6IiD9qXEcc&t=82s)   | Ruckus  | Shot 2 while rolling down the ramp. The sector looks wider than the FAQ’s 22°. Shot 1 follows Shot 2. SS keeps its 12° span around the same midpoint. |
-| [Nak 0:14](https://www.youtube.com/watch?v=CSTM_WHzkEY&t=14s)       | Quarry  | Shot 1 on the left. Compare [Nak’s dial at 0:44](https://www.youtube.com/watch?v=Kjm-pXE6E3E&t=44s).                                                  |
-| [Aduka 4:40](https://www.youtube.com/watch?v=ZUPgYz-S0DM&t=280s)    | Beacon  | Shot 2 near the middle of the screen. The low edge sits close to horizontal.                                                                          |
-| [Lightning 0:18](https://www.youtube.com/watch?v=fd9VsdZQbsI&t=18s) | Squall  | Shot 1 on the left. The visible arc is about 30° wide, wider than the FAQ’s 22°.                                                                      |
-| [Mage 0:14](https://www.youtube.com/watch?v=gwkD8QHbE1E&t=14s)      | Rune    | Shot 1 at the bottom of the slope. The dial rotates as Mage moves.                                                                                    |
-| [J.D. 2:42](https://www.youtube.com/watch?v=oFuFmNPL2NM&t=162s)     | Flux    | Shot 2 under the saucer. The two dials overlap, so the endpoints are less certain.                                                                    |
-| [A.Sate 0:28](https://www.youtube.com/watch?v=eC8P819VD2I&t=28s)    | Helio   | Shot 1 on the left. SS uses its narrower 30° span around the same midpoint.                                                                           |
-| [Boomer 2:00](https://www.youtube.com/watch?v=90ClymXpu7I&t=120s)   | Sirocco | Shot 2 on level terrain. Kept the wide 80° arc.                                                                                                       |
-| [Trico 3:36](https://www.youtube.com/watch?v=7QPBSKp_UoU&t=216s)    | Pip     | Shot 2 on the right. SS uses its narrower 20° span around the same midpoint.                                                                          |
-| [Turtle 1:07](https://www.youtube.com/watch?v=smbJJpXNZbU&t=67s)    | Rill    | SS on the left. Compare [the dial at 0:38](https://www.youtube.com/watch?v=Kjm-pXE6E3E&t=38s).                                                        |
-| [Grub 0:16](https://www.youtube.com/watch?v=Kjm-pXE6E3E&t=16s)      | Tumbler | Level dial at the left edge. Kept the 30° span.                                                                                                       |
-| [Ice 0:02](https://www.youtube.com/watch?v=Kjm-pXE6E3E&t=2s)        | Floe    | The [Ice guide](https://creedo.gbgl-hq.com/mezzanine_x_ice_guide.php) gives 20°–70° on flat ground. The narrower SS remains centered at 45°.          |
+| GunBound  | Mobile  | Shot 1  | Shot 2  | SS      |
+| --------- | ------- | ------- | ------- | ------- |
+| Armor     | Bastion | 10°–55° | 10°–50° | 10°–50° |
+| Raon      | Tinker  | 10°–50° | 10°–50° | 10°–50° |
+| Bigfoot   | Ruckus  | 18°–40° | 18°–40° | 23°–35° |
+| Nak       | Quarry  | 10°–50° | 10°–50° | 10°–50° |
+| Aduka     | Beacon  | 10°–50° | 10°–50° | 10°–50° |
+| Lightning | Squall  | 18°–40° | 18°–40° | 23°–35° |
+| Mage      | Rune    | 15°–50° | 15°–50° | 15°–50° |
+| J.D.      | Flux    | 15°–55° | 15°–55° | 15°–55° |
+| A.Sate    | Helio   | 20°–60° | 20°–60° | 25°–55° |
+| Boomer    | Sirocco | 10°–90° | 10°–90° | 10°–90° |
+| Trico     | Pip     | 10°–50° | 10°–50° | 20°–40° |
+| Turtle    | Rill    | 25°–50° | 25°–50° | 25°–50° |
+| Grub      | Tumbler | 30°–60° | 30°–60° | 30°–60° |
+| Ice       | Floe    | 20°–70° | 20°–70° | 30°–60° |
+| Dragon    | Flare   | 30°–60° | 30°–60° | 30°–60° |
+| Knight    | Sabre   | 10°–80° | 10°–80° | 10°–80° |
 
-The FAQ omits Dragon and Knight. We estimated their limits from the colored aiming sector relative to the dial’s tilted axes, rounding to the nearest 5°. The weapon buttons show which shot is selected.
-
-- **Flare (Dragon)** uses 30°–60° for all three shots. Compare [Shot 1 at 0:32 and SS at 0:39](https://www.youtube.com/watch?v=Hff-KscWj_s&t=32s) with [Shot 2 at 0:59](https://www.youtube.com/watch?v=Hff-KscWj_s&t=59s). [Nak vs. Dragon at 1:24](https://www.youtube.com/watch?v=Hcs9oi2DbZA&t=84s) shows Shot 1 on level ground.
-- **Sabre (Knight)** uses 5°–85° for Shot 1 and SS, and 10°–80° for Shot 2. Watch [the switch from Shot 1 to Shot 2 at 0:16–0:19](https://www.youtube.com/watch?v=Hff-KscWj_s&t=16s) and [Knight’s SS at 1:09](https://www.youtube.com/watch?v=_1bQBr0LnCI&t=69s).
+- **Flux (J.D.)** uses the client range. Creedo lists 10°–40°, but the dial in [this clip at 2:42](https://www.youtube.com/watch?v=oFuFmNPL2NM&t=162s) reaches about 50°.
+- **Squall (Lightning)** had its arc widened to 32° for every shot in a [later version](https://creedo.gbgl-hq.com/evernoob_lightning.php). We keep the older limits and their narrower SS.
 
 ### Weather and maps
 
